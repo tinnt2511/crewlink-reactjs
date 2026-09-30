@@ -1,459 +1,102 @@
-import {
-	EditOutlined,
-	IdcardOutlined,
-	MailOutlined,
-	PhoneOutlined,
-	PlusOutlined,
-	SearchOutlined,
-	SwapOutlined,
-} from '@ant-design/icons';
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-	Avatar,
-	Badge,
-	Button,
-	Card,
-	Col,
-	DatePicker,
-	Flex,
-	Form,
-	Input,
-	Modal,
-	Row,
-	Select,
-	Space,
-	Table,
-	Tag,
-	Tooltip,
-	Typography,
-	message,
-} from 'antd';
+import { App, Button, Card, Checkbox, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Select, Space, Table, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
+import { getApiErrorMessage } from '../api/errors';
+import { useAuth } from '../auth/AuthContext';
+import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
-import type {
-	CreateEmployeeRequest,
-	EmployeeResponse,
-	UpdateEmployeeRequest,
-} from '../types/api';
+import type { EmployeeResponse, TenantResponse } from '../types/api';
+
+const statuses = [{ value: 'ACTIVE', label: 'Đang làm việc' }, { value: 'INACTIVE', label: 'Ngừng hoạt động' }, { value: 'TERMINATED', label: 'Đã thôi việc' }];
+interface ProfileValues {
+	tenantId: string; code: string; fullName: string; birthDate?: dayjs.Dayjs; hiredAt: dayjs.Dayjs;
+	phone?: string; email?: string; avatarUrl?: string; address?: string; nationalId?: string; clearNationalId?: boolean; status?: string;
+}
+
+function EmployeeDetail({ id }: { id: string }) {
+	const query = useQuery({ queryKey: ['employee-detail', id], queryFn: () => employeeApi.getEmployee(id), gcTime: 0, retry: false });
+	return <><QueryError error={query.error} retry={() => query.refetch()} /><Card loading={query.isPending}>
+		{query.data && <Descriptions column={1} items={[
+			{ key: 'code', label: 'Mã nhân viên', children: query.data.code },
+			{ key: 'name', label: 'Họ tên', children: query.data.fullName },
+			{ key: 'birth', label: 'Ngày sinh', children: query.data.birthDate ? dayjs(query.data.birthDate).format('DD/MM/YYYY') : '—' },
+			{ key: 'nationalId', label: 'CCCD / CMND', children: query.data.nationalId ? <Input.Password aria-label="CCCD / CMND" value={query.data.nationalId} readOnly autoComplete="off" /> : 'Chưa có' },
+			{ key: 'address', label: 'Địa chỉ', children: query.data.address ?? '—' },
+			{ key: 'phone', label: 'Điện thoại', children: query.data.phone ?? '—' },
+			{ key: 'email', label: 'Email', children: query.data.email ?? '—' },
+			{ key: 'status', label: 'Trạng thái', children: statuses.find(s => s.value === query.data?.status)?.label ?? query.data.status },
+		]} />}
+	</Card></>;
+}
+
+function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: EmployeeResponse | null; tenants: TenantResponse[]; tenantId?: string; onClose: () => void }) {
+	const [form] = Form.useForm<ProfileValues>();
+	const clear = Form.useWatch('clearNationalId', form);
+	const client = useQueryClient();
+	const { message } = App.useApp();
+	const save = useMutation({
+		gcTime: 0,
+		mutationFn: (values: ProfileValues) => {
+			const body = { fullName: values.fullName, birthDate: values.birthDate?.format('YYYY-MM-DD') ?? null,
+				phone: values.phone || null, email: values.email || null, avatarUrl: values.avatarUrl || null, address: values.address || null,
+				nationalId: values.clearNationalId ? '' : values.nationalId || null, status: values.status };
+			return employee ? employeeApi.updateEmployee(employee.id, body) : employeeApi.createEmployee({ ...body, tenantId: values.tenantId, code: values.code, hiredAt: values.hiredAt.format('YYYY-MM-DD') });
+		},
+		onSuccess: () => { client.invalidateQueries({ queryKey: ['employees'] }); client.removeQueries({ queryKey: ['employee-detail'] }); message.success('Đã lưu hồ sơ nhân viên'); onClose(); },
+		onError: (error) => message.error(getApiErrorMessage(error)),
+	});
+	return <Modal open title={employee ? `Chỉnh sửa: ${employee.fullName}` : 'Thêm nhân viên'} onCancel={() => !save.isPending && onClose()} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }}>
+		<Form form={form} layout="vertical" disabled={save.isPending} onFinish={values => save.mutate(values)} initialValues={employee ? { ...employee, nationalId: undefined, birthDate: employee.birthDate ? dayjs(employee.birthDate) : undefined } : { tenantId, hiredAt: dayjs() }}>
+			{!employee && <><Form.Item name="tenantId" label="Công ty" rules={[{ required: true }]}><Select options={tenants.map(t => ({ label: t.name, value: t.id }))} /></Form.Item><Form.Item name="code" label="Mã nhân viên" rules={[{ required: true, whitespace: true }]}><Input maxLength={50} /></Form.Item></>}
+			<Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
+			<Form.Item name="birthDate" label="Ngày sinh"><DatePicker format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} /></Form.Item>
+			<Form.Item name="phone" label="Số điện thoại"><Input maxLength={30} /></Form.Item>
+			<Form.Item name="email" label="Email" rules={[{ type: 'email' }]}><Input maxLength={255} /></Form.Item>
+			<Form.Item name="address" label="Địa chỉ"><Input.TextArea maxLength={500} rows={2} /></Form.Item>
+			<Form.Item name="avatarUrl" label="Đường dẫn ảnh đại diện" rules={[{ type: 'url' }]}><Input maxLength={500} /></Form.Item>
+			<Form.Item name="nationalId" label="CCCD / CMND" extra={employee ? 'Để trống để giữ nguyên số hiện tại.' : undefined} rules={[{ pattern: /^(?:\d{9}|\d{12})?$/, message: 'Nhập 9 hoặc 12 chữ số' }]}><Input.Password disabled={clear || save.isPending} autoComplete="new-password" maxLength={12} /></Form.Item>
+			{employee && <Form.Item name="clearNationalId" valuePropName="checked"><Checkbox>Xóa CCCD / CMND đã lưu</Checkbox></Form.Item>}
+			{employee ? <Form.Item name="status" label="Trạng thái"><Select options={statuses} /></Form.Item> : <Form.Item name="hiredAt" label="Ngày vào làm" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item>}
+		</Form>
+	</Modal>;
+}
 
 export function EmployeesPage() {
+	const { hasPermission } = useAuth();
 	const navigate = useNavigate();
-	const queryClient = useQueryClient();
-	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
+	const [tenantId, setTenantId] = useState<string>();
 	const [keyword, setKeyword] = useState('');
-	const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined);
-
-	const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-	const [editingEmployee, setEditingEmployee] = useState<EmployeeResponse | null>(null);
-
-	const [createForm] = Form.useForm();
-	const [editForm] = Form.useForm();
-
-	// Fetch Tenants
-	const { data: tenants = [] } = useQuery({
-		queryKey: ['tenants'],
-		queryFn: organizationApi.listTenants,
-	});
-
-	const activeTenantId = selectedTenantId || tenants[0]?.id;
-
-	// Fetch Employees with filters
-	const { data: employees = [], isLoading } = useQuery({
-		queryKey: ['employees', activeTenantId, keyword, statusFilter],
-		queryFn: () =>
-			employeeApi.listEmployees({
-				tenantId: activeTenantId,
-				keyword: keyword || undefined,
-				status: statusFilter,
-			}),
-		enabled: !!activeTenantId,
-	});
-
-	// Create Mutation
-	const createMutation = useMutation({
-		mutationFn: (values: CreateEmployeeRequest) => employeeApi.createEmployee(values),
-		onSuccess: (data) => {
-			message.success(`Đã thêm nhân viên ${data.fullName} (${data.code}) thành công!`);
-			setIsCreateModalOpen(false);
-			createForm.resetFields();
-			queryClient.invalidateQueries({ queryKey: ['employees'] });
-		},
-		onError: (err: any) => {
-			message.error(err?.response?.data?.detail || 'Lỗi khi tạo nhân viên');
-		},
-	});
-
-	// Update Mutation
-	const updateMutation = useMutation({
-		mutationFn: ({ id, body }: { id: string; body: UpdateEmployeeRequest }) =>
-			employeeApi.updateEmployee(id, body),
-		onSuccess: (data) => {
-			message.success(`Đã cập nhật hồ sơ ${data.fullName} thành công!`);
-			setEditingEmployee(null);
-			editForm.resetFields();
-			queryClient.invalidateQueries({ queryKey: ['employees'] });
-		},
-		onError: (err: any) => {
-			message.error(err?.response?.data?.detail || 'Lỗi khi cập nhật nhân viên');
-		},
-	});
-
-	function handleCreateSubmit(values: any) {
-		createMutation.mutate({
-			tenantId: activeTenantId!,
-			code: values.code,
-			fullName: values.fullName,
-			birthDate: values.birthDate ? values.birthDate.format('YYYY-MM-DD') : null,
-			phone: values.phone || null,
-			email: values.email || null,
-			avatarUrl: values.avatarUrl || null,
-			hiredAt: values.hiredAt.format('YYYY-MM-DD'),
-		});
-	}
-
-	function handleEditSubmit(values: any) {
-		if (!editingEmployee) return;
-		updateMutation.mutate({
-			id: editingEmployee.id,
-			body: {
-				fullName: values.fullName,
-				birthDate: values.birthDate ? values.birthDate.format('YYYY-MM-DD') : null,
-				phone: values.phone || null,
-				email: values.email || null,
-				avatarUrl: values.avatarUrl || null,
-				status: values.status,
-			},
-		});
-	}
-
-	function openEdit(emp: EmployeeResponse) {
-		setEditingEmployee(emp);
-		editForm.setFieldsValue({
-			fullName: emp.fullName,
-			birthDate: emp.birthDate ? dayjs(emp.birthDate) : null,
-			phone: emp.phone,
-			email: emp.email,
-			avatarUrl: emp.avatarUrl,
-			status: emp.status,
-		});
-	}
-
-	const columns = [
-		{
-			title: 'Mã NV',
-			dataIndex: 'code',
-			key: 'code',
-			width: 120,
-			render: (text: string) => (
-				<Tag color="blue" style={{ borderRadius: 4, fontWeight: 600 }}>
-					{text}
-				</Tag>
-			),
-		},
-		{
-			title: 'Họ và Tên Nhân viên',
-			key: 'fullName',
-			render: (_: any, record: EmployeeResponse) => (
-				<Flex align="center" gap={12}>
-					<Avatar
-						src={record.avatarUrl}
-						size={38}
-						style={{
-							backgroundColor: COLORS.primary.main,
-							color: COLORS.text.inverse,
-							fontWeight: 600,
-							boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
-						}}
-					>
-						{record.fullName.charAt(0)}
-					</Avatar>
-					<div>
-						<div style={{ fontWeight: 600, color: COLORS.text.main, fontSize: 14 }}>
-							{record.fullName}
-						</div>
-						{record.birthDate && (
-							<div style={{ fontSize: 12, color: COLORS.text.muted }}>
-								Sinh: {dayjs(record.birthDate).format('DD/MM/YYYY')}
-							</div>
-						)}
-					</div>
-				</Flex>
-			),
-		},
-		{
-			title: 'Thông tin Liên hệ',
-			key: 'contact',
-			render: (_: any, record: EmployeeResponse) => (
-				<Space direction="vertical" size={2}>
-					{record.phone ? (
-						<Typography.Text style={{ fontSize: 13, color: '#374151' }}>
-							<PhoneOutlined style={{ marginRight: 6, color: COLORS.primary.main }} />
-							{record.phone}
-						</Typography.Text>
-					) : (
-						<span style={{ color: '#d1d5db', fontSize: 12 }}>—</span>
-					)}
-					{record.email && (
-						<Typography.Text type="secondary" style={{ fontSize: 12 }}>
-							<MailOutlined style={{ marginRight: 6, color: '#6b7280' }} />
-							{record.email}
-						</Typography.Text>
-					)}
-				</Space>
-			),
-		},
-		{
-			title: 'Ngày Tuyển dụng',
-			dataIndex: 'hiredAt',
-			key: 'hiredAt',
-			width: 150,
-			render: (val: string) => (
-				<span style={{ fontSize: 13, color: '#4b5563', fontWeight: 500 }}>
-					{val ? dayjs(val).format('DD/MM/YYYY') : '—'}
-				</span>
-			),
-		},
-		{
-			title: 'Trạng thái',
-			dataIndex: 'status',
-			key: 'status',
-			width: 140,
-			render: (val: string) => (
-				<Badge
-					status={val === 'ACTIVE' ? 'success' : 'default'}
-					text={
-						<span style={{ fontWeight: 600, color: val === 'ACTIVE' ? '#059669' : '#6b7280' }}>
-							{val === 'ACTIVE' ? 'Đang làm việc' : 'Đã thôi việc'}
-						</span>
-					}
-				/>
-			),
-		},
-		{
-			title: 'Thao tác',
-			key: 'actions',
-			width: 160,
-			align: 'right' as const,
-			render: (_: any, record: EmployeeResponse) => (
-				<Space size={8}>
-					<Tooltip title="Chỉnh sửa hồ sơ">
-						<Button
-							size="small"
-							icon={<EditOutlined />}
-							onClick={() => openEdit(record)}
-						/>
-					</Tooltip>
-					<Tooltip title="Tạo lệnh điều động">
-						<Button
-							size="small"
-							type="primary"
-							ghost
-							icon={<SwapOutlined />}
-							onClick={() => navigate(`/employees/reassign?employeeId=${record.id}`)}
-						>
-							Điều động
-						</Button>
-					</Tooltip>
-				</Space>
-			),
-		},
-	];
-
-	return (
-		<div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-			{/* Page Header Card */}
-			<Card style={{ borderRadius: 12 }}>
-				<Flex justify="space-between" align="center" wrap gap={16}>
-					<div>
-						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<IdcardOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
-							Quản lý Hồ sơ & Danh sách Nhân sự
-						</Typography.Title>
-						<Typography.Text type="secondary">
-							Hồ sơ nhân viên, mã định danh, ngày vào làm và lịch sử điều động công tác.
-						</Typography.Text>
-					</div>
-					<Space wrap>
-						{tenants.length > 1 && (
-							<Select
-								style={{ width: 220 }}
-								value={activeTenantId}
-								onChange={setSelectedTenantId}
-								options={tenants.map((t) => ({ label: t.name, value: t.id }))}
-							/>
-						)}
-						<Button
-							type="primary"
-							icon={<PlusOutlined />}
-							onClick={() => {
-								createForm.resetFields();
-								createForm.setFieldsValue({ hiredAt: dayjs() });
-								setIsCreateModalOpen(true);
-							}}
-							style={{ fontWeight: 600 }}
-						>
-							Thêm Nhân viên Mới
-						</Button>
-					</Space>
-				</Flex>
-			</Card>
-
-			{/* Filter & Table Card */}
-			<Card style={{ borderRadius: 14 }}>
-				<Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-					<Col xs={24} sm={12} md={8}>
-						<Input
-							placeholder="Tìm kiếm theo tên, mã NV, số điện thoại..."
-							prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-							value={keyword}
-							onChange={(e) => setKeyword(e.target.value)}
-							allowClear
-						/>
-					</Col>
-					<Col xs={24} sm={12} md={6}>
-						<Select
-							style={{ width: '100%' }}
-							placeholder="Lọc theo trạng thái"
-							allowClear
-							value={statusFilter}
-							onChange={setStatusFilter}
-							options={[
-								{ label: '🟢 Đang làm việc (ACTIVE)', value: 'ACTIVE' },
-								{ label: '⚪ Đã thôi việc (INACTIVE)', value: 'INACTIVE' },
-							]}
-						/>
-					</Col>
-				</Row>
-
-				<Table
-					rowKey="id"
-					dataSource={employees}
-					columns={columns}
-					loading={isLoading}
-					pagination={{
-						pageSize: 10,
-						showTotal: (total) => `Tổng cộng ${total} nhân sự`,
-					}}
-				/>
-			</Card>
-
-			{/* Modal Thêm Nhân viên Mới */}
-			<Modal
-				title={<span style={{ fontWeight: 700, fontSize: 16 }}>Thêm Nhân viên Mới</span>}
-				open={isCreateModalOpen}
-				onCancel={() => setIsCreateModalOpen(false)}
-				onOk={() => createForm.submit()}
-				confirmLoading={createMutation.isPending}
-				destroyOnClose
-				width={560}
-			>
-				<Form form={createForm} layout="vertical" onFinish={handleCreateSubmit} style={{ marginTop: 16 }}>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item
-								label={<span style={{ fontWeight: 600 }}>Mã nhân viên (Code)</span>}
-								name="code"
-								rules={[{ required: true, message: 'Vui lòng nhập mã NV' }]}
-							>
-								<Input placeholder="VD: NV00102" />
-							</Form.Item>
-						</Col>
-						<Col span={12}>
-							<Form.Item
-								label={<span style={{ fontWeight: 600 }}>Họ và Tên</span>}
-								name="fullName"
-								rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}
-							>
-								<Input placeholder="VD: Nguyễn Văn An" />
-							</Form.Item>
-						</Col>
-					</Row>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Số điện thoại</span>} name="phone">
-								<Input placeholder="VD: 0912345678" />
-							</Form.Item>
-						</Col>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Email liên hệ</span>} name="email">
-								<Input type="email" placeholder="VD: an.nguyen@crewlink.vn" />
-							</Form.Item>
-						</Col>
-					</Row>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Ngày sinh</span>} name="birthDate">
-								<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" placeholder="Chọn ngày sinh" />
-							</Form.Item>
-						</Col>
-						<Col span={12}>
-							<Form.Item
-								label={<span style={{ fontWeight: 600 }}>Ngày vào làm (Hired date)</span>}
-								name="hiredAt"
-								rules={[{ required: true, message: 'Vui lòng chọn ngày vào làm' }]}
-							>
-								<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-							</Form.Item>
-						</Col>
-					</Row>
-				</Form>
-			</Modal>
-
-			{/* Modal Chỉnh Sửa Nhân viên */}
-			<Modal
-				title={<span style={{ fontWeight: 700, fontSize: 16 }}>Chỉnh sửa: {editingEmployee?.fullName}</span>}
-				open={!!editingEmployee}
-				onCancel={() => setEditingEmployee(null)}
-				onOk={() => editForm.submit()}
-				confirmLoading={updateMutation.isPending}
-				destroyOnClose
-				width={560}
-			>
-				<Form form={editForm} layout="vertical" onFinish={handleEditSubmit} style={{ marginTop: 16 }}>
-					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Họ và Tên</span>}
-						name="fullName"
-						rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}
-					>
-						<Input />
-					</Form.Item>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Số điện thoại</span>} name="phone">
-								<Input />
-							</Form.Item>
-						</Col>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Email liên hệ</span>} name="email">
-								<Input type="email" />
-							</Form.Item>
-						</Col>
-					</Row>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Ngày sinh</span>} name="birthDate">
-								<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-							</Form.Item>
-						</Col>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Trạng thái</span>} name="status">
-								<Select
-									options={[
-										{ label: '🟢 Đang làm việc (ACTIVE)', value: 'ACTIVE' },
-										{ label: '⚪ Đã thôi việc (INACTIVE)', value: 'INACTIVE' },
-									]}
-								/>
-							</Form.Item>
-						</Col>
-					</Row>
-				</Form>
-			</Modal>
-		</div>
-	);
+	const [status, setStatus] = useState<string>();
+	const [editing, setEditing] = useState<EmployeeResponse | null>(null);
+	const [editorOpen, setEditorOpen] = useState(false);
+	const [detailId, setDetailId] = useState<string>();
+	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission('ORG_UNIT_READ') });
+	const employees = useQuery({ queryKey: ['employees', tenantId, keyword, status], queryFn: () => employeeApi.listEmployees({ tenantId, keyword: keyword || undefined, status }) });
+	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
+		<Flex justify="space-between" wrap gap={16} style={{ marginBottom: 24 }}>
+			<div><Typography.Title level={4} style={{ margin: 0, color: COLORS.text.main }}>Hồ sơ Nhân viên</Typography.Title><Typography.Text type="secondary">Danh sách nhân viên trong phạm vi được cấp quyền.</Typography.Text></div>
+			{hasPermission('EMPLOYEE_WRITE') && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>}
+		</Flex>
+		<QueryError error={tenants.error} retry={() => tenants.refetch()} />
+		<QueryError error={employees.error} retry={() => employees.refetch()} />
+		<Flex wrap gap={12} style={{ marginBottom: 20 }}>
+			<Input.Search aria-label="Tìm nhân viên" placeholder="Tên, mã nhân viên, số điện thoại" allowClear onSearch={setKeyword} style={{ width: 320 }} />
+			<Select aria-label="Công ty" allowClear placeholder="Tất cả công ty" value={tenantId} onChange={setTenantId} style={{ width: 230 }} options={tenants.data?.map(t => ({ label: t.name, value: t.id }))} />
+			<Select aria-label="Trạng thái" allowClear placeholder="Tất cả trạng thái" value={status} onChange={setStatus} options={statuses} style={{ width: 190 }} />
+		</Flex>
+		<Table<EmployeeResponse> rowKey="id" dataSource={employees.data ?? []} loading={employees.isPending} scroll={{ x: 850 }} columns={[
+			{ title: 'Mã NV', dataIndex: 'code' }, { title: 'Họ tên', dataIndex: 'fullName' }, { title: 'Điện thoại', dataIndex: 'phone' }, { title: 'Email', dataIndex: 'email' },
+			{ title: 'Trạng thái', render: (_, row) => statuses.find(s => s.value === row.status)?.label ?? row.status },
+			{ title: 'Thao tác', render: (_, row) => <Space wrap><Button onClick={() => setDetailId(row.id)}>Chi tiết</Button>
+				{hasPermission('EMPLOYEE_WRITE') && <Button onClick={() => { setEditing(row); setEditorOpen(true); }}>Sửa</Button>}
+				{hasPermission('EMPLOYEE_ASSIGNMENT_WRITE') && <Button onClick={() => navigate(`/employees/reassign?employeeId=${row.id}`)}>Điều động</Button>}
+			</Space> },
+		]} />
+		{editorOpen && <EmployeeEditor employee={editing} tenants={tenants.data ?? []} tenantId={tenantId} onClose={() => { setEditorOpen(false); setEditing(null); }} />}
+		<Drawer title="Hồ sơ nhân viên" open={!!detailId} onClose={() => setDetailId(undefined)} destroyOnHidden>{detailId && <EmployeeDetail key={detailId} id={detailId} />}</Drawer>
+	</Card>;
 }

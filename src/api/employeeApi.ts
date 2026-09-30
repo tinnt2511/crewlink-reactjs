@@ -1,6 +1,9 @@
 import { httpClient } from './httpClient';
 import type {
 	CreateEmployeeRequest,
+	UpdatePositionRequest,
+	JobLevelRequest,
+	StaffingResponse,
 	CreatePositionRequest,
 	EmployeeResponse,
 	JobLevelResponse,
@@ -29,6 +32,17 @@ export const employeeApi = {
 		const { data } = await httpClient.put<EmployeeResponse>(`/employees/${id}`, body);
 		return data;
 	},
+
+	updatePosition: async (id: string, body: UpdatePositionRequest) =>
+		(await httpClient.put<PositionResponse>(`/employees/positions/${id}`, body)).data,
+	deletePosition: async (id: string) => { await httpClient.delete(`/employees/positions/${id}`); },
+	getStaffing: async (id: string, atDate: string) =>
+		(await httpClient.get<StaffingResponse>(`/employees/positions/${id}/staffing`, { params: { atDate } })).data,
+	createJobLevel: async (body: JobLevelRequest) =>
+		(await httpClient.post<JobLevelResponse>('/employees/positions/job-levels', body)).data,
+	updateJobLevel: async (id: string, body: JobLevelRequest) =>
+		(await httpClient.put<JobLevelResponse>(`/employees/positions/job-levels/${id}`, body)).data,
+	deleteJobLevel: async (id: string) => { await httpClient.delete(`/employees/positions/job-levels/${id}`); },
 
 	// Positions & Job Levels
 	listPositions: async (orgUnitId?: string): Promise<PositionResponse[]> => {

@@ -27,6 +27,7 @@ import { useState } from 'react';
 
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
+import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 import type {
 	CreateWorkSiteRequest,
@@ -36,6 +37,8 @@ import type {
 
 export function WorkSitesPage() {
 	const queryClient = useQueryClient();
+	const { hasPermission } = useAuth();
+	const canWrite = hasPermission('WORKSITE_WRITE');
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [editingSite, setEditingSite] = useState<WorkSiteResponse | null>(null);
@@ -154,7 +157,7 @@ export function WorkSitesPage() {
 			key: 'coordinates',
 			width: 220,
 			render: (_: any, record: WorkSiteResponse) =>
-				record.lat && record.lng ? (
+				record.lat != null && record.lng != null ? (
 					<Tag color="cyan" style={{ borderRadius: 4, fontFamily: 'var(--font-mono)' }}>
 						{Number(record.lat).toFixed(5)}, {Number(record.lng).toFixed(5)}
 					</Tag>
@@ -198,7 +201,7 @@ export function WorkSitesPage() {
 			width: 100,
 			align: 'right' as const,
 			render: (_: any, record: WorkSiteResponse) => (
-				<Button size="small" onClick={() => openEdit(record)}>
+				<Button disabled={!canWrite} size="small" onClick={() => openEdit(record)}>
 					Chỉnh sửa
 				</Button>
 			),
@@ -229,6 +232,7 @@ export function WorkSitesPage() {
 							/>
 						)}
 						<Button
+							disabled={!canWrite || !activeTenantId}
 							type="primary"
 							icon={<PlusOutlined />}
 							onClick={openCreate}
@@ -280,20 +284,20 @@ export function WorkSitesPage() {
 					</Form.Item>
 					<Row gutter={16}>
 						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Vĩ độ (Latitude)</span>} name="lat">
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Vĩ độ (Latitude)</span>} name="lat" rules={[{ type: 'number', min: -90, max: 90, message: 'Vĩ độ từ -90 đến 90' }]}>
 								<InputNumber style={{ width: '100%' }} step="0.000001" placeholder="VD: 10.776889" />
 							</Form.Item>
 						</Col>
 						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Kinh độ (Longitude)</span>} name="lng">
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Kinh độ (Longitude)</span>} name="lng" rules={[{ type: 'number', min: -180, max: 180, message: 'Kinh độ từ -180 đến 180' }]}>
 								<InputNumber style={{ width: '100%' }} step="0.000001" placeholder="VD: 106.700806" />
 							</Form.Item>
 						</Col>
 					</Row>
 					<Row gutter={16}>
 						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM">
-								<InputNumber style={{ width: '100%' }} min={10} max={5000} placeholder="100" />
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM" rules={[{ type: 'integer', min: 1, message: 'Bán kính là số nguyên từ 1 mét' }]}>
+								<InputNumber style={{ width: '100%' }} min={1} precision={0} placeholder="100" />
 							</Form.Item>
 						</Col>
 						{editingSite && (

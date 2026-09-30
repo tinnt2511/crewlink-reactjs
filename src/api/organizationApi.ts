@@ -2,6 +2,7 @@ import { httpClient } from './httpClient';
 import type {
 	CreateOrgUnitRequest,
 	CreateTenantRequest,
+	UpdateTenantRequest,
 	OrgUnitResponse,
 	OrgUnitTreeNode,
 	OrgUnitVersion,
@@ -19,6 +20,10 @@ export const organizationApi = {
 	createTenant: async (body: CreateTenantRequest): Promise<TenantResponse> => {
 		const { data } = await httpClient.post<TenantResponse>('/organizations/tenants', body);
 		return data;
+	},
+
+	updateTenant: async (id: string, body: UpdateTenantRequest): Promise<TenantResponse> => {
+		return (await httpClient.put<TenantResponse>(`/organizations/tenants/${id}`, body)).data;
 	},
 
 	// Org Units

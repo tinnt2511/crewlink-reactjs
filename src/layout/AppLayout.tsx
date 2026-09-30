@@ -30,7 +30,7 @@ import { COLORS } from '../theme/colors';
 const { Header, Sider, Content } = Layout;
 
 export function AppLayout() {
-	const { user, logout } = useAuth();
+	const { user, logout, hasPermission } = useAuth();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const [collapsed, setCollapsed] = useState(false);
@@ -44,8 +44,9 @@ export function AppLayout() {
 			},
 			{
 				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em' }}>TỔ CHỨC & VẬN HÀNH</span>,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>TỔ CHỨC & VẬN HÀNH</span>,
 				children: [
+					{ key: '/organizations/tenants', icon: <ApartmentOutlined />, label: <Link to="/organizations/tenants">Công ty & Pháp nhân</Link> },
 					{
 						key: '/organizations/structure',
 						icon: <ApartmentOutlined style={{ fontSize: 16 }} />,
@@ -60,12 +61,15 @@ export function AppLayout() {
 			},
 			{
 				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em' }}>NHÂN SỰ & ĐIỀU ĐỘNG</span>,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>NHÂN SỰ & ĐIỀU ĐỘNG</span>,
 				children: [
 					{
 						key: '/employees',
 						icon: <IdcardOutlined style={{ fontSize: 16 }} />,
 						label: <Link to="/employees">Hồ sơ Nhân viên</Link>,
+					},
+					{
+						key: '/employees/positions', icon: <IdcardOutlined />, label: <Link to="/employees/positions">Vị trí & Cấp bậc</Link>,
 					},
 					{
 						key: '/employees/reassign',
@@ -74,8 +78,10 @@ export function AppLayout() {
 					},
 				],
 			},
-		],
-		[],
+		].map(item => item.children ? { ...item, children: item.children.filter(child => hasPermission(
+			child.key.startsWith('/organizations/worksites') ? 'WORKSITE_READ' : child.key.startsWith('/organizations') ? 'ORG_UNIT_READ' : child.key.endsWith('/reassign') ? 'EMPLOYEE_ASSIGNMENT_WRITE' : 'EMPLOYEE_READ'
+		)) } : item).filter(item => !item.children || item.children.length > 0),
+		[hasPermission],
 	);
 
 	async function handleLogout() {
@@ -124,7 +130,7 @@ export function AppLayout() {
 		},
 		{
 			key: 'logout',
-			icon: <LogoutOutlined style={{ color: '#ef4444' }} />,
+			icon: <LogoutOutlined style={{ color: COLORS.status.error }} />,
 			danger: true,
 			label: 'Đăng xuất',
 			onClick: handleLogout,
@@ -168,7 +174,7 @@ export function AppLayout() {
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
-							color: '#fff',
+							color: COLORS.text.inverse,
 							fontWeight: 800,
 							fontSize: 18,
 							boxShadow: '0 2px 8px rgba(217, 119, 6, 0.35)',
@@ -211,6 +217,7 @@ export function AppLayout() {
 						mode="inline"
 						selectedKeys={[location.pathname]}
 						items={menuItems}
+						onClick={({ key }) => navigate(key)}
 						style={{
 							background: 'transparent',
 							border: 'none',
@@ -258,7 +265,7 @@ export function AppLayout() {
 									padding: '4px 12px 4px 6px',
 									borderRadius: 9999,
 									border: '1px solid var(--color-border)',
-									background: '#ffffff',
+									background: COLORS.bg.card,
 									cursor: 'pointer',
 									transition: 'all 0.2s ease',
 									boxShadow: 'var(--shadow-xs)',
@@ -276,7 +283,7 @@ export function AppLayout() {
 									size={32}
 									style={{
 										backgroundColor: COLORS.primary.main,
-										color: '#fff',
+										color: COLORS.text.inverse,
 										fontWeight: 600,
 										fontSize: 13,
 									}}
@@ -288,7 +295,7 @@ export function AppLayout() {
 										{user?.phone || 'Quản trị viên'}
 									</div>
 									<div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
-										Admin Role
+										{user?.permissions.length ?? 0} quyền được cấp
 									</div>
 								</div>
 							</div>

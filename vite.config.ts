@@ -10,7 +10,7 @@ export default defineConfig({
       // Backend CrewLink (Spring Boot) không bật CORS — proxy qua Vite dev
       // server để tránh cross-origin request khi phát triển local.
       '/api': {
-        target: 'http://localhost:8088',
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
         changeOrigin: true,
       },
     },

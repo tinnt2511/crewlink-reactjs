@@ -2,7 +2,7 @@ import {
 	CheckCircleOutlined,
 	SwapOutlined,
 } from '@ant-design/icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
 	Alert,
 	App,
@@ -50,7 +50,7 @@ const ASSIGNMENT_TYPE_OPTIONS: { label: string; value: AssignmentType; desc: str
 interface ReassignFormValues {
 	employeeId: string;
 	orgUnitId: string;
-	positionId?: string;
+	positionId: string;
 	workSiteId?: string;
 	managerId?: string;
 	assignmentType: AssignmentType;
@@ -60,6 +60,7 @@ interface ReassignFormValues {
 
 export function EmployeeReassignPage() {
 	const { hasPermission } = useAuth();
+	const client = useQueryClient();
 	const { message } = App.useApp();
 	const [searchParams] = useSearchParams();
 	const [form] = Form.useForm<ReassignFormValues>();
@@ -96,6 +97,7 @@ export function EmployeeReassignPage() {
 		}
 	}, [initialEmployeeId, form]);
 
+	const selectedUnitId = Form.useWatch('orgUnitId', form);
 	const selectedEmpId = Form.useWatch('employeeId', form);
 	const selectedEmployee = employees.find((e) => e.id === selectedEmpId);
 
@@ -103,7 +105,7 @@ export function EmployeeReassignPage() {
 		mutationFn: ({ employeeId, ...payload }: ReassignFormValues) =>
 			assignmentsApi.reassign(employeeId, {
 				orgUnitId: payload.orgUnitId,
-				positionId: payload.positionId || null,
+				positionId: payload.positionId,
 				workSiteId: payload.workSiteId || null,
 				managerId: payload.managerId || null,
 				assignmentType: payload.assignmentType,
@@ -111,6 +113,8 @@ export function EmployeeReassignPage() {
 				reason: payload.reason || null,
 			}),
 		onSuccess: (data) => {
+			client.invalidateQueries({ queryKey: ['employees'] });
+			client.invalidateQueries({ queryKey: ['staffing'] });
 			setResult(data);
 			message.success('Điều động nhân sự thành công!');
 		},
@@ -157,6 +161,7 @@ export function EmployeeReassignPage() {
 						)}
 
 						<Form<ReassignFormValues>
+							onValuesChange={(changed) => { if ('orgUnitId' in changed || 'employeeId' in changed) form.setFieldValue('positionId', undefined); if ('employeeId' in changed) form.setFieldsValue({ orgUnitId: undefined, workSiteId: undefined, managerId: undefined }); }}
 							form={form}
 							layout="vertical"
 							initialValues={{
@@ -205,7 +210,7 @@ export function EmployeeReassignPage() {
 										<div style={{ fontWeight: 700, color: COLORS.text.main }}>
 											{selectedEmployee.fullName} <Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{selectedEmployee.code}</Tag>
 										</div>
-										<div style={{ fontSize: 12, color: '#6b7280' }}>
+										<div style={{ fontSize: 12, color: COLORS.text.secondary }}>
 											Email: {selectedEmployee.email || '—'} | SĐT: {selectedEmployee.phone || '—'}
 										</div>
 									</div>
@@ -225,7 +230,7 @@ export function EmployeeReassignPage() {
 											placeholder="Chọn phòng ban / đơn vị"
 											loading={loadingUnits}
 											optionFilterProp="label"
-											options={orgUnits.map((u) => ({
+											options={orgUnits.filter(u => u.tenantId === selectedEmployee?.tenantId).map((u) => ({
 												label: `${u.name} (${u.code})`,
 												value: u.id,
 											}))}
@@ -245,7 +250,7 @@ export function EmployeeReassignPage() {
 											placeholder="Chọn công trình (nếu có)"
 											loading={loadingSites}
 											optionFilterProp="label"
-											options={workSites.map((w) => ({
+											options={workSites.filter(w => w.tenantId === selectedEmployee?.tenantId && w.status === 'ACTIVE').map((w) => ({
 												label: `${w.name} ${w.address ? `(${w.address})` : ''}`,
 												value: w.id,
 											}))}
@@ -259,7 +264,7 @@ export function EmployeeReassignPage() {
 								<Col xs={24} sm={12}>
 									<Form.Item
 										label={<span style={{ fontWeight: 600 }}>Vị trí / Chức danh</span>}
-										name="positionId"
+										name="positionId" rules={[{ required: true, message: 'Chọn vị trí thuộc đơn vị đến' }]}
 									>
 										<Select
 											allowClear
@@ -267,7 +272,7 @@ export function EmployeeReassignPage() {
 											placeholder="Chọn vị trí đảm nhiệm"
 											loading={loadingPositions}
 											optionFilterProp="label"
-											options={positions.map((p) => ({
+											options={positions.filter(p => p.orgUnitId === selectedUnitId).map((p) => ({
 												label: p.title,
 												value: p.id,
 											}))}
@@ -412,8 +417,8 @@ export function EmployeeReassignPage() {
 										width: 64,
 										height: 64,
 										borderRadius: '50%',
-										background: '#ecfdf5',
-										color: '#059669',
+										background: COLORS.primary.light,
+										color: COLORS.primary.main,
 										display: 'inline-flex',
 										alignItems: 'center',
 										justifyContent: 'center',

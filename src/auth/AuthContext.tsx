@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
+
 import { authApi } from '../api/authApi';
 import { getTokens, setTokens, subscribeTokens, type StoredTokens } from '../api/tokenStore';
 import { decodeJwtPayload } from '../lib/jwt';
@@ -41,7 +43,12 @@ function toUser(tokens: StoredTokens | null): AuthUser | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [tokens, setTokensState] = useState<StoredTokens | null>(getTokens());
 
-	useEffect(() => subscribeTokens(setTokensState), []);
+	const queryClient = useQueryClient();
+	useEffect(() => subscribeTokens((next) => {
+		// Xóa dữ liệu phiên cũ trước khi render tài khoản khác.
+		if (toUser(tokens)?.id !== toUser(next)?.id) queryClient.clear();
+		setTokensState(next);
+	}), [tokens, queryClient]);
 
 	const user = useMemo(() => toUser(tokens), [tokens]);
 

@@ -80,3 +80,79 @@ npm run dev
 # Kiểm tra TypeScript & Build Production:
 npm run build
 ```
+
+## Bổ sung giao diện Core (#1, #5, #10, #11, #16)
+
+- **`/organizations/tenants`**: danh sách/thêm/sửa công ty, mã số thuế, địa chỉ,
+  người đại diện. Drawer Cấu hình lấy metadata từ `/api/settings/tenant`, hỗ trợ
+  STRING/INTEGER/BOOLEAN/DECIMAL/JSON và hiển thị nguồn giá trị mặc định/công ty.
+- **`/employees`**: tìm kiếm, lọc theo công ty/trạng thái; mặc định xem toàn bộ
+  nhân viên trong scope được backend trả về, không tự chọn công ty đầu tiên.
+  Tạo/sửa địa chỉ, ảnh đại diện, ngày sinh, email và CCCD/CMND.
+  Drawer chi tiết tải `/api/employees/{id}`; CCCD được che và chỉ hiện khi chủ động
+  bấm biểu tượng mắt. Không đưa CCCD vào bảng danh sách hoặc localStorage.
+  Khi sửa, để trống CCCD giữ nguyên; checkbox riêng dùng để xóa số đã lưu.
+  Query chi tiết và mutation hồ sơ dùng `gcTime: 0` để không giữ dữ liệu nhạy cảm
+  trong cache sau khi đóng giao diện tương ứng.
+- **`/employees/positions`**: hai tab vị trí/định biên và cấp bậc. Tạo, sửa, xóa
+  theo API mới; xóa có xác nhận. Backend trả 409 nếu bản ghi đang được tham chiếu,
+  FE hiển thị lỗi và giữ nguyên dữ liệu. Mã cấp bậc và đơn vị của vị trí không đổi
+  khi chỉnh sửa. Headcount >= 1, rank >= 0.
+- **Định biên**: chọn ngày để xem số người đang giữ vị trí, còn trống/vượt định biên.
+  Số người theo effective dating; định biên là cấu hình hiện tại, không phải
+  lịch sử định biên. Không gửi notification.
+- **Điều động**: bắt buộc chọn vị trí thuộc đơn vị đến; lọc đơn vị/công trình
+  theo công ty của nhân viên, bỏ lựa chọn phụ thuộc khi đổi nhân viên/đơn vị.
+  Thành công sẽ làm mới cache nhân viên và định biên.
+
+### Phân quyền và lỗi
+
+`RequirePermission` bảo vệ các route; menu và nút ghi dựa trên permissions JWT.
+FE không suy diễn scope từ JWT vì token hiện không chứa scope. Người có permission
+nhưng không có scope phù hợp vẫn có thể nhận 403 khi ghi; thông báo backend được
+hiển thị bằng `getApiErrorMessage`. Backend là nơi quyết định quyền cuối cùng.
+Tạo/sửa cấp bậc chung còn yêu cầu COMPANY scope không giới hạn ở backend.
+Cache React Query được xóa khi đăng xuất hoặc đổi tài khoản, không dùng lại dữ liệu
+của phiên trước. Query lỗi có thông báo và nút thử lại.
+
+### Kiểm tra
+
+```bash
+npm run build
+npm run lint
+```
+
+Đã kiểm tra trình duyệt bằng server mock riêng trên localhost (dữ liệu giả lập):
+đăng nhập, sửa địa chỉ nhân viên, kiểm tra payload CCCD null để giữ nguyên,
+sửa headcount và bảng được làm mới, xem staffing, tải cấu hình công ty,
+đăng xuất/đổi tài khoản chỉ đọc và chặn route công ty.
+Đã kiểm thử bổ sung với backend thật và PostgreSQL local hiện có sau `crew upgrade`
+(V14), qua Vite proxy 5179 → backend 8089:
+- Tạo/cập nhật công ty, đơn vị, cấp bậc, vị trí và hồ sơ nhân viên E2E.
+- Lưu CCCD mã hóa; API danh sách không trả số, sửa với null giữ nguyên số cũ.
+- Tạo phân công và kiểm tra định biên (1 người, 4 chỗ, còn trống 3).
+- Xóa vị trí đang được tham chiếu trả 409; cấu hình múi giờ công ty lưu/đọc được.
+- Tài khoản chỉ đọc bị chặn ghi (403), thiếu token trả 401; thông báo tiếng Việt
+  được xác nhận đúng UTF-8 sau khi sửa handler backend.
+- Đăng nhập trên trình duyệt, sửa địa chỉ hồ sơ rồi mở lại; PostgreSQL xác nhận
+  địa chỉ mới và CCCD ở dạng mã hóa, giao diện che CCCD.
+
+Dữ liệu thử nghiệm có nhãn E2E được giữ lại trong DB local để đối chiếu.
+DB đã được sao lưu trước khi upgrade; không reset dữ liệu có sẵn.
+Khi chạy mặc định, dùng `npm run dev` (proxy `/api` sang 8088); backend cần
+`crew upgrade` và biến `CREWLINK_EMPLOYEE_NATIONAL_ID_KEY` trong môi trường.
+
+Các API mới nằm trong `employeeApi`, `organizationApi`, `settingsApi`;
+DTO tương ứng ở `types/api.ts`. Giao diện dùng COLORS và theme Swiss Mint hiện có.
+
+### Kiểm thử với một phiên backend khác
+
+Vite mặc định proxy đến `http://localhost:8088`. Có thể đổi đích mà không đổi mã:
+
+```bash
+API_PROXY_TARGET=http://127.0.0.1:8089 npm run dev -- --host 127.0.0.1 --port 5179 --strictPort
+```
+
+Các màn hình công trình/cơ cấu tổ chức vô hiệu hóa nút ghi khi thiếu permission.
+Form công trình kiểm tra vĩ độ [-90,90], kinh độ [-180,180], bán kính nguyên >= 1;
+tọa độ bằng 0 vẫn hiển thị đúng.

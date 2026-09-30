@@ -36,6 +36,7 @@ import { useMemo, useState } from 'react';
 
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
+import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 import type {
 	CreateOrgUnitRequest,
@@ -45,6 +46,8 @@ import type {
 
 export function OrgStructurePage() {
 	const queryClient = useQueryClient();
+	const { hasPermission } = useAuth();
+	const canWrite = hasPermission('ORG_UNIT_WRITE');
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
 	const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(dayjs());
 	const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -223,6 +226,7 @@ export function OrgStructurePage() {
 							placeholder="Xem thời điểm..."
 						/>
 						<Button
+							disabled={!canWrite || !activeTenantId}
 							type="primary"
 							icon={<PlusOutlined />}
 							onClick={() => {
@@ -290,7 +294,7 @@ export function OrgStructurePage() {
 									<Button icon={<HistoryOutlined />} onClick={() => setIsHistoryDrawerOpen(true)}>
 										Lịch sử
 									</Button>
-									<Button type="primary" ghost icon={<SwapOutlined />} onClick={openReorgModal}>
+									<Button disabled={!canWrite} type="primary" ghost icon={<SwapOutlined />} onClick={openReorgModal}>
 										Tái cơ cấu
 									</Button>
 								</Space>

@@ -27,13 +27,19 @@ export interface JwtClaims {
 
 // ================= Organization Module Types =================
 
-export interface TenantResponse {
+export interface TenantLegalDetails {
+	taxCode?: string | null;
+	address?: string | null;
+	legalRepresentative?: string | null;
+}
+
+export interface TenantResponse extends TenantLegalDetails {
 	id: string;
 	code: string;
 	name: string;
 }
 
-export interface CreateTenantRequest {
+export interface CreateTenantRequest extends TenantLegalDetails {
 	code: string;
 	name: string;
 }
@@ -132,6 +138,8 @@ export interface EmployeeResponse {
 	phone: string | null;
 	email: string | null;
 	avatarUrl: string | null;
+	address: string | null;
+	nationalId: string | null;
 	hiredAt: string;
 	terminatedAt: string | null;
 	status: string;
@@ -145,6 +153,8 @@ export interface CreateEmployeeRequest {
 	phone?: string | null;
 	email?: string | null;
 	avatarUrl?: string | null;
+	address?: string | null;
+	nationalId?: string | null;
 	hiredAt: string;
 }
 
@@ -154,12 +164,14 @@ export interface UpdateEmployeeRequest {
 	phone?: string | null;
 	email?: string | null;
 	avatarUrl?: string | null;
+	address?: string | null;
+	nationalId?: string | null;
 	status?: string;
 }
 
 export interface ReassignEmployeeRequest {
 	orgUnitId: string;
-	positionId?: string | null;
+	positionId: string;
 	workSiteId?: string | null;
 	managerId?: string | null;
 	assignmentType: AssignmentType;
@@ -200,4 +212,16 @@ export interface CreatePositionRequest {
 	jobLevelId: string;
 	title: string;
 	headcount?: number;
+}
+
+export type UpdateTenantRequest = Omit<CreateTenantRequest, 'code'>;
+export type UpdatePositionRequest = Omit<CreatePositionRequest, 'orgUnitId' | 'headcount'> & { headcount: number };
+export type JobLevelRequest = Omit<JobLevelResponse, 'id'>;
+export interface StaffingResponse {
+	positionId: string;
+	atDate: string;
+	headcount: number;
+	occupied: number;
+	vacant: number;
+	overstaffed: number;
 }
