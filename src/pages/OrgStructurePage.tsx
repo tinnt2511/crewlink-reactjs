@@ -36,6 +36,7 @@ import { useMemo, useState } from 'react';
 
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
+import { COLORS } from '../theme/colors';
 import type {
 	CreateOrgUnitRequest,
 	OrgUnitTreeNode,
@@ -100,13 +101,13 @@ export function OrgStructurePage() {
 				key: node.id,
 				title: (
 					<Flex align="center" gap={8} style={{ padding: '4px 0' }}>
-						<span style={{ fontWeight: 600, color: '#0f172a', fontSize: 14 }}>{node.name}</span>
-						<Tag color="blue" style={{ borderRadius: 4, margin: 0, fontSize: 11 }}>
+						<span style={{ fontWeight: 600, color: '#111827', fontSize: 14 }}>{node.name}</span>
+						<Tag color="success" style={{ borderRadius: 4, margin: 0, fontSize: 11, color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>
 							{node.code}
 						</Tag>
 					</Flex>
 				),
-				icon: <ApartmentOutlined style={{ color: '#1d4ed8' }} />,
+				icon: <ApartmentOutlined style={{ color: COLORS.primary.main }} />,
 				children: node.children?.map(mapToDataNode),
 			};
 		}
@@ -198,7 +199,7 @@ export function OrgStructurePage() {
 				<Flex justify="space-between" align="center" wrap gap={16}>
 					<div>
 						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<ApartmentOutlined style={{ marginRight: 8, color: '#1d4ed8' }} />
+							<ApartmentOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
 							Cơ cấu Tổ chức & Sơ đồ Cây Phân cấp
 						</Typography.Title>
 						<Typography.Text type="secondary">
@@ -218,7 +219,7 @@ export function OrgStructurePage() {
 							value={selectedDate}
 							onChange={(date) => date && setSelectedDate(date)}
 							format="DD/MM/YYYY"
-							prefix={<CalendarOutlined style={{ color: '#1d4ed8' }} />}
+							prefix={<CalendarOutlined style={{ color: COLORS.primary.main }} />}
 							placeholder="Xem thời điểm..."
 						/>
 						<Button
@@ -242,7 +243,7 @@ export function OrgStructurePage() {
 				<Col xs={24} md={12} lg={10}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Sơ đồ Cây Phân cấp</span>}
-						extra={<Tag color="blue">{treeNodes.length} đơn vị gốc</Tag>}
+						extra={<Tag color="success" style={{ color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>{treeNodes.length} đơn vị gốc</Tag>}
 						style={{ borderRadius: 14 }}
 					>
 						{isLoadingTree ? (
@@ -300,7 +301,7 @@ export function OrgStructurePage() {
 						{selectedUnit ? (
 							<Descriptions bordered column={1} size="small" style={{ borderRadius: 8 }}>
 								<Descriptions.Item label="Mã đơn vị">
-									<Tag color="blue" style={{ borderRadius: 4, fontWeight: 600 }}>
+									<Tag color="success" style={{ borderRadius: 4, fontWeight: 600, color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>
 										{selectedUnit.code}
 									</Tag>
 								</Descriptions.Item>
@@ -315,9 +316,9 @@ export function OrgStructurePage() {
 								<Descriptions.Item label="Trưởng đơn vị">
 									{selectedHeadEmployee ? (
 										<Space>
-											<UserOutlined style={{ color: '#1d4ed8' }} />
+											<UserOutlined style={{ color: COLORS.primary.main }} />
 											<span style={{ fontWeight: 600 }}>{selectedHeadEmployee.fullName}</span>
-											<Tag color="blue">{selectedHeadEmployee.code}</Tag>
+											<Tag color="success" style={{ color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>{selectedHeadEmployee.code}</Tag>
 										</Space>
 									) : (
 										<Typography.Text type="secondary">Chưa bổ nhiệm</Typography.Text>

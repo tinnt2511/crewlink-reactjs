@@ -31,6 +31,7 @@ import { getApiErrorMessage } from '../api/errors';
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
+import { COLORS } from '../theme/colors';
 import type { AssignmentType, EmployeeAssignmentResponse } from '../types/api';
 
 const ASSIGNMENT_TYPE_OPTIONS: { label: string; value: AssignmentType; desc: string }[] = [
@@ -125,14 +126,14 @@ export function EmployeeReassignPage() {
 				<Flex justify="space-between" align="center" wrap gap={16}>
 					<div>
 						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<SwapOutlined style={{ marginRight: 8, color: '#1d4ed8' }} />
+							<SwapOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
 							Quy trình Điều động Nhân sự & Phân công Công tác
 						</Typography.Title>
 						<Typography.Text type="secondary">
 							Luân chuyển vị trí, đơn vị trực thuộc, địa bàn công trình và quản lý trực tiếp.
 						</Typography.Text>
 					</div>
-					<Tag color="blue" style={{ borderRadius: 6, padding: '4px 10px', fontWeight: 600 }}>
+					<Tag color="success" style={{ borderRadius: 6, padding: '4px 10px', fontWeight: 600, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
 						Modulith Event-Driven
 					</Tag>
 				</Flex>
@@ -189,22 +190,22 @@ export function EmployeeReassignPage() {
 									style={{
 										padding: '12px 16px',
 										borderRadius: 8,
-										background: '#f8fafc',
-										border: '1px solid #e2e8f0',
+										background: COLORS.bg.app,
+										border: `1px solid ${COLORS.border.default}`,
 										marginBottom: 20,
 										display: 'flex',
 										alignItems: 'center',
 										gap: 12,
 									}}
 								>
-									<Avatar size={40} style={{ backgroundColor: '#1d4ed8' }}>
+									<Avatar size={40} style={{ backgroundColor: COLORS.primary.main }}>
 										{selectedEmployee.fullName.charAt(0)}
 									</Avatar>
 									<div style={{ flex: 1 }}>
-										<div style={{ fontWeight: 700, color: '#0f172a' }}>
-											{selectedEmployee.fullName} <Tag color="blue">{selectedEmployee.code}</Tag>
+										<div style={{ fontWeight: 700, color: COLORS.text.main }}>
+											{selectedEmployee.fullName} <Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{selectedEmployee.code}</Tag>
 										</div>
-										<div style={{ fontSize: 12, color: '#64748b' }}>
+										<div style={{ fontSize: 12, color: '#6b7280' }}>
 											Email: {selectedEmployee.email || '—'} | SĐT: {selectedEmployee.phone || '—'}
 										</div>
 									</div>
@@ -411,8 +412,8 @@ export function EmployeeReassignPage() {
 										width: 64,
 										height: 64,
 										borderRadius: '50%',
-										background: '#eff6ff',
-										color: '#1d4ed8',
+										background: '#ecfdf5',
+										color: '#059669',
 										display: 'inline-flex',
 										alignItems: 'center',
 										justifyContent: 'center',

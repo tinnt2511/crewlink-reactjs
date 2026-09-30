@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { COLORS } from '../theme/colors';
 
 interface LoginFormValues {
 	phone: string;
@@ -42,7 +43,7 @@ export function LoginPage() {
 		<Flex
 			style={{
 				minHeight: '100vh',
-				background: '#0f172a',
+				background: COLORS.bg.darkSidebar,
 				overflow: 'hidden',
 			}}
 		>
@@ -55,7 +56,7 @@ export function LoginPage() {
 					justifyContent: 'space-between',
 					padding: '60px 80px',
 					background:
-						'radial-gradient(ellipse at 20% 30%, rgba(37, 99, 235, 0.25) 0%, rgba(15, 23, 42, 0.95) 70%), #0f172a',
+						'radial-gradient(ellipse at 20% 30%, rgba(5, 150, 105, 0.18) 0%, rgba(24, 24, 27, 0.95) 70%), #18181b',
 					borderRight: '1px solid rgba(255, 255, 255, 0.08)',
 					position: 'relative',
 				}}
@@ -68,23 +69,23 @@ export function LoginPage() {
 								width: 44,
 								height: 44,
 								borderRadius: 10,
-								background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+								background: COLORS.primary.gradient,
 								display: 'flex',
 								alignItems: 'center',
 								justifyContent: 'center',
 								color: '#fff',
 								fontWeight: 800,
 								fontSize: 22,
-								boxShadow: '0 4px 16px rgba(37, 99, 235, 0.4)',
+								boxShadow: COLORS.primary.shadow,
 							}}
 						>
 							⚡
 						</div>
 						<div>
-							<Typography.Title level={3} style={{ color: '#f8fafc', margin: 0, fontWeight: 800, letterSpacing: '-0.02em' }}>
+							<Typography.Title level={3} style={{ color: '#fafafa', margin: 0, fontWeight: 800, letterSpacing: '-0.02em' }}>
 								CrewLink
 							</Typography.Title>
-							<Typography.Text style={{ color: '#94a3b8', fontSize: 13, fontWeight: 500 }}>
+							<Typography.Text style={{ color: '#a1a1aa', fontSize: 13, fontWeight: 500 }}>
 								Enterprise Workforce OS
 							</Typography.Text>
 						</div>
@@ -92,7 +93,7 @@ export function LoginPage() {
 
 					{/* Value Props */}
 					<div style={{ maxWidth: 540 }}>
-						<Tag color="blue" style={{ marginBottom: 16, borderRadius: 6, padding: '4px 10px', fontWeight: 600 }}>
+						<Tag color="success" style={{ marginBottom: 16, borderRadius: 6, padding: '4px 10px', fontWeight: 600, color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>
 							SaaS HRM Core Platform
 						</Tag>
 						<Typography.Title
@@ -110,7 +111,7 @@ export function LoginPage() {
 						</Typography.Title>
 						<Typography.Paragraph
 							style={{
-								color: '#94a3b8',
+								color: '#a1a1aa',
 								fontSize: 16,
 								lineHeight: 1.6,
 								marginBottom: 40,
@@ -122,20 +123,20 @@ export function LoginPage() {
 						{/* Feature Pills */}
 						<Space direction="vertical" size={16} style={{ width: '100%' }}>
 							<Flex align="center" gap={12}>
-								<CheckCircleOutlined style={{ color: '#38bdf8', fontSize: 18 }} />
-								<span style={{ color: '#e2e8f0', fontSize: 15, fontWeight: 500 }}>
+								<CheckCircleOutlined style={{ color: '#10b981', fontSize: 18 }} />
+								<span style={{ color: '#e4e4e7', fontSize: 15, fontWeight: 500 }}>
 									Cơ cấu tổ chức đa cấp lưu vết phiên bản lịch sử
 								</span>
 							</Flex>
 							<Flex align="center" gap={12}>
-								<CheckCircleOutlined style={{ color: '#38bdf8', fontSize: 18 }} />
-								<span style={{ color: '#e2e8f0', fontSize: 15, fontWeight: 500 }}>
+								<CheckCircleOutlined style={{ color: '#10b981', fontSize: 18 }} />
+								<span style={{ color: '#e4e4e7', fontSize: 15, fontWeight: 500 }}>
 									Tọa độ GPS & bán kính Geofence công trình chuẩn xác
 								</span>
 							</Flex>
 							<Flex align="center" gap={12}>
-								<CheckCircleOutlined style={{ color: '#38bdf8', fontSize: 18 }} />
-								<span style={{ color: '#e2e8f0', fontSize: 15, fontWeight: 500 }}>
+								<CheckCircleOutlined style={{ color: '#10b981', fontSize: 18 }} />
+								<span style={{ color: '#e4e4e7', fontSize: 15, fontWeight: 500 }}>
 									Phân quyền bảo mật RBAC & Audit log toàn diện
 								</span>
 							</Flex>
@@ -144,7 +145,7 @@ export function LoginPage() {
 				</div>
 
 				{/* Bottom note */}
-				<div style={{ color: '#64748b', fontSize: 13 }}>
+				<div style={{ color: '#71717a', fontSize: 13 }}>
 					© 2026 CrewLink Technologies. All rights reserved.
 				</div>
 			</div>
@@ -156,7 +157,7 @@ export function LoginPage() {
 				style={{
 					flex: '1 1 45%',
 					padding: 40,
-					background: '#f8fafc',
+					background: '#f9fafb',
 				}}
 			>
 				<Card
@@ -165,8 +166,8 @@ export function LoginPage() {
 						maxWidth: 420,
 						padding: '12px 8px',
 						borderRadius: 16,
-						boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02)',
-						border: '1px solid #e2e8f0',
+						boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02)',
+						border: '1px solid #e5e7eb',
 					}}
 				>
 					<div style={{ textAlign: 'center', marginBottom: 32 }}>
@@ -193,7 +194,7 @@ export function LoginPage() {
 								size="large"
 								autoFocus
 								autoComplete="username"
-								prefix={<PhoneOutlined style={{ color: '#94a3b8', marginRight: 4 }} />}
+								prefix={<PhoneOutlined style={{ color: '#9ca3af', marginRight: 4 }} />}
 								placeholder="0912345678"
 							/>
 						</Form.Item>
@@ -206,7 +207,7 @@ export function LoginPage() {
 							<Input.Password
 								size="large"
 								autoComplete="current-password"
-								prefix={<LockOutlined style={{ color: '#94a3b8', marginRight: 4 }} />}
+								prefix={<LockOutlined style={{ color: '#9ca3af', marginRight: 4 }} />}
 								placeholder="••••••••"
 							/>
 						</Form.Item>
@@ -231,10 +232,10 @@ export function LoginPage() {
 							marginTop: 16,
 							padding: '10px 14px',
 							borderRadius: 8,
-							background: '#eff6ff',
-							border: '1px solid #dbeafe',
+							background: '#ecfdf5',
+							border: '1px solid #a7f3d0',
 							fontSize: 12,
-							color: '#1e40af',
+							color: '#065f46',
 						}}
 					>
 						<strong>Tài khoản mẫu:</strong> <code>0900000001</code> / <code>Admin@123456</code>

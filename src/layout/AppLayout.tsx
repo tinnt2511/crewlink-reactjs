@@ -25,6 +25,7 @@ import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
+import { COLORS } from '../theme/colors';
 
 const { Header, Sider, Content } = Layout;
 
@@ -132,7 +133,7 @@ export function AppLayout() {
 
 	return (
 		<Layout style={{ minHeight: '100vh', background: 'var(--color-bg-app)' }}>
-			{/* Modern Sleek Sider */}
+			{/* Swiss Minimalist Light Sider */}
 			<Sider
 				collapsible
 				collapsed={collapsed}
@@ -140,9 +141,9 @@ export function AppLayout() {
 				breakpoint="lg"
 				width={260}
 				style={{
-					background: '#0f172a',
-					borderRight: '1px solid #1e293b',
-					boxShadow: '2px 0 8px 0 rgba(0,0,0,0.15)',
+					background: COLORS.bg.sidebar,
+					borderRight: `1px solid ${COLORS.border.default}`,
+					boxShadow: '1px 0 3px 0 rgba(0,0,0,0.02)',
 					zIndex: 20,
 				}}
 			>
@@ -153,7 +154,8 @@ export function AppLayout() {
 					style={{
 						height: 64,
 						padding: collapsed ? '0' : '0 20px',
-						borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+						borderBottom: `1px solid ${COLORS.border.default}`,
+						background: COLORS.bg.card,
 						transition: 'all 0.2s ease',
 					}}
 				>
@@ -162,14 +164,14 @@ export function AppLayout() {
 							width: 34,
 							height: 34,
 							borderRadius: 8,
-							background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+							background: COLORS.primary.gradient,
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center',
 							color: '#fff',
 							fontWeight: 800,
 							fontSize: 18,
-							boxShadow: '0 2px 8px rgba(37, 99, 235, 0.4)',
+							boxShadow: '0 2px 8px rgba(217, 119, 6, 0.35)',
 							flexShrink: 0,
 						}}
 					>
@@ -179,8 +181,8 @@ export function AppLayout() {
 						<div style={{ marginLeft: 12, overflow: 'hidden' }}>
 							<div
 								style={{
-									color: '#f8fafc',
-									fontWeight: 700,
+									color: COLORS.text.main,
+									fontWeight: 800,
 									fontSize: 16,
 									letterSpacing: '-0.02em',
 									lineHeight: 1.2,
@@ -190,9 +192,9 @@ export function AppLayout() {
 							</div>
 							<div
 								style={{
-									color: '#94a3b8',
+									color: COLORS.text.muted,
 									fontSize: 11,
-									fontWeight: 500,
+									fontWeight: 600,
 									letterSpacing: '0.04em',
 									textTransform: 'uppercase',
 								}}
@@ -206,7 +208,6 @@ export function AppLayout() {
 				{/* Sidebar Menu */}
 				<div style={{ padding: '12px 8px' }}>
 					<Menu
-						theme="dark"
 						mode="inline"
 						selectedKeys={[location.pathname]}
 						items={menuItems}
@@ -214,6 +215,7 @@ export function AppLayout() {
 							background: 'transparent',
 							border: 'none',
 							fontSize: 14,
+							fontWeight: 500,
 						}}
 					/>
 				</div>
@@ -237,7 +239,7 @@ export function AppLayout() {
 				>
 					{/* Left Page Indicator / Breadcrumb */}
 					<Flex align="center" gap={12}>
-						<Tag color="blue" style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px' }}>
+						<Tag color="success" style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px', color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
 							LIVE WORKSPACE
 						</Tag>
 						<Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>
@@ -262,7 +264,7 @@ export function AppLayout() {
 									boxShadow: 'var(--shadow-xs)',
 								}}
 								onMouseEnter={(e) => {
-									e.currentTarget.style.borderColor = '#93c5fd';
+									e.currentTarget.style.borderColor = COLORS.border.focus;
 									e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
 								}}
 								onMouseLeave={(e) => {
@@ -273,7 +275,7 @@ export function AppLayout() {
 								<Avatar
 									size={32}
 									style={{
-										backgroundColor: '#1d4ed8',
+										backgroundColor: COLORS.primary.main,
 										color: '#fff',
 										fontWeight: 600,
 										fontSize: 13,

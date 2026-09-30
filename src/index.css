@@ -3,31 +3,31 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Executive Corporate Palette */
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-light: #eff6ff;
-  --color-primary-glow: rgba(29, 78, 216, 0.12);
+  /* Minimalist Monochrome & Mint Green Palette */
+  --color-primary: #059669;
+  --color-primary-hover: #047857;
+  --color-primary-light: #ecfdf5;
+  --color-primary-glow: rgba(5, 150, 105, 0.15);
   
-  --color-bg-app: #f8fafc;
+  --color-bg-app: #f9fafb;
   --color-bg-card: #ffffff;
-  --color-bg-sidebar: #0f172a;
-  --color-bg-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --color-bg-sidebar-active: #1e293b;
+  --color-bg-sidebar: #fafafa;
+  --color-bg-sidebar-hover: #f3f4f6;
+  --color-bg-sidebar-active: #ecfdf5;
 
-  --color-border: #e2e8f0;
-  --color-border-subtle: #f1f5f9;
+  --color-border: #e5e7eb;
+  --color-border-subtle: #f3f4f6;
   
-  --color-text-main: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94a3b8;
+  --color-text-main: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #9ca3af;
 
-  /* Elevation Shadows */
-  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 12px 24px -4px rgba(29, 78, 216, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+  /* Crisp Swiss Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 12px 24px -4px rgba(5, 150, 105, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -87,7 +87,7 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
 }
 
 .ant-card-hoverable:hover {
-  border-color: rgba(29, 78, 216, 0.3) !important;
+  border-color: rgba(5, 150, 105, 0.4) !important;
   box-shadow: var(--shadow-card-hover) !important;
   transform: translateY(-2px);
 }
@@ -110,7 +110,7 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
 }
 
 .ant-table-wrapper .ant-table-thead > tr > th {
-  background: #f8fafc !important;
+  background: #f9fafb !important;
   color: var(--color-text-secondary) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
@@ -138,12 +138,12 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
 }
 
 .ant-btn-primary {
-  box-shadow: 0 1px 2px 0 rgba(29, 78, 216, 0.2) !important;
+  box-shadow: 0 1px 2px 0 rgba(5, 150, 105, 0.25) !important;
 }
 
 .ant-btn-primary:not(:disabled):hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px 0 rgba(29, 78, 216, 0.3) !important;
+  box-shadow: 0 4px 12px 0 rgba(5, 150, 105, 0.35) !important;
 }
 
 .ant-btn-primary:not(:disabled):active {
@@ -191,4 +191,18 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
 
 .animate-fade-in {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sider Trigger Polish */
+.ant-layout-sider-trigger {
+  background: var(--color-bg-sidebar) !important;
+  color: var(--color-text-secondary) !important;
+  border-top: 1px solid var(--color-border) !important;
+  border-right: 1px solid var(--color-border) !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-layout-sider-trigger:hover {
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary) !important;
 }

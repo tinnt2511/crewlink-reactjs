@@ -27,6 +27,7 @@ import { useState } from 'react';
 
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
+import { COLORS } from '../theme/colors';
 import type {
 	CreateWorkSiteRequest,
 	UpdateWorkSiteRequest,
@@ -211,7 +212,7 @@ export function WorkSitesPage() {
 				<Flex justify="space-between" align="center" wrap gap={16}>
 					<div>
 						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<ShopOutlined style={{ marginRight: 8, color: '#1d4ed8' }} />
+							<ShopOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
 							Địa điểm & Công trình (Work Sites)
 						</Typography.Title>
 						<Typography.Text type="secondary">

@@ -35,6 +35,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
+import { COLORS } from '../theme/colors';
 import type {
 	CreateEmployeeRequest,
 	EmployeeResponse,
@@ -164,20 +165,20 @@ export function EmployeesPage() {
 						src={record.avatarUrl}
 						size={38}
 						style={{
-							backgroundColor: '#1d4ed8',
-							color: '#fff',
+							backgroundColor: COLORS.primary.main,
+							color: COLORS.text.inverse,
 							fontWeight: 600,
-							boxShadow: '0 2px 6px rgba(29, 78, 216, 0.2)',
+							boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
 						}}
 					>
 						{record.fullName.charAt(0)}
 					</Avatar>
 					<div>
-						<div style={{ fontWeight: 600, color: '#0f172a', fontSize: 14 }}>
+						<div style={{ fontWeight: 600, color: COLORS.text.main, fontSize: 14 }}>
 							{record.fullName}
 						</div>
 						{record.birthDate && (
-							<div style={{ fontSize: 12, color: '#94a3b8' }}>
+							<div style={{ fontSize: 12, color: COLORS.text.muted }}>
 								Sinh: {dayjs(record.birthDate).format('DD/MM/YYYY')}
 							</div>
 						)}
@@ -191,16 +192,16 @@ export function EmployeesPage() {
 			render: (_: any, record: EmployeeResponse) => (
 				<Space direction="vertical" size={2}>
 					{record.phone ? (
-						<Typography.Text style={{ fontSize: 13, color: '#334155' }}>
-							<PhoneOutlined style={{ marginRight: 6, color: '#1d4ed8' }} />
+						<Typography.Text style={{ fontSize: 13, color: '#374151' }}>
+							<PhoneOutlined style={{ marginRight: 6, color: COLORS.primary.main }} />
 							{record.phone}
 						</Typography.Text>
 					) : (
-						<span style={{ color: '#cbd5e1', fontSize: 12 }}>—</span>
+						<span style={{ color: '#d1d5db', fontSize: 12 }}>—</span>
 					)}
 					{record.email && (
 						<Typography.Text type="secondary" style={{ fontSize: 12 }}>
-							<MailOutlined style={{ marginRight: 6, color: '#64748b' }} />
+							<MailOutlined style={{ marginRight: 6, color: '#6b7280' }} />
 							{record.email}
 						</Typography.Text>
 					)}
@@ -213,7 +214,7 @@ export function EmployeesPage() {
 			key: 'hiredAt',
 			width: 150,
 			render: (val: string) => (
-				<span style={{ fontSize: 13, color: '#475569', fontWeight: 500 }}>
+				<span style={{ fontSize: 13, color: '#4b5563', fontWeight: 500 }}>
 					{val ? dayjs(val).format('DD/MM/YYYY') : '—'}
 				</span>
 			),
@@ -227,7 +228,7 @@ export function EmployeesPage() {
 				<Badge
 					status={val === 'ACTIVE' ? 'success' : 'default'}
 					text={
-						<span style={{ fontWeight: 600, color: val === 'ACTIVE' ? '#059669' : '#64748b' }}>
+						<span style={{ fontWeight: 600, color: val === 'ACTIVE' ? '#059669' : '#6b7280' }}>
 							{val === 'ACTIVE' ? 'Đang làm việc' : 'Đã thôi việc'}
 						</span>
 					}
@@ -271,7 +272,7 @@ export function EmployeesPage() {
 				<Flex justify="space-between" align="center" wrap gap={16}>
 					<div>
 						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<IdcardOutlined style={{ marginRight: 8, color: '#1d4ed8' }} />
+							<IdcardOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
 							Quản lý Hồ sơ & Danh sách Nhân sự
 						</Typography.Title>
 						<Typography.Text type="secondary">
