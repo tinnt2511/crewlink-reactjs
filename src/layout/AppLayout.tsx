@@ -1,0 +1,312 @@
+import {
+	ApartmentOutlined,
+	DashboardOutlined,
+	IdcardOutlined,
+	LogoutOutlined,
+	SafetyCertificateOutlined,
+	ShopOutlined,
+	SwapOutlined,
+	UserOutlined,
+} from '@ant-design/icons';
+import {
+	Avatar,
+	Dropdown,
+	Flex,
+	Layout,
+	Menu,
+	Space,
+	Tag,
+	Tooltip,
+	Typography,
+} from 'antd';
+
+import type { MenuProps } from 'antd';
+import { useMemo, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+
+import { useAuth } from '../auth/AuthContext';
+
+const { Header, Sider, Content } = Layout;
+
+export function AppLayout() {
+	const { user, logout } = useAuth();
+	const location = useLocation();
+	const navigate = useNavigate();
+	const [collapsed, setCollapsed] = useState(false);
+
+	const menuItems = useMemo(
+		() => [
+			{
+				key: '/',
+				icon: <DashboardOutlined style={{ fontSize: 16 }} />,
+				label: <Link to="/">Tổng quan</Link>,
+			},
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em' }}>TỔ CHỨC & VẬN HÀNH</span>,
+				children: [
+					{
+						key: '/organizations/structure',
+						icon: <ApartmentOutlined style={{ fontSize: 16 }} />,
+						label: <Link to="/organizations/structure">Cơ cấu Tổ chức</Link>,
+					},
+					{
+						key: '/organizations/worksites',
+						icon: <ShopOutlined style={{ fontSize: 16 }} />,
+						label: <Link to="/organizations/worksites">Địa điểm & Công trình</Link>,
+					},
+				],
+			},
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em' }}>NHÂN SỰ & ĐIỀU ĐỘNG</span>,
+				children: [
+					{
+						key: '/employees',
+						icon: <IdcardOutlined style={{ fontSize: 16 }} />,
+						label: <Link to="/employees">Hồ sơ Nhân viên</Link>,
+					},
+					{
+						key: '/employees/reassign',
+						icon: <SwapOutlined style={{ fontSize: 16 }} />,
+						label: <Link to="/employees/reassign">Điều động Công tác</Link>,
+					},
+				],
+			},
+		],
+		[],
+	);
+
+	async function handleLogout() {
+		await logout();
+		navigate('/login', { replace: true });
+	}
+
+	const userDropdownItems: MenuProps['items'] = [
+		{
+			key: 'user-info',
+			label: (
+				<div style={{ padding: '4px 0' }}>
+					<Typography.Text strong style={{ display: 'block' }}>
+						{user?.phone}
+					</Typography.Text>
+					<Typography.Text type="secondary" style={{ fontSize: 12 }}>
+						ID: {user?.id?.slice(0, 8)}...
+					</Typography.Text>
+				</div>
+			),
+			disabled: true,
+		},
+		{
+			type: 'divider',
+		},
+		{
+			key: 'permissions',
+			icon: <SafetyCertificateOutlined />,
+			label: (
+				<Tooltip
+					title={
+						<div>
+							<div style={{ fontWeight: 600, marginBottom: 4 }}>Quyền hạn đã cấp:</div>
+							{user?.permissions.map((p) => (
+								<div key={p} style={{ fontSize: 11 }}>• {p}</div>
+							))}
+						</div>
+					}
+				>
+					<span>Quyền hạn ({user?.permissions.length || 0})</span>
+				</Tooltip>
+			),
+		},
+		{
+			type: 'divider',
+		},
+		{
+			key: 'logout',
+			icon: <LogoutOutlined style={{ color: '#ef4444' }} />,
+			danger: true,
+			label: 'Đăng xuất',
+			onClick: handleLogout,
+		},
+	];
+
+	return (
+		<Layout style={{ minHeight: '100vh', background: 'var(--color-bg-app)' }}>
+			{/* Modern Sleek Sider */}
+			<Sider
+				collapsible
+				collapsed={collapsed}
+				onCollapse={setCollapsed}
+				breakpoint="lg"
+				width={260}
+				style={{
+					background: '#0f172a',
+					borderRight: '1px solid #1e293b',
+					boxShadow: '2px 0 8px 0 rgba(0,0,0,0.15)',
+					zIndex: 20,
+				}}
+			>
+				{/* Brand Logo Container */}
+				<Flex
+					align="center"
+					justify={collapsed ? 'center' : 'flex-start'}
+					style={{
+						height: 64,
+						padding: collapsed ? '0' : '0 20px',
+						borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+						transition: 'all 0.2s ease',
+					}}
+				>
+					<div
+						style={{
+							width: 34,
+							height: 34,
+							borderRadius: 8,
+							background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							color: '#fff',
+							fontWeight: 800,
+							fontSize: 18,
+							boxShadow: '0 2px 8px rgba(37, 99, 235, 0.4)',
+							flexShrink: 0,
+						}}
+					>
+						⚡
+					</div>
+					{!collapsed && (
+						<div style={{ marginLeft: 12, overflow: 'hidden' }}>
+							<div
+								style={{
+									color: '#f8fafc',
+									fontWeight: 700,
+									fontSize: 16,
+									letterSpacing: '-0.02em',
+									lineHeight: 1.2,
+								}}
+							>
+								CrewLink
+							</div>
+							<div
+								style={{
+									color: '#94a3b8',
+									fontSize: 11,
+									fontWeight: 500,
+									letterSpacing: '0.04em',
+									textTransform: 'uppercase',
+								}}
+							>
+								Enterprise Core
+							</div>
+						</div>
+					)}
+				</Flex>
+
+				{/* Sidebar Menu */}
+				<div style={{ padding: '12px 8px' }}>
+					<Menu
+						theme="dark"
+						mode="inline"
+						selectedKeys={[location.pathname]}
+						items={menuItems}
+						style={{
+							background: 'transparent',
+							border: 'none',
+							fontSize: 14,
+						}}
+					/>
+				</div>
+			</Sider>
+
+			{/* Main Layout */}
+			<Layout style={{ background: 'transparent' }}>
+				{/* Top Header Bar */}
+				<Header
+					className="glass-header"
+					style={{
+						position: 'sticky',
+						top: 0,
+						zIndex: 10,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						paddingInline: '28px',
+						height: 64,
+					}}
+				>
+					{/* Left Page Indicator / Breadcrumb */}
+					<Flex align="center" gap={12}>
+						<Tag color="blue" style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px' }}>
+							LIVE WORKSPACE
+						</Tag>
+						<Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>
+							Hệ thống Điều phối Doanh nghiệp
+						</Typography.Text>
+					</Flex>
+
+					{/* Right User Actions */}
+					<Space size={16} align="center">
+						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
+							<div
+								style={{
+									display: 'flex',
+									alignItems: 'center',
+									gap: 10,
+									padding: '4px 12px 4px 6px',
+									borderRadius: 9999,
+									border: '1px solid var(--color-border)',
+									background: '#ffffff',
+									cursor: 'pointer',
+									transition: 'all 0.2s ease',
+									boxShadow: 'var(--shadow-xs)',
+								}}
+								onMouseEnter={(e) => {
+									e.currentTarget.style.borderColor = '#93c5fd';
+									e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+								}}
+								onMouseLeave={(e) => {
+									e.currentTarget.style.borderColor = 'var(--color-border)';
+									e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
+								}}
+							>
+								<Avatar
+									size={32}
+									style={{
+										backgroundColor: '#1d4ed8',
+										color: '#fff',
+										fontWeight: 600,
+										fontSize: 13,
+									}}
+								>
+									{user?.phone ? user.phone.slice(-2) : <UserOutlined />}
+								</Avatar>
+								<div style={{ lineHeight: 1.2, textAlign: 'left' }}>
+									<div style={{ fontWeight: 600, fontSize: 13, color: 'var(--color-text-main)' }}>
+										{user?.phone || 'Quản trị viên'}
+									</div>
+									<div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+										Admin Role
+									</div>
+								</div>
+							</div>
+						</Dropdown>
+					</Space>
+				</Header>
+
+				{/* Page Content Viewport */}
+				<Content
+					className="animate-fade-in"
+					style={{
+						padding: '24px 32px 48px',
+						maxWidth: 1600,
+						width: '100%',
+						margin: '0 auto',
+					}}
+				>
+					<Outlet />
+				</Content>
+			</Layout>
+		</Layout>
+	);
+}
