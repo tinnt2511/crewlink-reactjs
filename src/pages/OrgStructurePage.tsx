@@ -17,6 +17,7 @@ import {
 	Drawer,
 	Flex,
 	Form,
+	Grid,
 	Input,
 	Modal,
 	Row,
@@ -34,6 +35,7 @@ import type { DataNode } from 'antd/es/tree';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
+import { flattenOrgTree, headLabel } from './orgStructureModel';
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
 import { useAuth } from '../auth/AuthContext';
@@ -46,6 +48,7 @@ import type {
 
 export function OrgStructurePage() {
 	const queryClient = useQueryClient();
+	const screens = Grid.useBreakpoint();
 	const { hasPermission } = useAuth();
 	const canWrite = hasPermission('ORG_UNIT_WRITE');
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
@@ -61,7 +64,7 @@ export function OrgStructurePage() {
 	const [reorgForm] = Form.useForm();
 
 	// Fetch Tenants
-	const { data: tenants = [] } = useQuery({
+	const { data: tenants = [], error: tenantsError, refetch: retryTenants } = useQuery({
 		queryKey: ['tenants'],
 		queryFn: organizationApi.listTenants,
 	});
@@ -70,7 +73,7 @@ export function OrgStructurePage() {
 	const activeTenantId = selectedTenantId || tenants[0]?.id;
 
 	// Fetch Org Tree
-	const { data: treeNodes = [], isLoading: isLoadingTree } = useQuery({
+	const { data: treeNodes = [], isLoading: isLoadingTree, error: treeError, refetch: retryTree } = useQuery({
 		queryKey: ['orgTree', activeTenantId, selectedDate.format('YYYY-MM-DD')],
 		queryFn: () => organizationApi.getTree(activeTenantId, selectedDate.format('YYYY-MM-DD')),
 		enabled: !!activeTenantId,
@@ -84,18 +87,20 @@ export function OrgStructurePage() {
 	});
 
 	// Fetch employees for head of unit
-	const { data: employees = [] } = useQuery({
+	const { data: employees = [], error: employeesError, refetch: retryEmployees } = useQuery({
 		queryKey: ['employees', activeTenantId],
 		queryFn: () => employeeApi.listEmployees({ tenantId: activeTenantId }),
-		enabled: !!activeTenantId,
+		enabled: !!activeTenantId && hasPermission('EMPLOYEE_READ'),
 	});
 
 	// Fetch version history if drawer open
-	const { data: versionHistory = [], isLoading: isLoadingHistory } = useQuery({
+	const { data: versionHistory = [], isLoading: isLoadingHistory, error: historyError, refetch: retryHistory } = useQuery({
 		queryKey: ['orgVersions', selectedNodeId],
 		queryFn: () => organizationApi.listVersions(selectedNodeId!),
 		enabled: !!selectedNodeId && isHistoryDrawerOpen,
 	});
+
+	const snapshotUnits = useMemo(() => flattenOrgTree(treeNodes), [treeNodes]);
 
 	// Convert backend OrgUnitTreeNode to AntD DataNode
 	const antdTreeData = useMemo(() => {
@@ -103,11 +108,12 @@ export function OrgStructurePage() {
 			return {
 				key: node.id,
 				title: (
-					<Flex align="center" gap={8} style={{ padding: '4px 0' }}>
-						<span style={{ fontWeight: 600, color: '#111827', fontSize: 14 }}>{node.name}</span>
-						<Tag color="success" style={{ borderRadius: 4, margin: 0, fontSize: 11, color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>
+					<Flex align="center" wrap gap={8} style={{ padding: '4px 0' }}>
+						<span style={{ fontWeight: 600, color: COLORS.text.main, fontSize: 14 }}>{node.name}</span>
+						<Tag color="success" style={{ borderRadius: 4, margin: 0, fontSize: 11, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
 							{node.code}
 						</Tag>
+						<Typography.Text type="secondary"><UserOutlined /> {headLabel(node.headEmployeeId, employees)}</Typography.Text>
 					</Flex>
 				),
 				icon: <ApartmentOutlined style={{ color: COLORS.primary.main }} />,
@@ -115,13 +121,13 @@ export function OrgStructurePage() {
 			};
 		}
 		return treeNodes.map(mapToDataNode);
-	}, [treeNodes]);
+	}, [treeNodes, employees]);
 
 	// Find selected node details
 	const selectedUnit = useMemo(() => {
 		if (!selectedNodeId) return null;
-		return flatUnits.find((u) => u.id === selectedNodeId) || null;
-	}, [selectedNodeId, flatUnits]);
+		return snapshotUnits.find((u) => u.id === selectedNodeId) || null;
+	}, [selectedNodeId, snapshotUnits]);
 
 	const selectedHeadEmployee = useMemo(() => {
 		if (!selectedUnit?.headEmployeeId) return null;
@@ -206,7 +212,7 @@ export function OrgStructurePage() {
 							Cơ cấu Tổ chức & Sơ đồ Cây Phân cấp
 						</Typography.Title>
 						<Typography.Text type="secondary">
-							Mô hình quản lý theo thời gian thực (Effective Dating) và lịch sử biến động cơ cấu.
+							Xem cơ cấu, trưởng đơn vị và lịch sử thay đổi theo ngày hiệu lực.
 						</Typography.Text>
 					</div>
 					<Space wrap>
@@ -214,13 +220,14 @@ export function OrgStructurePage() {
 							<Select
 								style={{ width: 220 }}
 								value={activeTenantId}
-								onChange={setSelectedTenantId}
+								onChange={(id) => { setSelectedTenantId(id); setSelectedNodeId(null); setIsHistoryDrawerOpen(false); }}
 								options={tenants.map((t) => ({ label: t.name, value: t.id }))}
 							/>
 						)}
 						<DatePicker
 							value={selectedDate}
-							onChange={(date) => date && setSelectedDate(date)}
+							allowClear={false}
+							onChange={(date) => { if (date) { setSelectedDate(date); setSelectedNodeId(null); setIsHistoryDrawerOpen(false); } }}
 							format="DD/MM/YYYY"
 							prefix={<CalendarOutlined style={{ color: COLORS.primary.main }} />}
 							placeholder="Xem thời điểm..."
@@ -242,19 +249,22 @@ export function OrgStructurePage() {
 				</Flex>
 			</Card>
 
+			{tenantsError && <Alert type="error" title="Không tải được công ty" action={<Button onClick={() => retryTenants()}>Thử lại</Button>} />}
+			{treeError && <Alert type="error" title="Không tải được sơ đồ tổ chức" action={<Button onClick={() => retryTree()}>Thử lại</Button>} />}
+			{employeesError && <Alert type="warning" title="Không tải được tên trưởng đơn vị; đang hiển thị mã định danh" action={<Button onClick={() => retryEmployees()}>Thử lại</Button>} />}
 			<Row gutter={[20, 20]}>
 				{/* Org Tree Column */}
 				<Col xs={24} md={12} lg={10}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Sơ đồ Cây Phân cấp</span>}
-						extra={<Tag color="success" style={{ color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>{treeNodes.length} đơn vị gốc</Tag>}
+						extra={<Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{treeNodes.length} đơn vị gốc</Tag>}
 						style={{ borderRadius: 14 }}
 					>
 						{isLoadingTree ? (
 							<div style={{ textAlign: 'center', padding: 48 }}>
 								<Spin tip="Đang tải dữ liệu cây tổ chức..." />
 							</div>
-						) : antdTreeData.length > 0 ? (
+						) : treeError ? <Typography.Text type="secondary">Sơ đồ chưa tải được.</Typography.Text> : antdTreeData.length > 0 ? (
 							<div style={{ maxHeight: 600, overflowY: 'auto' }}>
 								<Tree
 									showLine={{ showLeafIcon: false }}
@@ -272,8 +282,8 @@ export function OrgStructurePage() {
 							<Alert
 								type="info"
 								showIcon
-								message="Chưa có đơn vị tổ chức"
-								description="Bấm nút 'Thêm Đơn vị' phía trên để bắt đầu thiết lập cơ cấu."
+								message="Không có đơn vị hiệu lực tại ngày đang xem"
+								description="Chọn ngày khác để xem cơ cấu, hoặc thêm đơn vị nếu chưa thiết lập."
 								style={{ borderRadius: 8 }}
 							/>
 						)}
@@ -303,29 +313,29 @@ export function OrgStructurePage() {
 						style={{ borderRadius: 14 }}
 					>
 						{selectedUnit ? (
-							<Descriptions bordered column={1} size="small" style={{ borderRadius: 8 }}>
+							<Descriptions layout={screens.md ? 'horizontal' : 'vertical'} bordered column={1} size="small" style={{ borderRadius: 8 }}>
 								<Descriptions.Item label="Mã đơn vị">
-									<Tag color="success" style={{ borderRadius: 4, fontWeight: 600, color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>
+									<Tag color="success" style={{ borderRadius: 4, fontWeight: 600, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
 										{selectedUnit.code}
 									</Tag>
 								</Descriptions.Item>
 								<Descriptions.Item label="Tên đơn vị">{selectedUnit.name}</Descriptions.Item>
 								<Descriptions.Item label="Đơn vị cấp trên">
 									{selectedUnit.parentId ? (
-										flatUnits.find((u) => u.id === selectedUnit.parentId)?.name || selectedUnit.parentId
+										snapshotUnits.find((u) => u.id === selectedUnit.parentId)?.name || selectedUnit.parentId
 									) : (
 										<Tag color="gold">Đơn vị cấp cao nhất (Root)</Tag>
 									)}
 								</Descriptions.Item>
 								<Descriptions.Item label="Trưởng đơn vị">
 									{selectedHeadEmployee ? (
-										<Space>
+										<Space wrap>
 											<UserOutlined style={{ color: COLORS.primary.main }} />
 											<span style={{ fontWeight: 600 }}>{selectedHeadEmployee.fullName}</span>
-											<Tag color="success" style={{ color: '#065f46', background: '#ecfdf5', borderColor: '#a7f3d0' }}>{selectedHeadEmployee.code}</Tag>
+											<Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{selectedHeadEmployee.code}</Tag>
 										</Space>
 									) : (
-										<Typography.Text type="secondary">Chưa bổ nhiệm</Typography.Text>
+										<Typography.Text type="secondary">{headLabel(selectedUnit.headEmployeeId, employees)}</Typography.Text>
 									)}
 								</Descriptions.Item>
 								<Descriptions.Item label="Hiệu lực từ ngày">
@@ -337,14 +347,14 @@ export function OrgStructurePage() {
 									{selectedUnit.effectiveTo ? (
 										dayjs(selectedUnit.effectiveTo).format('DD/MM/YYYY')
 									) : (
-										<Tag color="green">Hiện hành (Vô thời hạn)</Tag>
+										<Tag color="green">Chưa có ngày kết thúc</Tag>
 									)}
 								</Descriptions.Item>
 							</Descriptions>
 						) : (
 							<div style={{ textAlign: 'center', padding: '72px 24px' }}>
-								<ApartmentOutlined style={{ fontSize: 54, color: '#cbd5e1', marginBottom: 16 }} />
-								<Typography.Title level={5} style={{ color: '#475569', margin: '0 0 6px' }}>
+								<ApartmentOutlined style={{ fontSize: 54, color: COLORS.text.muted, marginBottom: 16 }} />
+								<Typography.Title level={5} style={{ color: COLORS.text.secondary, margin: '0 0 6px' }}>
 									Chưa chọn đơn vị
 								</Typography.Title>
 								<Typography.Paragraph type="secondary" style={{ fontSize: 13, maxWidth: 360, margin: '0 auto' }}>
@@ -469,9 +479,12 @@ export function OrgStructurePage() {
 				title={<span style={{ fontWeight: 700, fontSize: 16 }}>Lịch sử Phiên bản: {selectedUnit?.name}</span>}
 				open={isHistoryDrawerOpen}
 				onClose={() => setIsHistoryDrawerOpen(false)}
-				width={580}
+				width={900}
 			>
+				{historyError && <Alert type="error" title="Không tải được lịch sử" action={<Button onClick={() => retryHistory()}>Thử lại</Button>} />}
+				<Typography.Paragraph type="secondary">Ngày kết thúc không thuộc khoảng hiệu lực. Chọn “Xem sơ đồ” để xem cơ cấu tại ngày bắt đầu phiên bản.</Typography.Paragraph>
 				<Table
+					scroll={{ x: 780 }}
 					dataSource={versionHistory}
 					rowKey="id"
 					loading={isLoadingHistory}
@@ -484,6 +497,18 @@ export function OrgStructurePage() {
 							render: (text: string) => <span style={{ fontWeight: 600 }}>{text}</span>,
 						},
 						{
+							title: 'Cấp trên (mã đơn vị)', dataIndex: 'parentId',
+							render: (id: string | null) => id ? flatUnits.find((u) => u.id === id)?.code || id : 'Cấp cao nhất',
+						},
+						{
+							title: 'Trưởng đơn vị', dataIndex: 'headEmployeeId',
+							render: (id: string | null) => headLabel(id, employees),
+						},
+						{
+							title: 'Sơ đồ', key: 'view',
+							render: (_, version) => <Button type="link" onClick={() => { setSelectedDate(dayjs(version.effectiveFrom)); setIsHistoryDrawerOpen(false); }}>Xem sơ đồ</Button>,
+						},
+						{
 							title: 'Hiệu lực từ',
 							dataIndex: 'effectiveFrom',
 							key: 'effectiveFrom',
@@ -494,7 +519,7 @@ export function OrgStructurePage() {
 							dataIndex: 'effectiveTo',
 							key: 'effectiveTo',
 							render: (val: string | null) =>
-								val ? dayjs(val).format('DD/MM/YYYY') : <Tag color="green">Hiện hành</Tag>,
+								val ? dayjs(val).format('DD/MM/YYYY') : <Tag color="green">Chưa kết thúc</Tag>,
 						},
 					]}
 				/>

@@ -6,4 +6,6 @@ export const assignmentsApi = {
 		httpClient
 			.post<EmployeeAssignmentResponse>(`/employees/${employeeId}/assignments`, payload)
 			.then((res) => res.data),
+	history: (employeeId: string, params?: { from?: string; to?: string }) =>
+		httpClient.get<EmployeeAssignmentResponse[]>(`/employees/${employeeId}/assignments`, { params }).then((res) => res.data),
 };

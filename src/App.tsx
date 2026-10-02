@@ -6,26 +6,53 @@ import { RequirePermission } from './auth/RequirePermission';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { AccountSecurityPage } from './pages/AccountSecurityPage';
 import { EmployeeReassignPage } from './pages/EmployeeReassignPage';
 import { EmployeesPage } from './pages/EmployeesPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OrgStructurePage } from './pages/OrgStructurePage';
 import { WorkSitesPage } from './pages/WorkSitesPage';
+import { ContractsPage } from './pages/ContractsPage';
+import { AttendancePage } from './pages/AttendancePage';
+import { LeavePage } from './pages/LeavePage';
+import { WorkflowPage } from './pages/WorkflowPage';
+import { IntegrationsPage } from './pages/IntegrationsPage';
+import { AuditPage } from './pages/AuditPage';
+import { FilesPage } from './pages/FilesPage';
+import { CatalogPage } from './pages/CatalogPage';
+import { SalaryPage } from './pages/SalaryPage';
+import { IamAdminPage } from './pages/IamAdminPage';
+import { AuditSearchPage } from './pages/AuditSearchPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export default function App() {
 	return (
 		<Routes>
 			<Route path="/login" element={<LoginPage />} />
+			<Route path="/login/sso" element={<LoginPage />} />
 			<Route element={<RequireAuth />}>
 				<Route element={<AppLayout />}>
 					<Route path="/" element={<DashboardPage />} />
+					<Route path="/account/security" element={<AccountSecurityPage />} />
 					<Route path="/organizations/structure" element={<RequirePermission permission="ORG_UNIT_READ"><OrgStructurePage /></RequirePermission>} />
 					<Route path="/organizations/worksites" element={<RequirePermission permission="WORKSITE_READ"><WorkSitesPage /></RequirePermission>} />
 					<Route path="/organizations/tenants" element={<RequirePermission permission="ORG_UNIT_READ"><TenantsPage /></RequirePermission>} />
 					<Route path="/employees/positions" element={<RequirePermission permission="EMPLOYEE_READ"><PositionsPage /></RequirePermission>} />
 					<Route path="/employees" element={<RequirePermission permission="EMPLOYEE_READ"><EmployeesPage /></RequirePermission>} />
 					<Route path="/employees/reassign" element={<RequirePermission permission="EMPLOYEE_ASSIGNMENT_WRITE"><EmployeeReassignPage /></RequirePermission>} />
+					<Route path="/contracts" element={<RequirePermission permission="CONTRACT_READ"><ContractsPage /></RequirePermission>} />
+					<Route path="/attendance" element={<RequirePermission permission="ATTENDANCE_READ"><AttendancePage /></RequirePermission>} />
+					<Route path="/leave" element={<RequirePermission permission="LEAVE_READ"><LeavePage /></RequirePermission>} />
+					<Route path="/workflow" element={<RequirePermission permission="WORKFLOW_READ"><WorkflowPage /></RequirePermission>} />
+					<Route path="/integrations" element={<RequirePermission permission={['INTEGRATION_INGEST', 'INTEGRATION_EXPORT', 'INTEGRATION_MANAGE']}><IntegrationsPage /></RequirePermission>} />
+					<Route path="/audit" element={<RequirePermission permission="AUDIT_READ"><AuditPage /></RequirePermission>} />
+					<Route path="/audit/search" element={<RequirePermission permission="AUDIT_READ"><AuditSearchPage /></RequirePermission>} />
+					<Route path="/files" element={<RequirePermission permission={['STORAGE_READ', 'STORAGE_WRITE']}><FilesPage /></RequirePermission>} />
+					<Route path="/catalog" element={<RequirePermission permission={['CATALOG_READ', 'LEGAL_PARAMETER_READ']}><CatalogPage /></RequirePermission>} />
+					<Route path="/salary" element={<RequirePermission permission="SALARY_READ"><SalaryPage /></RequirePermission>} />
+					<Route path="/iam/admin" element={<RequirePermission permission="IAM_ADMIN"><IamAdminPage /></RequirePermission>} />
+					<Route path="/settings" element={<RequirePermission permission="ORG_UNIT_READ"><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>
 			<Route path="/404" element={<NotFoundPage />} />

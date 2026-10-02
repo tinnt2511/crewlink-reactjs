@@ -1,0 +1,38 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, Button, DatePicker, Flex, Form, Input, InputNumber, Select, Space, Table, Tabs, Tag, message } from 'antd';
+import { useState } from 'react';
+import { catalogApi, type CatalogKind, type LegalParameterCode } from '../api/operationsApi';
+import { getApiErrorMessage } from '../api/errors';
+import { useAuth } from '../auth/AuthContext';
+import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
+import { useOperationOptions } from '../hooks/useOperationOptions';
+import { QueryError } from '../components/QueryError';
+
+const catalogKinds: { value: CatalogKind; label: string }[] = [
+	{ value: 'CONTRACT_TYPE', label: 'Loại hợp đồng' }, { value: 'LEAVE_TYPE', label: 'Loại nghỉ' },
+	{ value: 'WORK_SHIFT', label: 'Ca làm việc' }, { value: 'HOLIDAY', label: 'Ngày lễ' },
+];
+const legalCodes: { value: LegalParameterCode; label: string }[] = [
+	{ value: 'SOCIAL_INSURANCE_EMPLOYEE_RATE', label: 'Tỷ lệ BHXH nhân viên' },
+	{ value: 'SOCIAL_INSURANCE_EMPLOYER_RATE', label: 'Tỷ lệ BHXH doanh nghiệp' },
+	{ value: 'REGIONAL_MINIMUM_WAGE', label: 'Lương tối thiểu vùng' },
+	{ value: 'PERSONAL_INCOME_TAX_BRACKET', label: 'Bậc thuế TNCN' },
+];
+const currentDate = new Date().toISOString().slice(0, 10);
+export function CatalogPage() {
+	const { hasPermission } = useAuth();
+	const options = useOperationOptions();
+	const client = useQueryClient();
+	const [tenantId, setTenantId] = useState<string>();
+	const [kind, setKind] = useState<CatalogKind>();
+	const [atDate, setAtDate] = useState(currentDate);
+	const items = useQuery({ queryKey: ['catalog-items', tenantId, kind], queryFn: () => catalogApi.items(tenantId!, kind), enabled: !!tenantId && hasPermission('CATALOG_READ') });
+	const legal = useQuery({ queryKey: ['legal-parameters', tenantId, atDate], queryFn: () => catalogApi.legal(tenantId!, atDate), enabled: !!tenantId && hasPermission('LEGAL_PARAMETER_READ') });
+	const history = useQuery({ queryKey: ['legal-history', tenantId], queryFn: () => catalogApi.legalHistory(tenantId!), enabled: false });
+	const [busy, setBusy] = useState(false);
+	async function run(task: () => Promise<unknown>, label: string) { setBusy(true); try { await task(); message.success(label); await client.invalidateQueries({ predicate: query => String(query.queryKey[0]).includes('catalog') || String(query.queryKey[0]).includes('legal-') }); } catch (error) { message.error(getApiErrorMessage(error)); } finally { setBusy(false); } }
+	return <><OperationHeader eyebrow="DANH MỤC & PHÁP LÝ" title="Danh mục dùng chung" description="Quản lý các mã dùng chung và tham số pháp lý có hiệu lực theo ngày của từng công ty." /><div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>{!tenantId ? <Alert type="info" showIcon title="Chọn công ty để xem danh mục." /> : <Tabs items={[
+		{ key: 'items', label: 'Danh mục', children: <OperationCard title="Mã danh mục"><Flex gap={12} wrap style={{ marginBottom: 16 }}><Select allowClear placeholder="Lọc theo loại" value={kind} onChange={setKind} options={catalogKinds} style={{ minWidth: 220 }} /></Flex>{hasPermission('CATALOG_WRITE') && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => catalogApi.createItem(tenantId, values), 'Đã thêm danh mục')}><Form.Item name="kind" label="Loại" rules={[{ required: true }]}><Select options={catalogKinds} style={{ width: 180 }} /></Form.Item><Form.Item name="code" label="Mã" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="name" label="Tên" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="active" initialValue={true} label="Hoạt động"><Select options={[{ value: true, label: 'Có' }, { value: false, label: 'Không' }]} /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Thêm</Button></Form>}<QueryError error={items.error} retry={() => items.refetch()} /><Table rowKey="id" dataSource={items.data ?? []} columns={[{ title: 'Loại', dataIndex: 'kind', render: v => catalogKinds.find(k => k.value === v)?.label ?? v }, { title: 'Mã', dataIndex: 'code' }, { title: 'Tên', dataIndex: 'name' }, { title: 'Ngày lễ', dataIndex: 'holidayDate' }, { title: 'Trạng thái', dataIndex: 'active', render: v => <Tag color={v ? 'success' : 'default'}>{v ? 'Hoạt động' : 'Tắt'}</Tag> }]} /></OperationCard> },
+		{ key: 'legal', label: 'Tham số pháp lý', children: <OperationCard title="Tham số có hiệu lực"><Flex gap={12} wrap align="end" style={{ marginBottom: 16 }}><Space orientation="vertical"><span>Ngày áp dụng</span><Input type="date" value={atDate} onChange={e => setAtDate(e.target.value)} /></Space><Button onClick={() => history.refetch()}>Tải lịch sử</Button></Flex>{hasPermission('LEGAL_PARAMETER_WRITE') && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => catalogApi.createLegal(tenantId, { ...values, effectiveFrom: values.effectiveFrom.format('YYYY-MM-DD'), effectiveTo: values.effectiveTo?.format('YYYY-MM-DD'), value: Number(values.value) }), 'Đã thêm tham số')}><Form.Item name="code" label="Tham số" rules={[{ required: true }]}><Select options={legalCodes} style={{ minWidth: 250 }} /></Form.Item><Form.Item name="regionCode" label="Vùng"><Input placeholder="I, II..." /></Form.Item><Form.Item name="value" label="Giá trị" rules={[{ required: true }]}><InputNumber min={0} /></Form.Item><Form.Item name="unit" label="Đơn vị" rules={[{ required: true }]}><Select options={[{ value: 'PERCENT', label: '%' }, { value: 'VND', label: 'VND' }]} style={{ width: 100 }} /></Form.Item><Form.Item name="effectiveFrom" label="Từ ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="legalReference" label="Căn cứ" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="sourceUrl" label="Nguồn URL" rules={[{ required: true, type: 'url' }]}><Input /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Thêm</Button></Form>}<QueryError error={legal.error} retry={() => legal.refetch()} /><Table rowKey="id" dataSource={legal.data ?? []} columns={[{ title: 'Tham số', dataIndex: 'code', render: v => legalCodes.find(c => c.value === v)?.label ?? v }, { title: 'Vùng', dataIndex: 'regionCode' }, { title: 'Giá trị', dataIndex: 'value' }, { title: 'Đơn vị', dataIndex: 'unit' }, { title: 'Hiệu lực', render: (_: unknown, row: { effectiveFrom: string; effectiveTo: string | null }) => `${row.effectiveFrom} → ${row.effectiveTo ?? 'hiện tại'}` }, { title: 'Căn cứ', dataIndex: 'legalReference' }]} /></OperationCard> },
+	]} />}</>;
+}

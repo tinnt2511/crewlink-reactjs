@@ -13,6 +13,14 @@ export default defineConfig({
         target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
         changeOrigin: true,
       },
+      '/oauth2': {
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
+        changeOrigin: true,
+      },
+      '/login/oauth2': {
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
+        changeOrigin: true,
+      },
     },
   },
 })

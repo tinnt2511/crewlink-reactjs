@@ -206,3 +206,18 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   background: var(--color-primary-light) !important;
   color: var(--color-primary) !important;
 }
+
+/* Giữ logo đứng yên, chỉ cho vùng menu cuộn khi danh sách dài. */
+.app-sidebar > .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-sidebar-menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

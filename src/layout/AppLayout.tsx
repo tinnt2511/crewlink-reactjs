@@ -25,9 +25,11 @@ import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
+import { permissionLabel } from '../auth/permissionLabels';
 import { COLORS } from '../theme/colors';
 
 const { Header, Sider, Content } = Layout;
+
 
 export function AppLayout() {
 	const { user, logout, hasPermission } = useAuth();
@@ -78,9 +80,45 @@ export function AppLayout() {
 					},
 				],
 			},
-		].map(item => item.children ? { ...item, children: item.children.filter(child => hasPermission(
-			child.key.startsWith('/organizations/worksites') ? 'WORKSITE_READ' : child.key.startsWith('/organizations') ? 'ORG_UNIT_READ' : child.key.endsWith('/reassign') ? 'EMPLOYEE_ASSIGNMENT_WRITE' : 'EMPLOYEE_READ'
-		)) } : item).filter(item => !item.children || item.children.length > 0),
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>HỒ SƠ & CHẤM CÔNG</span>,
+				children: [
+					{ key: '/contracts', icon: <IdcardOutlined />, label: <Link to="/contracts">Hợp đồng</Link> },
+					{ key: '/attendance', icon: <DashboardOutlined />, label: <Link to="/attendance">Chấm công</Link> },
+					{ key: '/leave', icon: <SwapOutlined />, label: <Link to="/leave">Phép & đơn từ</Link> },
+					{ key: '/workflow', icon: <SafetyCertificateOutlined />, label: <Link to="/workflow">Phê duyệt</Link> },
+				],
+			},
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>HỆ THỐNG</span>,
+				children: [
+					{ key: '/integrations', icon: <SwapOutlined />, label: <Link to="/integrations">Tích hợp</Link> },
+					{ key: '/files', icon: <IdcardOutlined />, label: <Link to="/files">Kho tệp</Link> },
+					{ key: '/catalog', icon: <ApartmentOutlined />, label: <Link to="/catalog">Danh mục & pháp lý</Link> },
+					{ key: '/salary', icon: <IdcardOutlined />, label: <Link to="/salary">Lương & phụ cấp</Link> },
+					{ key: '/iam/admin', icon: <SafetyCertificateOutlined />, label: <Link to="/iam/admin">Quản trị IAM</Link> },
+					{ key: '/settings', icon: <ApartmentOutlined />, label: <Link to="/settings">Cài đặt</Link> },
+					{ key: '/audit', icon: <SafetyCertificateOutlined />, label: <Link to="/audit">Nhật ký thay đổi</Link> },
+					{ key: '/audit/search', icon: <SafetyCertificateOutlined />, label: <Link to="/audit/search">Tìm kiếm audit</Link> },
+				],
+			},
+		].map(item => item.children ? { ...item, children: item.children.filter(child => {
+			const permissions: Record<string, string[]> = {
+				'/organizations/tenants': ['ORG_UNIT_READ'], '/organizations/structure': ['ORG_UNIT_READ'],
+				'/organizations/worksites': ['WORKSITE_READ'], '/employees': ['EMPLOYEE_READ'],
+				'/employees/positions': ['EMPLOYEE_READ'], '/employees/reassign': ['EMPLOYEE_ASSIGNMENT_WRITE'],
+				'/contracts': ['CONTRACT_READ'], '/attendance': ['ATTENDANCE_READ'], '/leave': ['LEAVE_READ'],
+				'/workflow': ['WORKFLOW_READ'], '/integrations': ['INTEGRATION_INGEST', 'INTEGRATION_EXPORT', 'INTEGRATION_MANAGE'],
+				'/files': ['STORAGE_READ', 'STORAGE_WRITE'], '/audit': ['AUDIT_READ'],
+				'/catalog': ['CATALOG_READ', 'CATALOG_WRITE', 'LEGAL_PARAMETER_READ', 'LEGAL_PARAMETER_WRITE'],
+				'/salary': ['SALARY_READ'], '/iam/admin': ['IAM_ADMIN'],
+				'/settings': ['ORG_UNIT_READ', 'ORG_UNIT_WRITE', 'EMPLOYEE_ASSIGNMENT_WRITE'],
+				'/audit/search': ['AUDIT_READ'],
+			};
+			return permissions[child.key]?.some(hasPermission);
+		}) } : item).filter(item => !item.children || item.children.length > 0),
 		[hasPermission],
 	);
 
@@ -116,7 +154,7 @@ export function AppLayout() {
 						<div>
 							<div style={{ fontWeight: 600, marginBottom: 4 }}>Quyền hạn đã cấp:</div>
 							{user?.permissions.map((p) => (
-								<div key={p} style={{ fontSize: 11 }}>• {p}</div>
+								<div key={p} style={{ fontSize: 11 }} title={p}>• {permissionLabel(p)}</div>
 							))}
 						</div>
 					}
@@ -124,6 +162,15 @@ export function AppLayout() {
 					<span>Quyền hạn ({user?.permissions.length || 0})</span>
 				</Tooltip>
 			),
+		},
+		{
+			type: 'divider',
+		},
+		{
+			key: 'security',
+			icon: <SafetyCertificateOutlined />,
+			label: 'Bảo mật tài khoản',
+			onClick: () => navigate('/account/security'),
 		},
 		{
 			type: 'divider',
@@ -138,15 +185,25 @@ export function AppLayout() {
 	];
 
 	return (
-		<Layout style={{ minHeight: '100vh', background: 'var(--color-bg-app)' }}>
+		<Layout className="app-shell" style={{ minHeight: '100vh', height: '100vh', overflow: 'hidden', background: 'var(--color-bg-app)' }}>
 			{/* Swiss Minimalist Light Sider */}
 			<Sider
+				className="app-sidebar"
 				collapsible
 				collapsed={collapsed}
 				onCollapse={setCollapsed}
+				onBreakpoint={(broken) => setCollapsed(broken)}
 				breakpoint="lg"
 				width={260}
 				style={{
+					position: 'fixed',
+					top: 0,
+					bottom: 0,
+					left: 0,
+					height: '100vh',
+					display: 'flex',
+					flexDirection: 'column',
+					overflow: 'hidden',
 					background: COLORS.bg.sidebar,
 					borderRight: `1px solid ${COLORS.border.default}`,
 					boxShadow: '1px 0 3px 0 rgba(0,0,0,0.02)',
@@ -159,6 +216,7 @@ export function AppLayout() {
 					justify={collapsed ? 'center' : 'flex-start'}
 					style={{
 						height: 64,
+						flexShrink: 0,
 						padding: collapsed ? '0' : '0 20px',
 						borderBottom: `1px solid ${COLORS.border.default}`,
 						background: COLORS.bg.card,
@@ -212,7 +270,7 @@ export function AppLayout() {
 				</Flex>
 
 				{/* Sidebar Menu */}
-				<div style={{ padding: '12px 8px' }}>
+				<div className="app-sidebar-menu" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '12px 8px' }}>
 					<Menu
 						mode="inline"
 						selectedKeys={[location.pathname]}
@@ -229,7 +287,16 @@ export function AppLayout() {
 			</Sider>
 
 			{/* Main Layout */}
-			<Layout style={{ background: 'transparent' }}>
+			<Layout
+				className="app-main"
+				style={{
+					background: 'transparent',
+					marginLeft: collapsed ? 80 : 260,
+					minHeight: '100vh',
+					height: '100vh',
+					transition: 'margin-left 0.2s ease',
+				}}
+			>
 				{/* Top Header Bar */}
 				<Header
 					className="glass-header"
@@ -307,6 +374,8 @@ export function AppLayout() {
 				<Content
 					className="animate-fade-in"
 					style={{
+						overflowY: 'auto',
+						minHeight: 0,
 						padding: '24px 32px 48px',
 						maxWidth: 1600,
 						width: '100%',

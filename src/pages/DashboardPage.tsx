@@ -18,6 +18,7 @@ import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
+import { permissionLabel } from '../auth/permissionLabels';
 import { COLORS } from '../theme/colors';
 
 export function DashboardPage() {
@@ -500,7 +501,7 @@ export function DashboardPage() {
 								<Space size={[0, 6]} wrap>
 									{user?.permissions.map((perm) => (
 										<Tag color="success" key={perm} style={{ borderRadius: 4, padding: '2px 8px', fontSize: 12, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
-											{perm}
+											{permissionLabel(perm)}
 										</Tag>
 									))}
 								</Space>

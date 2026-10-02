@@ -14,6 +14,20 @@ export interface TokenPairResponse {
 	expiresIn: number;
 }
 
+export interface MfaChallengeResponse {
+	mfaRequired: true;
+	challengeToken: string;
+	expiresAt: string;
+}
+
+export type AuthLoginResponse = TokenPairResponse | MfaChallengeResponse;
+
+export interface MfaSetupResponse {
+	secret: string;
+	otpauthUri: string;
+	expiresAt: string;
+}
+
 // Claims phát hành bởi JwtService.generateAccessToken
 export interface JwtClaims {
 	sub: string;
@@ -145,6 +159,99 @@ export interface EmployeeResponse {
 	status: string;
 }
 
+export interface EmergencyContactResponse {
+	id: string;
+	employeeId: string;
+	fullName: string;
+	relationship: string;
+	phone: string;
+	alternatePhone: string | null;
+	notes: string | null;
+	primary: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface EmergencyContactRequest {
+	fullName: string;
+	relationship: string;
+	phone: string;
+	alternatePhone?: string | null;
+	notes?: string | null;
+	primary?: boolean;
+}
+
+export interface SocialVisibility {
+	phone: boolean;
+	email: boolean;
+	birthDate: boolean;
+}
+
+export interface SocialEmployeeProfile {
+	id: string;
+	fullName: string;
+	avatarUrl?: string;
+	phone?: string;
+	email?: string;
+	birthDate?: string;
+}
+
+export interface BankAccountResponse {
+	id: string;
+	employeeId: string;
+	bankName: string;
+	bankCode: string | null;
+	branchName: string | null;
+	accountHolderName: string;
+	accountNumber: string;
+	primary: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface CreateBankAccountRequest {
+	bankName: string;
+	bankCode?: string | null;
+	branchName?: string | null;
+	accountHolderName: string;
+	accountNumber: string;
+	primary?: boolean;
+}
+
+export interface UpdateBankAccountRequest {
+	bankName: string;
+	bankCode?: string | null;
+	branchName?: string | null;
+	accountHolderName: string;
+	accountNumber?: string | null;
+}
+
+export type DependentRelationship = 'CHILD' | 'SPOUSE' | 'PARENT' | 'OTHER';
+
+export interface DependentResponse {
+	id: string;
+	employeeId: string;
+	fullName: string;
+	relationship: DependentRelationship;
+	birthDate: string;
+	identityNumber: string | null;
+	taxCode: string | null;
+	deductionFrom: string;
+	deductionTo: string | null;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface DependentRequest {
+	fullName: string;
+	relationship: DependentRelationship;
+	birthDate: string;
+	identityNumber?: string | null;
+	taxCode?: string | null;
+	deductionFrom: string;
+	deductionTo?: string | null;
+}
+
 export interface CreateEmployeeRequest {
 	tenantId: string;
 	code: string;
@@ -190,6 +297,11 @@ export interface EmployeeAssignmentResponse {
 	effectiveFrom: string;
 	effectiveTo: string | null;
 	reason: string | null;
+}
+
+export interface SalaryRecordView {
+	id: string; tenantId: string; employeeId: string; baseSalary: number; allowance: number;
+	currency: string; effectiveFrom: string; effectiveTo: string | null; reason: string | null;
 }
 
 export interface PositionResponse {

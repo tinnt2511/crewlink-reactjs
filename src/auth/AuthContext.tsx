@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../api/authApi';
 import { getTokens, setTokens, subscribeTokens, type StoredTokens } from '../api/tokenStore';
 import { decodeJwtPayload } from '../lib/jwt';
-import type { JwtClaims } from '../types/api';
+import type { AuthLoginResponse, JwtClaims } from '../types/api';
 
 export interface AuthUser {
 	id: string;
@@ -18,7 +18,9 @@ interface AuthContextValue {
 	isAuthenticated: boolean;
 	user: AuthUser | null;
 	hasPermission: (code: string) => boolean;
-	login: (phone: string, password: string) => Promise<void>;
+	login: (phone: string, password: string) => Promise<AuthLoginResponse>;
+	verifyMfa: (challengeToken: string, code: string) => Promise<void>;
+	exchangeSso: (code: string) => Promise<AuthLoginResponse>;
 	logout: () => Promise<void>;
 }
 
@@ -54,7 +56,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const login = useCallback(async (phone: string, password: string) => {
 		const data = await authApi.login({ phone, password });
+		if ('accessToken' in data) setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+		return data;
+	}, []);
+
+	const verifyMfa = useCallback(async (challengeToken: string, code: string) => {
+		const data = await authApi.verifyMfa(challengeToken, code);
 		setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+	}, []);
+
+	const exchangeSso = useCallback(async (code: string) => {
+		const data = await authApi.exchangeSso(code);
+		if ('accessToken' in data) setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+		return data;
 	}, []);
 
 	const logout = useCallback(async () => {
@@ -72,8 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const hasPermission = useCallback((code: string) => user?.permissions.includes(code) ?? false, [user]);
 
 	const value = useMemo<AuthContextValue>(
-		() => ({ isAuthenticated: user !== null, user, hasPermission, login, logout }),
-		[user, hasPermission, login, logout],
+		() => ({ isAuthenticated: user !== null, user, hasPermission, login, verifyMfa, exchangeSso, logout }),
+		[user, hasPermission, login, verifyMfa, exchangeSso, logout],
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

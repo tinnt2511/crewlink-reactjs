@@ -3,7 +3,12 @@ import { App, Button, Card, Checkbox, DatePicker, Descriptions, Drawer, Flex, Fo
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BankAccountsPanel } from './BankAccountsPanel';
+import { DependentsPanel } from './DependentsPanel';
+import { EmergencyContactsPanel } from './EmergencyContactsPanel';
+import { SocialVisibilityPanel } from './SocialVisibilityPanel';
 import { employeeApi } from '../api/employeeApi';
+import { assignmentsApi } from '../api/assignmentsApi';
 import { organizationApi } from '../api/organizationApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
@@ -18,7 +23,9 @@ interface ProfileValues {
 }
 
 function EmployeeDetail({ id }: { id: string }) {
+	const { hasPermission } = useAuth();
 	const query = useQuery({ queryKey: ['employee-detail', id], queryFn: () => employeeApi.getEmployee(id), gcTime: 0, retry: false });
+	const history = useQuery({ queryKey: ['assignment-history', id], queryFn: () => assignmentsApi.history(id), enabled: !!id });
 	return <><QueryError error={query.error} retry={() => query.refetch()} /><Card loading={query.isPending}>
 		{query.data && <Descriptions column={1} items={[
 			{ key: 'code', label: 'Mã nhân viên', children: query.data.code },
@@ -30,6 +37,11 @@ function EmployeeDetail({ id }: { id: string }) {
 			{ key: 'email', label: 'Email', children: query.data.email ?? '—' },
 			{ key: 'status', label: 'Trạng thái', children: statuses.find(s => s.value === query.data?.status)?.label ?? query.data.status },
 		]} />}
+	{query.data && <DependentsPanel employeeId={id} />}
+		{query.data && hasPermission('EMPLOYEE_EMERGENCY_CONTACT_READ') && <EmergencyContactsPanel employeeId={id} />}
+		{query.data && hasPermission('EMPLOYEE_BANK_ACCOUNT_READ') && <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} />}
+	{query.data && hasPermission('EMPLOYEE_WRITE') && <SocialVisibilityPanel employeeId={id} />}
+	{query.data && <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType' }, { title: 'Đơn vị', dataIndex: 'orgUnitId' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card>}
 	</Card></>;
 }
 

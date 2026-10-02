@@ -5,10 +5,12 @@ import {
 } from '@ant-design/icons';
 
 import { App, Button, Card, Flex, Form, Input, Space, Tag, Typography } from 'antd';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { getApiErrorMessage } from '../api/errors';
+import { authApi } from '../api/authApi';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 
@@ -18,18 +20,25 @@ interface LoginFormValues {
 }
 
 export function LoginPage() {
-	const { login } = useAuth();
+	const { login, verifyMfa, exchangeSso } = useAuth();
 	const { message } = App.useApp();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [submitting, setSubmitting] = useState(false);
+	const [challenge, setChallenge] = useState<string>();
+	const ssoConfig = useQuery({ queryKey: ['sso-config'], queryFn: authApi.getSsoConfig, retry: false });
 
 	const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/';
 
 	async function handleSubmit(values: LoginFormValues) {
 		setSubmitting(true);
 		try {
-			await login(values.phone, values.password);
+			const result = await login(values.phone, values.password);
+			if ('mfaRequired' in result) {
+				setChallenge(result.challengeToken);
+				message.info('Nhập mã xác thực từ ứng dụng của bạn');
+				return;
+			}
 			message.success('Đăng nhập thành công!');
 			navigate(from, { replace: true });
 		} catch (error) {
@@ -38,6 +47,29 @@ export function LoginPage() {
 			setSubmitting(false);
 		}
 	}
+
+	async function handleMfa(values: { code: string }) {
+		if (!challenge) return;
+		setSubmitting(true);
+		try {
+			await verifyMfa(challenge, values.code);
+			message.success('Đăng nhập thành công!');
+			navigate(from, { replace: true });
+		} catch (error) {
+			message.error(getApiErrorMessage(error, 'Mã xác thực không hợp lệ'));
+		} finally { setSubmitting(false); }
+	}
+
+	useEffect(() => {
+		if (location.pathname !== '/login/sso') return;
+		const code = new URLSearchParams(window.location.hash.slice(1)).get('code');
+		window.history.replaceState(null, '', '/login/sso');
+		if (!code) return;
+		exchangeSso(code).then(result => {
+			if ('mfaRequired' in result) setChallenge(result.challengeToken);
+			else navigate('/', { replace: true });
+		}).catch(error => message.error(getApiErrorMessage(error, 'Đăng nhập SSO không thành công')));
+	}, [exchangeSso, location.pathname, message, navigate]);
 
 	return (
 		<Flex
@@ -179,7 +211,13 @@ export function LoginPage() {
 						</Typography.Text>
 					</div>
 
-					<Form<LoginFormValues>
+					{challenge ? <Form<{ code: string }> layout="vertical" onFinish={handleMfa} disabled={submitting}>
+						<Form.Item name="code" label="Mã xác thực 2 lớp" rules={[{ required: true }, { pattern: /^\d{6}$/, message: 'Nhập 6 chữ số' }]}>
+							<Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
+						</Form.Item>
+						<Button type="primary" htmlType="submit" block loading={submitting}>Xác nhận và đăng nhập</Button>
+						<Button type="link" onClick={() => setChallenge(undefined)}>Dùng tài khoản khác</Button>
+					</Form> : <Form<LoginFormValues>
 						layout="vertical"
 						onFinish={handleSubmit}
 						disabled={submitting}
@@ -224,7 +262,9 @@ export function LoginPage() {
 								Đăng nhập hệ thống
 							</Button>
 						</Form.Item>
-					</Form>
+					</Form>}
+					{ssoConfig.data?.enabled && <Button block style={{ marginTop: 12 }}
+						onClick={() => window.location.assign(ssoConfig.data.authorizationUrl)}>Đăng nhập bằng SSO</Button>}
 
 					{/* Helper Dev credentials */}
 					<div
