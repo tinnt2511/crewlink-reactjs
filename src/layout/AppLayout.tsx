@@ -26,6 +26,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
 import { permissionLabel } from '../auth/permissionLabels';
+import { NotificationBell } from '../components/NotificationBell';
 import { COLORS } from '../theme/colors';
 
 const { Header, Sider, Content } = Layout;
@@ -323,6 +324,7 @@ export function AppLayout() {
 
 					{/* Right User Actions */}
 					<Space size={16} align="center">
+						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<div
 								style={{
