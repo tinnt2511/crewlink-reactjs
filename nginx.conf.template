@@ -4,11 +4,18 @@ server {
     index index.html;
     client_max_body_size 50m;
 
+    # Resolve upstream lúc request (không crash khi backend chưa lên / DNS đổi).
+    resolver 127.0.0.11 8.8.8.8 valid=30s ipv6=off;
+
     location ~ ^/(api|oauth2|login/oauth2)/ {
-        proxy_pass ${BACKEND_URL};
-        proxy_set_header Host $host;
+        # Biến để nginx resolve động; Host mặc định là $proxy_host (host của BACKEND_URL),
+        # cần thiết khi BACKEND_URL là domain đi qua reverse proxy (Traefik).
+        set $backend "${BACKEND_URL}";
+        proxy_pass $backend;
+        proxy_ssl_server_name on;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
         proxy_read_timeout 120s;
     }
