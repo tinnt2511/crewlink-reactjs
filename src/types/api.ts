@@ -337,3 +337,21 @@ export interface StaffingResponse {
 	vacant: number;
 	overstaffed: number;
 }
+
+export interface PayrollVersion { version: number; formula: string; effectiveFrom: string; effectiveTo: string | null }
+export interface PayrollComponent { id: string; code: string; name: string; kind: 'EARNING' | 'DEDUCTION' | 'INFO'; sortOrder: number; versions: PayrollVersion[] }
+export interface PayrollVariable { name: string; description: string }
+export interface PayrollRun {
+	id: string; year: number; month: number; status: 'DRAFT' | 'LOCKED'; standardDays: number; varianceThreshold: number;
+	employeeCount: number; errorCount: number; flaggedCount: number; totalGross: number; totalDeductions: number; totalNet: number;
+	calculatedBy: string; calculatedAt: string; lockedBy: string | null; lockedAt: string | null; warnings: string[];
+}
+export interface PayslipRow {
+	employeeId: string; employeeCode: string | null; employeeName: string | null; status: 'OK' | 'ERROR'; errorMessage: string | null;
+	note: string | null; gross: number; deductions: number; net: number; previousNet: number | null; variancePercent: number | null; flagged: boolean;
+}
+export interface PayslipLine {
+	componentCode: string; componentName: string; kind: 'EARNING' | 'DEDUCTION' | 'INFO'; value: number;
+	formula: string; formulaVersion: number; inputs: Record<string, string>;
+}
+export interface PayslipDetail { runId: string; year: number; month: number; runStatus: string; summary: PayslipRow; lines: PayslipLine[] }

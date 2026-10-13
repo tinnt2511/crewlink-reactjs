@@ -88,6 +88,8 @@ export function AppLayout() {
 					{ key: '/attendance', icon: <DashboardOutlined />, label: <Link to="/attendance">Chấm công</Link> },
 					{ key: '/leave', icon: <SwapOutlined />, label: <Link to="/leave">Phép & đơn từ</Link> },
 					{ key: '/workflow', icon: <SafetyCertificateOutlined />, label: <Link to="/workflow">Phê duyệt</Link> },
+					{ key: '/payroll', icon: <IdcardOutlined />, label: <Link to="/payroll">Bảng lương</Link> },
+					{ key: '/payslips', icon: <IdcardOutlined />, label: <Link to="/payslips">Phiếu lương của tôi</Link> },
 				],
 			},
 			{
@@ -113,7 +115,7 @@ export function AppLayout() {
 				'/workflow': ['WORKFLOW_READ'], '/integrations': ['INTEGRATION_INGEST', 'INTEGRATION_EXPORT', 'INTEGRATION_MANAGE'],
 				'/files': ['STORAGE_READ', 'STORAGE_WRITE'], '/audit': ['AUDIT_READ'],
 				'/catalog': ['CATALOG_READ', 'CATALOG_WRITE', 'LEGAL_PARAMETER_READ', 'LEGAL_PARAMETER_WRITE'],
-				'/salary': ['SALARY_READ'], '/iam/admin': ['IAM_ADMIN'],
+				'/salary': ['SALARY_READ'], '/payroll': ['PAYROLL_READ'], '/payslips': ['PAYSLIP_VIEW'], '/iam/admin': ['IAM_ADMIN'],
 				'/settings': ['ORG_UNIT_READ', 'ORG_UNIT_WRITE', 'EMPLOYEE_ASSIGNMENT_WRITE'],
 				'/audit/search': ['AUDIT_READ'],
 			};

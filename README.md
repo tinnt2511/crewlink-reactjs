@@ -274,6 +274,8 @@ scope công ty, nhân viên và từng thao tác:
 | `/leave` | Xem quỹ phép theo năm, gửi đơn phép/tăng ca/công tác/đi muộn/về sớm và xem trạng thái. Phép cơ bản, thâm niên và chuyển kỳ lấy từ chính sách tenant. |
 | `/workflow` | Danh sách yêu cầu, lịch sử quyết định, duyệt/từ chối và cấu hình/kích hoạt luồng duyệt. |
 | `/integrations` | Nhập sự kiện chấm công chuẩn hóa, nhập/xuất XLSX, đăng ký/tắt webhook và xem lịch sử gửi. Secret webhook chỉ hiển thị một lần sau đăng ký. |
+| `/payroll` | Hai tab. **Kỳ lương**: chạy/tính lại bảng lương nháp theo tháng (chỉ khi bảng công đã chốt), xem tổng, phiếu từng nhân viên với cờ lệch so kỳ trước và phiếu lỗi, bấm dòng để xem công thức + giá trị đầu vào từng thành phần, khóa kỳ (cần `PAYROLL_LOCK`). **Thành phần & công thức**: tạo thành phần bằng DSL biểu thức, thêm phiên bản theo ngày hiệu lực, áp bộ mẫu chuẩn khi chưa có thành phần. API: `payrollApi` trong `operationsApi.ts`. |
+| `/payslips` | Phiếu lương của chính mình theo năm (`PAYSLIP_VIEW`), chỉ các kỳ đã khóa. |
 | `/audit` | Tra cứu nhật ký theo loại hồ sơ và UUID. Không có API tìm kiếm nhật ký toàn cục. |
 
 `src/api/operationsApi.ts` chứa DTO và HTTP client cho các màn này. Khi chạy FE với backend thật,

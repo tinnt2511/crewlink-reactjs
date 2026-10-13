@@ -213,3 +213,22 @@ export const iamAdminApi = {
 	createRole: async (body: { code: string; name: string }) => (await httpClient.post('/iam/admin/roles', body)).data,
 	scopes: async (permission: string) => (await httpClient.get<ScopeGrant[]>('/iam/admin/scopes', { params: { permission } })).data,
 };
+
+export const payrollApi = {
+	variables: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollVariable[]>(`/payroll/tenants/${tenantId}/variables`)).data,
+	components: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollComponent[]>(`/payroll/tenants/${tenantId}/components`)).data,
+	createComponent: async (tenantId: string, body: { code: string; name: string; kind: string; sortOrder?: number; formula: string; effectiveFrom: string }) =>
+		(await httpClient.post<import('../types/api').PayrollComponent>(`/payroll/tenants/${tenantId}/components`, body)).data,
+	addVersion: async (tenantId: string, componentId: string, body: { formula: string; effectiveFrom: string }) =>
+		(await httpClient.post<import('../types/api').PayrollComponent>(`/payroll/tenants/${tenantId}/components/${componentId}/versions`, body)).data,
+	standardTemplate: async (tenantId: string, effectiveFrom: string) =>
+		(await httpClient.post<import('../types/api').PayrollComponent[]>(`/payroll/tenants/${tenantId}/components/standard-template`, { effectiveFrom })).data,
+	runs: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollRun[]>(`/payroll/tenants/${tenantId}/runs`)).data,
+	calculate: async (tenantId: string, body: { year: number; month: number; standardDays?: number; varianceThreshold?: number }) =>
+		(await httpClient.post<import('../types/api').PayrollRun>(`/payroll/tenants/${tenantId}/runs`, body)).data,
+	lock: async (tenantId: string, runId: string) => (await httpClient.post<import('../types/api').PayrollRun>(`/payroll/tenants/${tenantId}/runs/${runId}/lock`)).data,
+	payslips: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').PayslipRow[]>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips`)).data,
+	payslip: async (tenantId: string, runId: string, employeeId: string) =>
+		(await httpClient.get<import('../types/api').PayslipDetail>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips/${employeeId}`)).data,
+	mine: async (tenantId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/me/payslips`, { params: { year } })).data,
+};
