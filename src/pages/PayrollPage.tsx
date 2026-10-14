@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { payrollApi } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { PERMISSIONS } from '../constants/permissions';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import { useOperationOptions } from '../hooks/useOperationOptions';
@@ -40,7 +41,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 	const lock = useMutation({ mutationFn: (id: string) => payrollApi.lock(tenantId, id), onSuccess: () => { refresh(); message.success('Đã khóa kỳ lương'); }, onError: e => message.error(getApiErrorMessage(e)) });
 	const selected = runs.data?.find(r => r.id === runId);
 	return <Flex vertical gap={16}>
-		{hasPermission('PAYROLL_RUN') && <OperationCard title="Chạy lương (dry-run)">
+		{hasPermission(PERMISSIONS.PAYROLL_RUN) && <OperationCard title="Chạy lương (dry-run)">
 			<Form layout="inline" onFinish={calculate.mutate} initialValues={{ month: dayjs().subtract(1, 'month'), standardDays: 26, varianceThreshold: 20 }}>
 				<Form.Item name="month" label="Kỳ" rules={[{ required: true }]}><DatePicker picker="month" format="MM/YYYY" allowClear={false} /></Form.Item>
 				<Form.Item name="standardDays" label="Công chuẩn"><InputNumber min={1} max={31} /></Form.Item>
@@ -60,7 +61,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ title: 'Lỗi', align: 'right', render: (_, r) => r.errorCount ? <Tag color="red">{r.errorCount}</Tag> : 0 },
 					{ title: 'Lệch bất thường', align: 'right', render: (_, r) => r.flaggedCount ? <Tag color="orange">{r.flaggedCount}</Tag> : 0 },
 					{ title: 'Tổng thực lĩnh', align: 'right', render: (_, r) => money(r.totalNet) },
-					{ title: '', render: (_, r) => r.status === 'DRAFT' && hasPermission('PAYROLL_LOCK') &&
+					{ title: '', render: (_, r) => r.status === 'DRAFT' && hasPermission(PERMISSIONS.PAYROLL_LOCK) &&
 						<Popconfirm title="Khóa kỳ lương?" description="Sau khi khóa không thể tính lại." onConfirm={() => lock.mutate(r.id)}><Button size="small" danger>Khóa kỳ</Button></Popconfirm> },
 				]} />}
 		</OperationCard>
@@ -103,7 +104,7 @@ function ComponentsTab({ tenantId }: { tenantId: string }) {
 	const addVersion = useMutation({ mutationFn: (v: { formula: string; effectiveFrom: dayjs.Dayjs }) =>
 		payrollApi.addVersion(tenantId, versionFor!.id, { formula: v.formula, effectiveFrom: v.effectiveFrom.format('YYYY-MM-DD') }), onSuccess: done('Đã thêm phiên bản công thức'), onError: fail });
 	const template = useMutation({ mutationFn: () => payrollApi.standardTemplate(tenantId, dayjs().startOf('year').format('YYYY-MM-DD')), onSuccess: done('Đã áp bộ mẫu'), onError: fail });
-	const canConfigure = hasPermission('PAYROLL_CONFIGURE');
+	const canConfigure = hasPermission(PERMISSIONS.PAYROLL_CONFIGURE);
 	return <Flex vertical gap={16}>
 		<OperationCard title="Thành phần lương">
 			{components.error ? <QueryError error={components.error} /> : <Table<PayrollComponent> rowKey="id" size="small" loading={components.isLoading} dataSource={components.data ?? []}

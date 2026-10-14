@@ -9,6 +9,7 @@ import { TenantSettings } from '../components/TenantSettings';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { CreateTenantRequest, TenantResponse } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 export function TenantsPage() {
 	const { hasPermission } = useAuth();
@@ -30,14 +31,14 @@ export function TenantsPage() {
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
 		<Flex justify="space-between" wrap gap={16} style={{ marginBottom: 24 }}>
 			<div><Typography.Title level={4} style={{ margin: 0, color: COLORS.text.main }}>Công ty & Pháp nhân</Typography.Title><Typography.Text type="secondary">Thông tin pháp lý và địa chỉ doanh nghiệp.</Typography.Text></div>
-			{hasPermission('ORG_UNIT_WRITE') && <Button type="primary" icon={<PlusOutlined />} onClick={() => show(null)}>Thêm công ty</Button>}
+			{hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button type="primary" icon={<PlusOutlined />} onClick={() => show(null)}>Thêm công ty</Button>}
 		</Flex>
 		<QueryError error={query.error} retry={() => query.refetch()} />
 		<Table<TenantResponse> rowKey="id" loading={query.isPending} dataSource={query.data ?? []} scroll={{ x: 800 }} columns={[
 			{ title: 'Mã', dataIndex: 'code' }, { title: 'Tên công ty', dataIndex: 'name' },
 			{ title: 'Mã số thuế', dataIndex: 'taxCode' }, { title: 'Địa chỉ', dataIndex: 'address' },
 			{ title: 'Người đại diện', dataIndex: 'legalRepresentative' },
-			{ title: 'Thao tác', render: (_, row) => <Space><Button onClick={() => setSettingsTenant(row)}>Cấu hình</Button>{hasPermission('ORG_UNIT_WRITE') && <Button onClick={() => show(row)}>Chỉnh sửa</Button>}</Space> },
+			{ title: 'Thao tác', render: (_, row) => <Space><Button onClick={() => setSettingsTenant(row)}>Cấu hình</Button>{hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button onClick={() => show(row)}>Chỉnh sửa</Button>}</Space> },
 		]} />
 		<Drawer title={`Cấu hình: ${settingsTenant?.name ?? ''}`} open={!!settingsTenant} onClose={() => setSettingsTenant(null)} destroyOnHidden>{settingsTenant && <TenantSettings key={settingsTenant.id} tenantId={settingsTenant.id} />}</Drawer>
 		<Modal title={editing ? 'Chỉnh sửa công ty' : 'Thêm công ty'} open={open} onCancel={() => { if (!save.isPending) setOpen(false); }} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }} destroyOnHidden>

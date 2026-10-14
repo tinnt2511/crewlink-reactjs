@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { DependentRelationship, DependentRequest, DependentResponse } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 const relationships: { value: DependentRelationship; label: string }[] = [
 	{ value: 'CHILD', label: 'Con' }, { value: 'SPOUSE', label: 'Vợ / chồng' },
@@ -112,7 +113,7 @@ export function DependentsPanel({ employeeId }: { employeeId: string }) {
 	return <section style={{ marginTop: 24 }}>
 		<Flex align="center" justify="space-between" wrap gap={12} style={{ marginBottom: 12 }}>
 			<Typography.Title level={5} style={{ margin: 0, color: COLORS.text.main }}>Người phụ thuộc</Typography.Title>
-			{hasPermission('EMPLOYEE_WRITE') && <Button type="primary" onClick={() => setEditing(null)}>Thêm</Button>}
+			{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button type="primary" onClick={() => setEditing(null)}>Thêm</Button>}
 		</Flex>
 		<DatePicker aria-label="Lọc theo ngày đăng ký giảm trừ" value={atDate} onChange={setAtDate}
 			placeholder="Tất cả thời gian" format="DD/MM/YYYY" style={{ marginBottom: 12, width: '100%' }} />
@@ -125,7 +126,7 @@ export function DependentsPanel({ employeeId }: { employeeId: string }) {
 				{ title: 'Đến ngày', render: (_, row) => row.deductionTo ? dayjs(row.deductionTo).format('DD/MM/YYYY') : 'Chưa kết thúc' },
 				{ title: 'Thao tác', render: (_, row) => <Space wrap>
 					<Button size="small" onClick={() => setDetailId(row.id)}>Chi tiết</Button>
-					{hasPermission('EMPLOYEE_WRITE') && <><Button size="small" onClick={() => setEditing(row)}>Sửa</Button>
+					{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <><Button size="small" onClick={() => setEditing(row)}>Sửa</Button>
 						<Popconfirm title="Hủy đăng ký người phụ thuộc?" description="Hồ sơ vẫn được giữ để đối soát."
 							onConfirm={() => remove.mutate(row.id)}><Button size="small" danger disabled={remove.isPending}>Hủy</Button></Popconfirm></>}
 				</Space> },

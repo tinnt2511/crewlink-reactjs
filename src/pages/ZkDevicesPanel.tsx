@@ -7,6 +7,7 @@ import { employeeApi } from '../api/employeeApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { PERMISSIONS } from '../constants/permissions';
 import { OperationCard } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import type { ZkDevice, ZkEvent, ZkPin } from '../types/api';
@@ -16,14 +17,14 @@ const RESULT: Record<string, { label: string; color: string }> = { ACCEPTED: { l
 /** Quản trị máy chấm công ZKTeco (giao thức push ADMS): đăng ký máy, gắn PIN với nhân viên và xử lý log chưa khớp. */
 export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
-	const canManage = hasPermission('INTEGRATION_MANAGE'), canIngest = hasPermission('INTEGRATION_INGEST');
+	const canManage = hasPermission(PERMISSIONS.INTEGRATION_MANAGE), canIngest = hasPermission(PERMISSIONS.INTEGRATION_INGEST);
 	const [range, setRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([dayjs().subtract(7, 'day'), dayjs()]);
 	const [result, setResult] = useState<string>();
 	const from = range[0].format('YYYY-MM-DD'), to = range[1].format('YYYY-MM-DD');
 	const devices = useQuery({ queryKey: ['zk-devices', tenantId], queryFn: () => zkApi.devices(tenantId), enabled: canManage });
 	const pins = useQuery({ queryKey: ['zk-pins', tenantId], queryFn: () => zkApi.pins(tenantId), enabled: canIngest });
 	const events = useQuery({ queryKey: ['zk-events', tenantId, from, to, result], queryFn: () => zkApi.events(tenantId, from, to, result), enabled: canIngest });
-	const sites = useQuery({ queryKey: ['zk-sites', tenantId], queryFn: () => workSiteApi.listWorkSites(tenantId), enabled: canManage && hasPermission('WORKSITE_READ') });
+	const sites = useQuery({ queryKey: ['zk-sites', tenantId], queryFn: () => workSiteApi.listWorkSites(tenantId), enabled: canManage && hasPermission(PERMISSIONS.WORKSITE_READ) });
 	const employees = useQuery({ queryKey: ['zk-employees', tenantId], queryFn: () => employeeApi.listEmployees({ tenantId }), enabled: canIngest });
 	const refresh = () => client.invalidateQueries({ predicate: q => String(q.queryKey[0]).startsWith('zk-') });
 	const fail = (e: unknown) => message.error(getApiErrorMessage(e));

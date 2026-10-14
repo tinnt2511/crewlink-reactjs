@@ -4,10 +4,11 @@ import { settingsApi, type SettingResponse } from '../api/settingsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { QueryError } from './QueryError';
+import { PERMISSIONS } from '../constants/permissions';
 
 function SettingEditor({ setting, tenantId }: { setting: SettingResponse; tenantId: string }) {
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('ORG_UNIT_WRITE') || hasPermission('EMPLOYEE_ASSIGNMENT_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.ORG_UNIT_WRITE) || hasPermission(PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE);
 	const { message } = App.useApp();
 	const client = useQueryClient();
 	const save = useMutation({ mutationFn: (value: unknown) => settingsApi.update(tenantId, setting.key, value),

@@ -33,6 +33,7 @@ import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 import type { AssignmentType, EmployeeAssignmentResponse } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 const ASSIGNMENT_TYPE_OPTIONS: { label: string; value: AssignmentType; desc: string }[] = [
 	{
@@ -65,7 +66,7 @@ export function EmployeeReassignPage() {
 	const [searchParams] = useSearchParams();
 	const [form] = Form.useForm<ReassignFormValues>();
 	const [result, setResult] = useState<EmployeeAssignmentResponse | null>(null);
-	const canWrite = hasPermission('EMPLOYEE_ASSIGNMENT_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE);
 
 	// Pre-fill employeeId from URL search param if present
 	const initialEmployeeId = searchParams.get('employeeId');

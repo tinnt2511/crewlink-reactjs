@@ -15,6 +15,8 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { EmployeeResponse, TenantResponse } from '../types/api';
+import { useCompanyState } from '../hooks/useCompany';
+import { PERMISSIONS } from '../constants/permissions';
 
 const statuses = [{ value: 'ACTIVE', label: 'Đang làm việc' }, { value: 'INACTIVE', label: 'Ngừng hoạt động' }, { value: 'TERMINATED', label: 'Đã thôi việc' }];
 interface ProfileValues {
@@ -38,9 +40,9 @@ function EmployeeDetail({ id }: { id: string }) {
 			{ key: 'status', label: 'Trạng thái', children: statuses.find(s => s.value === query.data?.status)?.label ?? query.data.status },
 		]} />}
 	{query.data && <DependentsPanel employeeId={id} />}
-		{query.data && hasPermission('EMPLOYEE_EMERGENCY_CONTACT_READ') && <EmergencyContactsPanel employeeId={id} />}
-		{query.data && hasPermission('EMPLOYEE_BANK_ACCOUNT_READ') && <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} />}
-	{query.data && hasPermission('EMPLOYEE_WRITE') && <SocialVisibilityPanel employeeId={id} />}
+		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_EMERGENCY_CONTACT_READ) && <EmergencyContactsPanel employeeId={id} />}
+		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_BANK_ACCOUNT_READ) && <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} />}
+	{query.data && hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <SocialVisibilityPanel employeeId={id} />}
 	{query.data && <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType' }, { title: 'Đơn vị', dataIndex: 'orgUnitId' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card>}
 	</Card></>;
 }
@@ -80,18 +82,18 @@ function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: Em
 export function EmployeesPage() {
 	const { hasPermission } = useAuth();
 	const navigate = useNavigate();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [keyword, setKeyword] = useState('');
 	const [status, setStatus] = useState<string>();
 	const [editing, setEditing] = useState<EmployeeResponse | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [detailId, setDetailId] = useState<string>();
-	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission('ORG_UNIT_READ') });
+	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	const employees = useQuery({ queryKey: ['employees', tenantId, keyword, status], queryFn: () => employeeApi.listEmployees({ tenantId, keyword: keyword || undefined, status }) });
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
 		<Flex justify="space-between" wrap gap={16} style={{ marginBottom: 24 }}>
 			<div><Typography.Title level={4} style={{ margin: 0, color: COLORS.text.main }}>Hồ sơ Nhân viên</Typography.Title><Typography.Text type="secondary">Danh sách nhân viên trong phạm vi được cấp quyền.</Typography.Text></div>
-			{hasPermission('EMPLOYEE_WRITE') && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>}
+			{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>}
 		</Flex>
 		<QueryError error={tenants.error} retry={() => tenants.refetch()} />
 		<QueryError error={employees.error} retry={() => employees.refetch()} />
@@ -104,8 +106,8 @@ export function EmployeesPage() {
 			{ title: 'Mã NV', dataIndex: 'code' }, { title: 'Họ tên', dataIndex: 'fullName' }, { title: 'Điện thoại', dataIndex: 'phone' }, { title: 'Email', dataIndex: 'email' },
 			{ title: 'Trạng thái', render: (_, row) => statuses.find(s => s.value === row.status)?.label ?? row.status },
 			{ title: 'Thao tác', render: (_, row) => <Space wrap><Button onClick={() => setDetailId(row.id)}>Chi tiết</Button>
-				{hasPermission('EMPLOYEE_WRITE') && <Button onClick={() => { setEditing(row); setEditorOpen(true); }}>Sửa</Button>}
-				{hasPermission('EMPLOYEE_ASSIGNMENT_WRITE') && <Button onClick={() => navigate(`/employees/reassign?employeeId=${row.id}`)}>Điều động</Button>}
+				{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button onClick={() => { setEditing(row); setEditorOpen(true); }}>Sửa</Button>}
+				{hasPermission(PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE) && <Button onClick={() => navigate(`/employees/reassign?employeeId=${row.id}`)}>Điều động</Button>}
 			</Space> },
 		]} />
 		{editorOpen && <EmployeeEditor employee={editing} tenants={tenants.data ?? []} tenantId={tenantId} onClose={() => { setEditorOpen(false); setEditing(null); }} />}

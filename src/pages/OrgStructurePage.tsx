@@ -40,6 +40,7 @@ import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
+import { PERMISSIONS } from '../constants/permissions';
 import type {
 	CreateOrgUnitRequest,
 	OrgUnitTreeNode,
@@ -50,7 +51,7 @@ export function OrgStructurePage() {
 	const queryClient = useQueryClient();
 	const screens = Grid.useBreakpoint();
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('ORG_UNIT_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.ORG_UNIT_WRITE);
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
 	const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(dayjs());
 	const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -90,7 +91,7 @@ export function OrgStructurePage() {
 	const { data: employees = [], error: employeesError, refetch: retryEmployees } = useQuery({
 		queryKey: ['employees', activeTenantId],
 		queryFn: () => employeeApi.listEmployees({ tenantId: activeTenantId }),
-		enabled: !!activeTenantId && hasPermission('EMPLOYEE_READ'),
+		enabled: !!activeTenantId && hasPermission(PERMISSIONS.EMPLOYEE_READ),
 	});
 
 	// Fetch version history if drawer open
