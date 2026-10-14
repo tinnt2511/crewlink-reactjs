@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { BankAccountResponse, CreateBankAccountRequest, UpdateBankAccountRequest } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 interface BankAccountValues {
 	bankName: string;
@@ -81,7 +82,7 @@ function BankAccountDetail({ employeeId, id, onClose }: { employeeId: string; id
 
 export function BankAccountsPanel({ employeeId, employeeName }: { employeeId: string; employeeName: string }) {
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('EMPLOYEE_BANK_ACCOUNT_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.EMPLOYEE_BANK_ACCOUNT_WRITE);
 	const { message } = App.useApp();
 	const client = useQueryClient();
 	const [editing, setEditing] = useState<BankAccountResponse | null>();

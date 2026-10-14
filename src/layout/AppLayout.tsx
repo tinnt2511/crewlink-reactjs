@@ -27,6 +27,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { permissionLabel } from '../auth/permissionLabels';
 import { COLORS } from '../theme/colors';
+import { PERMISSIONS } from '../constants/permissions';
 
 const { Header, Sider, Content } = Layout;
 
@@ -106,16 +107,16 @@ export function AppLayout() {
 			},
 		].map(item => item.children ? { ...item, children: item.children.filter(child => {
 			const permissions: Record<string, string[]> = {
-				'/organizations/tenants': ['ORG_UNIT_READ'], '/organizations/structure': ['ORG_UNIT_READ'],
-				'/organizations/worksites': ['WORKSITE_READ'], '/employees': ['EMPLOYEE_READ'],
-				'/employees/positions': ['EMPLOYEE_READ'], '/employees/reassign': ['EMPLOYEE_ASSIGNMENT_WRITE'],
-				'/contracts': ['CONTRACT_READ'], '/attendance': ['ATTENDANCE_READ'], '/leave': ['LEAVE_READ'],
-				'/workflow': ['WORKFLOW_READ'], '/integrations': ['INTEGRATION_INGEST', 'INTEGRATION_EXPORT', 'INTEGRATION_MANAGE'],
-				'/files': ['STORAGE_READ', 'STORAGE_WRITE'], '/audit': ['AUDIT_READ'],
-				'/catalog': ['CATALOG_READ', 'CATALOG_WRITE', 'LEGAL_PARAMETER_READ', 'LEGAL_PARAMETER_WRITE'],
-				'/salary': ['SALARY_READ'], '/iam/admin': ['IAM_ADMIN'],
-				'/settings': ['ORG_UNIT_READ', 'ORG_UNIT_WRITE', 'EMPLOYEE_ASSIGNMENT_WRITE'],
-				'/audit/search': ['AUDIT_READ'],
+				'/organizations/tenants': [PERMISSIONS.ORG_UNIT_READ], '/organizations/structure': [PERMISSIONS.ORG_UNIT_READ],
+				'/organizations/worksites': [PERMISSIONS.WORKSITE_READ], '/employees': [PERMISSIONS.EMPLOYEE_READ],
+				'/employees/positions': [PERMISSIONS.EMPLOYEE_READ], '/employees/reassign': [PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
+				'/contracts': [PERMISSIONS.CONTRACT_READ], '/attendance': [PERMISSIONS.ATTENDANCE_READ], '/leave': [PERMISSIONS.LEAVE_READ],
+				'/workflow': [PERMISSIONS.WORKFLOW_READ], '/integrations': [PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE],
+				'/files': [PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE], '/audit': [PERMISSIONS.AUDIT_READ],
+				'/catalog': [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE],
+				'/salary': [PERMISSIONS.SALARY_READ], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
+				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
+				'/audit/search': [PERMISSIONS.AUDIT_READ],
 			};
 			return permissions[child.key]?.some(hasPermission);
 		}) } : item).filter(item => !item.children || item.children.length > 0),

@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { CreatePositionRequest, JobLevelRequest, JobLevelResponse, PositionResponse } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 type PositionValues = CreatePositionRequest & { headcount: number };
 
@@ -32,7 +33,7 @@ function Staffing({ position }: { position: PositionResponse }) {
 
 export function PositionsPage() {
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('EMPLOYEE_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.EMPLOYEE_WRITE);
 	const { message } = App.useApp();
 	const client = useQueryClient();
 	const [unit, setUnit] = useState<string>();
@@ -45,7 +46,7 @@ export function PositionsPage() {
 	const [levelForm] = Form.useForm<JobLevelRequest>();
 	const positions = useQuery({ queryKey: ['positions', unit], queryFn: () => employeeApi.listPositions(unit) });
 	const levels = useQuery({ queryKey: ['jobLevels'], queryFn: employeeApi.listJobLevels });
-	const units = useQuery({ queryKey: ['orgUnits'], queryFn: () => organizationApi.listOrgUnits(), enabled: hasPermission('ORG_UNIT_READ') });
+	const units = useQuery({ queryKey: ['orgUnits'], queryFn: () => organizationApi.listOrgUnits(), enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	function invalidate() { client.invalidateQueries({ queryKey: ['positions'] }); client.invalidateQueries({ queryKey: ['jobLevels'] }); client.invalidateQueries({ queryKey: ['staffing'] }); }
 	const save = useMutation({
 		mutationFn: (values: PositionValues) => editing ? employeeApi.updatePosition(editing.id, { title: values.title, jobLevelId: values.jobLevelId, headcount: values.headcount }) : employeeApi.createPosition(values),

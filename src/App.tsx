@@ -25,6 +25,7 @@ import { SalaryPage } from './pages/SalaryPage';
 import { IamAdminPage } from './pages/IamAdminPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { PERMISSIONS } from './constants/permissions';
 
 export default function App() {
 	return (
@@ -35,24 +36,24 @@ export default function App() {
 				<Route element={<AppLayout />}>
 					<Route path="/" element={<DashboardPage />} />
 					<Route path="/account/security" element={<AccountSecurityPage />} />
-					<Route path="/organizations/structure" element={<RequirePermission permission="ORG_UNIT_READ"><OrgStructurePage /></RequirePermission>} />
-					<Route path="/organizations/worksites" element={<RequirePermission permission="WORKSITE_READ"><WorkSitesPage /></RequirePermission>} />
-					<Route path="/organizations/tenants" element={<RequirePermission permission="ORG_UNIT_READ"><TenantsPage /></RequirePermission>} />
-					<Route path="/employees/positions" element={<RequirePermission permission="EMPLOYEE_READ"><PositionsPage /></RequirePermission>} />
-					<Route path="/employees" element={<RequirePermission permission="EMPLOYEE_READ"><EmployeesPage /></RequirePermission>} />
-					<Route path="/employees/reassign" element={<RequirePermission permission="EMPLOYEE_ASSIGNMENT_WRITE"><EmployeeReassignPage /></RequirePermission>} />
-					<Route path="/contracts" element={<RequirePermission permission="CONTRACT_READ"><ContractsPage /></RequirePermission>} />
-					<Route path="/attendance" element={<RequirePermission permission="ATTENDANCE_READ"><AttendancePage /></RequirePermission>} />
-					<Route path="/leave" element={<RequirePermission permission="LEAVE_READ"><LeavePage /></RequirePermission>} />
-					<Route path="/workflow" element={<RequirePermission permission="WORKFLOW_READ"><WorkflowPage /></RequirePermission>} />
-					<Route path="/integrations" element={<RequirePermission permission={['INTEGRATION_INGEST', 'INTEGRATION_EXPORT', 'INTEGRATION_MANAGE']}><IntegrationsPage /></RequirePermission>} />
-					<Route path="/audit" element={<RequirePermission permission="AUDIT_READ"><AuditPage /></RequirePermission>} />
-					<Route path="/audit/search" element={<RequirePermission permission="AUDIT_READ"><AuditSearchPage /></RequirePermission>} />
-					<Route path="/files" element={<RequirePermission permission={['STORAGE_READ', 'STORAGE_WRITE']}><FilesPage /></RequirePermission>} />
-					<Route path="/catalog" element={<RequirePermission permission={['CATALOG_READ', 'LEGAL_PARAMETER_READ']}><CatalogPage /></RequirePermission>} />
-					<Route path="/salary" element={<RequirePermission permission="SALARY_READ"><SalaryPage /></RequirePermission>} />
-					<Route path="/iam/admin" element={<RequirePermission permission="IAM_ADMIN"><IamAdminPage /></RequirePermission>} />
-					<Route path="/settings" element={<RequirePermission permission="ORG_UNIT_READ"><SettingsPage /></RequirePermission>} />
+					<Route path="/organizations/structure" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><OrgStructurePage /></RequirePermission>} />
+					<Route path="/organizations/worksites" element={<RequirePermission permission={PERMISSIONS.WORKSITE_READ}><WorkSitesPage /></RequirePermission>} />
+					<Route path="/organizations/tenants" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><TenantsPage /></RequirePermission>} />
+					<Route path="/employees/positions" element={<RequirePermission permission={PERMISSIONS.EMPLOYEE_READ}><PositionsPage /></RequirePermission>} />
+					<Route path="/employees" element={<RequirePermission permission={PERMISSIONS.EMPLOYEE_READ}><EmployeesPage /></RequirePermission>} />
+					<Route path="/employees/reassign" element={<RequirePermission permission={PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE}><EmployeeReassignPage /></RequirePermission>} />
+					<Route path="/contracts" element={<RequirePermission permission={PERMISSIONS.CONTRACT_READ}><ContractsPage /></RequirePermission>} />
+					<Route path="/attendance" element={<RequirePermission permission={PERMISSIONS.ATTENDANCE_READ}><AttendancePage /></RequirePermission>} />
+					<Route path="/leave" element={<RequirePermission permission={PERMISSIONS.LEAVE_READ}><LeavePage /></RequirePermission>} />
+					<Route path="/workflow" element={<RequirePermission permission={PERMISSIONS.WORKFLOW_READ}><WorkflowPage /></RequirePermission>} />
+					<Route path="/integrations" element={<RequirePermission permission={[PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE]}><IntegrationsPage /></RequirePermission>} />
+					<Route path="/audit" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditPage /></RequirePermission>} />
+					<Route path="/audit/search" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditSearchPage /></RequirePermission>} />
+					<Route path="/files" element={<RequirePermission permission={[PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE]}><FilesPage /></RequirePermission>} />
+					<Route path="/catalog" element={<RequirePermission permission={[PERMISSIONS.CATALOG_READ, PERMISSIONS.LEGAL_PARAMETER_READ]}><CatalogPage /></RequirePermission>} />
+					<Route path="/salary" element={<RequirePermission permission={PERMISSIONS.SALARY_READ}><SalaryPage /></RequirePermission>} />
+					<Route path="/iam/admin" element={<RequirePermission permission={PERMISSIONS.IAM_ADMIN}><IamAdminPage /></RequirePermission>} />
+					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>
 			<Route path="/404" element={<NotFoundPage />} />

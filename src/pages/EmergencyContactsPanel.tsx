@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { EmergencyContactRequest, EmergencyContactResponse } from '../types/api';
+import { PERMISSIONS } from '../constants/permissions';
 
 function ContactEditor({ employeeId, editing, onClose }: {
 	employeeId: string; editing: EmergencyContactResponse | null; onClose: () => void;
@@ -57,7 +58,7 @@ function ContactEditor({ employeeId, editing, onClose }: {
 
 export function EmergencyContactsPanel({ employeeId }: { employeeId: string }) {
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('EMPLOYEE_EMERGENCY_CONTACT_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.EMPLOYEE_EMERGENCY_CONTACT_WRITE);
 	const client = useQueryClient();
 	const { message } = App.useApp();
 	const [editing, setEditing] = useState<EmergencyContactResponse | null>();

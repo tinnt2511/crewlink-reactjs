@@ -29,6 +29,7 @@ import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
+import { PERMISSIONS } from '../constants/permissions';
 import type {
 	CreateWorkSiteRequest,
 	UpdateWorkSiteRequest,
@@ -38,7 +39,7 @@ import type {
 export function WorkSitesPage() {
 	const queryClient = useQueryClient();
 	const { hasPermission } = useAuth();
-	const canWrite = hasPermission('WORKSITE_WRITE');
+	const canWrite = hasPermission(PERMISSIONS.WORKSITE_WRITE);
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [editingSite, setEditingSite] = useState<WorkSiteResponse | null>(null);
