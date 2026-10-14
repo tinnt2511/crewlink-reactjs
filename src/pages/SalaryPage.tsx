@@ -8,10 +8,11 @@ import { OperationCard, OperationHeader, TenantPicker } from '../components/Oper
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { useAuth } from '../auth/AuthContext';
 import { getApiErrorMessage } from '../api/errors';
+import { useCompanyState } from '../hooks/useCompany';
 
 export function SalaryPage() {
 	const { hasPermission } = useAuth(); const options = useOperationOptions(); const client = useQueryClient(); const { message } = App.useApp();
-	const [tenantId, setTenantId] = useState<string>(); const [employeeId, setEmployeeId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState(); const [employeeId, setEmployeeId] = useState<string>();
 	const employees = useQuery({ queryKey: ['salary-employees', tenantId], queryFn: () => employeeApi.listEmployees({ tenantId }), enabled: !!tenantId });
 	const history = useQuery({ queryKey: ['salary', tenantId, employeeId], queryFn: () => salaryApi.history(tenantId!, employeeId!), enabled: !!tenantId && !!employeeId });
 	const add = useMutation({ mutationFn: (v: { baseSalary: number; allowance: number; currency: string; effectiveFrom: dayjs.Dayjs; reason?: string }) => salaryApi.add(tenantId!, employeeId!, { ...v, effectiveFrom: v.effectiveFrom.format('YYYY-MM-DD') }), onSuccess: () => { client.invalidateQueries({ queryKey: ['salary'] }); message.success('Đã cập nhật lịch sử lương'); }, onError: e => message.error(getApiErrorMessage(e)) });

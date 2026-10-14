@@ -15,6 +15,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { EmployeeResponse, TenantResponse } from '../types/api';
+import { useCompanyState } from '../hooks/useCompany';
 
 const statuses = [{ value: 'ACTIVE', label: 'Đang làm việc' }, { value: 'INACTIVE', label: 'Ngừng hoạt động' }, { value: 'TERMINATED', label: 'Đã thôi việc' }];
 interface ProfileValues {
@@ -80,7 +81,7 @@ function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: Em
 export function EmployeesPage() {
 	const { hasPermission } = useAuth();
 	const navigate = useNavigate();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [keyword, setKeyword] = useState('');
 	const [status, setStatus] = useState<string>();
 	const [editing, setEditing] = useState<EmployeeResponse | null>(null);

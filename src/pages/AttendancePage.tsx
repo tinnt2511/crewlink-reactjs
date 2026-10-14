@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext';
 import { EmployeePicker, OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
+import { useCompanyState } from '../hooks/useCompany';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const firstDay = () => `${today().slice(0, 7)}-01`;
@@ -15,7 +16,7 @@ const currentMonth = today().slice(0, 7);
 export function AttendancePage() {
 	const { hasPermission, user } = useAuth();
 	const options = useOperationOptions();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [employeeId, setEmployeeId] = useState<string>();
 	const [from, setFrom] = useState(firstDay());
 	const [to, setTo] = useState(today());

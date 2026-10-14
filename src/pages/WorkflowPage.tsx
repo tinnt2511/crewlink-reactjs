@@ -8,11 +8,12 @@ import { OperationCard, OperationHeader, TenantPicker } from '../components/Oper
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
 import { documentTypeLabel } from '../constants/documentTypes';
+import { useCompanyState } from '../hooks/useCompany';
 
 export function WorkflowPage() {
 	const { hasPermission } = useAuth();
 	const options = useOperationOptions();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [busy, setBusy] = useState(false);
 	const [selected, setSelected] = useState<ApprovalRequest>();
 	const client = useQueryClient();

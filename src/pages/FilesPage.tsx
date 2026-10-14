@@ -5,11 +5,12 @@ import { storageApi, type StoredFile } from '../api/operationsApi';
 import { useAuth } from '../auth/AuthContext';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { useOperationOptions } from '../hooks/useOperationOptions';
+import { useCompanyState } from '../hooks/useCompany';
 
 export function FilesPage() {
 	const { hasPermission } = useAuth();
 	const options = useOperationOptions();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [file, setFile] = useState<File>();
 	const [stored, setStored] = useState<StoredFile>();
 	const [fileId, setFileId] = useState('');

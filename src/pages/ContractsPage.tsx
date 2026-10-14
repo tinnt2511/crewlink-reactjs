@@ -7,11 +7,12 @@ import { useAuth } from '../auth/AuthContext';
 import { EmployeePicker, OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
+import { useCompanyState } from '../hooks/useCompany';
 
 export function ContractsPage() {
 	const { hasPermission } = useAuth();
 	const options = useOperationOptions();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [employeeId, setEmployeeId] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const [signerContractId, setSignerContractId] = useState<string>();

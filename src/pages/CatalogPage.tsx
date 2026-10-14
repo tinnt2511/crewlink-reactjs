@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
+import { useCompanyState } from '../hooks/useCompany';
 
 const catalogKinds: { value: CatalogKind; label: string }[] = [
 	{ value: 'CONTRACT_TYPE', label: 'Loại hợp đồng' }, { value: 'LEAVE_TYPE', label: 'Loại nghỉ' },
@@ -23,7 +24,7 @@ export function CatalogPage() {
 	const { hasPermission } = useAuth();
 	const options = useOperationOptions();
 	const client = useQueryClient();
-	const [tenantId, setTenantId] = useState<string>();
+	const [tenantId, setTenantId] = useCompanyState();
 	const [kind, setKind] = useState<CatalogKind>();
 	const [atDate, setAtDate] = useState(currentDate);
 	const items = useQuery({ queryKey: ['catalog-items', tenantId, kind], queryFn: () => catalogApi.items(tenantId!, kind), enabled: !!tenantId && hasPermission('CATALOG_READ') });
