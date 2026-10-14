@@ -221,3 +221,9 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+/* Notification bell list rows — defer off-screen paint */
+.notification-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 72px;
+}
