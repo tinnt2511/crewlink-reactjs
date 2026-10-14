@@ -31,6 +31,7 @@ Mỗi **page** (route trong `src/App.tsx`) có đúng một file trong thư mụ
 | Phê duyệt & luồng xử lý | `/workflow` | [workflow.md](./workflow.md) |
 | Tích hợp dữ liệu | `/integrations` | [integrations.md](./integrations.md) |
 | Bảng lương | `/payroll` | [payroll.md](./payroll.md) |
+| Báo cáo | `/reports` | [reports.md](./reports.md) |
 | Phiếu lương của tôi | `/payslips` | [my-payslips.md](./my-payslips.md) |
 | Lương & phụ cấp | `/salary` | [salary.md](./salary.md) |
 | Danh mục & pháp lý | `/catalog` | [catalog.md](./catalog.md) |
