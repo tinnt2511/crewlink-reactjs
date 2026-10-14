@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, DatePicker, Flex, Form, Input, InputNumber, Select, Space, Table, Tabs, Tag, message } from 'antd';
+import { Alert, Button, DatePicker, Drawer, Flex, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, message } from 'antd';
 import { useState } from 'react';
 import { getApiErrorMessage } from '../api/errors';
-import { attendanceApi, type DailyAttendance } from '../api/operationsApi';
+import dayjs from 'dayjs';
+import { attendanceApi, type DailyAttendance, type TimesheetDispute, type TimesheetReview } from '../api/operationsApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
 import { EmployeePicker, OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
@@ -48,6 +49,7 @@ export function AttendancePage() {
 			{ key: 'punches', label: 'Điểm danh', children: <OperationCard title="Lượt chấm công"><QueryError error={punches.error} retry={() => punches.refetch()} /><QueryError error={sites.error} retry={() => sites.refetch()} />{hasPermission('ATTENDANCE_PUNCH') && user?.employeeId && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => punch(values.workSiteId, values.direction)}><Form.Item name="workSiteId" label="Địa điểm" rules={[{ required: true }]}>{sites.data?.length ? <Select showSearch optionFilterProp="label" placeholder="Chọn công trình được phân công" style={{ minWidth: 260 }} options={sites.data.map(s => ({ value: s.id, label: s.name }))} /> : <Input placeholder="UUID địa điểm được phân công" style={{ minWidth: 260 }} />}</Form.Item><Form.Item name="direction" initialValue="IN"><Select style={{ width: 110 }} options={[{ value: 'IN', label: 'Vào' }, { value: 'OUT', label: 'Ra' }]} /></Form.Item><Button htmlType="submit" type="primary" loading={busy}>Chấm công GPS</Button></Form>}{!employeeId ? <Alert type="info" title="Chọn nhân viên để xem lượt chấm công." /> : <Table rowKey="id" dataSource={punches.data ?? []} columns={[{ title: 'Thời gian', dataIndex: 'occurredAt' }, { title: 'Chiều', dataIndex: 'direction', render: v => <Tag>{v}</Tag> }, { title: 'Nguồn', dataIndex: 'source' }, { title: 'Địa điểm', dataIndex: 'workSiteId' }]} scroll={{ x: 680 }} pagination={{ pageSize: 10 }} />}</OperationCard> },
 			{ key: 'schedules', label: 'Lịch ca', children: <OperationCard title="Lịch phân ca"><QueryError error={schedules.error} retry={() => schedules.refetch()} />{hasPermission('ATTENDANCE_CONFIGURE') && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.createSchedule(tenantId, { employeeId: employeeId!, from: values.range[0].format('YYYY-MM-DD'), to: values.range[1].format('YYYY-MM-DD'), shiftPatternIds: values.shiftPatternIds }), 'Đã phân ca')}><Form.Item name="range" label="Khoảng ngày" rules={[{ required: true }]}><DatePicker.RangePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="shiftPatternIds" label="Ca luân phiên" rules={[{ required: true }]}><Select mode="multiple" style={{ minWidth: 240 }} options={(shifts.data ?? []).map(s => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Form.Item><Button type="primary" htmlType="submit" disabled={!employeeId} loading={busy}>Phân ca</Button></Form>}{employeeId ? <Table rowKey="id" dataSource={schedules.data ?? []} columns={[{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Ca', dataIndex: 'shiftPatternId' }, { title: 'Địa điểm', dataIndex: 'workSiteId' }]} /> : <Alert type="info" title="Chọn nhân viên để xem lịch ca." />}</OperationCard> },
 			{ key: 'shifts', label: 'Mẫu ca', children: <OperationCard title="Mẫu ca làm việc"><QueryError error={shifts.error} retry={() => shifts.refetch()} />{hasPermission('ATTENDANCE_CONFIGURE') && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.createShift(tenantId, values), 'Đã tạo ca')}><Form.Item name="code" label="Mã" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="name" label="Tên" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="mode" label="Loại" rules={[{ required: true }]}><Select style={{ width: 130 }} options={[{ value: 'FIXED', label: 'Cố định' }, { value: 'ROTATING', label: 'Luân phiên' }]} /></Form.Item><Form.Item name="shiftStart" label="Bắt đầu" rules={[{ required: true }]}><Input type="time" /></Form.Item><Form.Item name="shiftEnd" label="Kết thúc" rules={[{ required: true }]}><Input type="time" /></Form.Item><Form.Item name="breakMinutes" label="Nghỉ giữa ca (phút)"><InputNumber min={0} max={240} /></Form.Item><Form.Item name="toleranceMinutes" label="Cho phép muộn/sớm (phút)"><InputNumber min={0} max={120} /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Tạo ca</Button></Form>}<Table rowKey="id" dataSource={shifts.data ?? []} columns={[{ title: 'Mã', dataIndex: 'code' }, { title: 'Tên', dataIndex: 'name' }, { title: 'Loại', dataIndex: 'mode' }, { title: 'Bắt đầu', dataIndex: 'shiftStart' }, { title: 'Kết thúc', dataIndex: 'shiftEnd' }, { title: 'Nghỉ (phút)', dataIndex: 'breakMinutes' }, { title: 'Cho phép (phút)', dataIndex: 'toleranceMinutes' }]} /></OperationCard> },
+			{ key: 'review', label: 'Duyệt công', children: <ReviewTab tenantId={tenantId} /> },
 			{ key: 'daily', label: 'Công ngày', children: <DailyTab tenantId={tenantId} employeeId={employeeId} from={from} to={to} /> },
 			{ key: 'explanations', label: 'Giải trình', children: <OperationCard title="Giải trình chấm công"><QueryError error={explanations.error} retry={() => explanations.refetch()} />{hasPermission('ATTENDANCE_PUNCH') && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.explain(tenantId, { workDate: values.workDate.format('YYYY-MM-DD'), reason: values.reason }), 'Đã gửi giải trình')}><Form.Item name="workDate" label="Ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="reason" label="Lý do" rules={[{ required: true }]}><Input style={{ minWidth: 280 }} /></Form.Item><Button htmlType="submit" type="primary" loading={busy}>Gửi duyệt</Button></Form>}<Table rowKey="id" dataSource={explanations.data ?? []} columns={[{ title: 'Nhân viên', dataIndex: 'employeeId' }, { title: 'Ngày', dataIndex: 'workDate' }, { title: 'Lý do', dataIndex: 'reason' }, { title: 'Trạng thái', dataIndex: 'status' }]} scroll={{ x: 680 }} /></OperationCard> },
 			...(hasPermission('ATTENDANCE_CLOSE') ? [{ key: 'closure', label: 'Chốt công', children: <MonthClosure tenantId={tenantId} /> }] : []),
@@ -92,6 +94,102 @@ function DailyTab({ tenantId, employeeId, from, to }: { tenantId: string; employ
 			<QueryError error={anomalies.error} retry={() => anomalies.refetch()} />
 			<Table rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={anomalies.isLoading} dataSource={anomalies.data ?? []} columns={columns} scroll={{ x: 900 }} pagination={{ pageSize: 20 }} />
 		</OperationCard>}
+	</Flex>;
+}
+const REVIEW_STATUS: Record<string, { label: string; color: string }> = {
+	PENDING_TEAM: { label: 'Chờ tổ trưởng', color: 'gold' }, TEAM_CONFIRMED: { label: 'Chờ quản lý', color: 'blue' }, MANAGER_CONFIRMED: { label: 'Đã đủ hai cấp', color: 'green' },
+};
+
+/** Luồng xác nhận bảng công: tổ trưởng → quản lý → HR chốt tháng; kèm khiếu nại của nhân viên. */
+function ReviewTab({ tenantId }: { tenantId: string }) {
+	const { hasPermission, user } = useAuth(); const client = useQueryClient();
+	const [period, setPeriod] = useState(dayjs().subtract(1, 'month'));
+	const year = period.year(), month = period.month() + 1;
+	const [unit, setUnit] = useState<TimesheetReview>();
+	const [action, setAction] = useState<{ review: TimesheetReview; kind: 'team-confirm' | 'manager-confirm' | 'return' }>();
+	const [resolving, setResolving] = useState<TimesheetDispute>();
+	const [form] = Form.useForm(); const [resolveForm] = Form.useForm(); const [disputeForm] = Form.useForm();
+	const reviews = useQuery({ queryKey: ['attendance-reviews', tenantId, year, month], queryFn: () => attendanceApi.reviews(tenantId, year, month) });
+	const disputes = useQuery({ queryKey: ['attendance-disputes', tenantId, year, month], queryFn: () => attendanceApi.disputes(tenantId, year, month) });
+	const sheet = useQuery({ queryKey: ['attendance-review-sheet', tenantId, unit?.orgUnitId, year, month], queryFn: () => attendanceApi.reviewTimesheet(tenantId, unit!.orgUnitId, year, month), enabled: !!unit });
+	const refresh = () => client.invalidateQueries({ predicate: q => String(q.queryKey[0]).startsWith('attendance-') });
+	const run = useMutation({
+		mutationFn: (v: { reason?: string }) => attendanceApi.reviewAction(tenantId, action!.review.orgUnitId, year, month, action!.kind,
+			action!.kind === 'return' ? { reason: v.reason } : { onBehalfReason: v.reason }),
+		onSuccess: () => { message.success('Đã cập nhật'); setAction(undefined); form.resetFields(); refresh(); }, onError: e => message.error(getApiErrorMessage(e)),
+	});
+	const resolve = useMutation({
+		mutationFn: (v: { outcome: 'ACCEPTED' | 'REJECTED'; note: string }) => attendanceApi.resolveDispute(tenantId, resolving!.id, v),
+		onSuccess: () => { message.success('Đã xử lý khiếu nại'); setResolving(undefined); resolveForm.resetFields(); refresh(); }, onError: e => message.error(getApiErrorMessage(e)),
+	});
+	const submitDispute = useMutation({
+		mutationFn: (v: { workDate: dayjs.Dayjs; reason: string }) => attendanceApi.dispute(tenantId, { workDate: v.workDate.format('YYYY-MM-DD'), reason: v.reason }),
+		onSuccess: () => { message.success('Đã gửi khiếu nại'); disputeForm.resetFields(); refresh(); }, onError: e => message.error(getApiErrorMessage(e)),
+	});
+	const hr = hasPermission('ATTENDANCE_CONFIGURE');
+	return <Flex vertical gap={16}>
+		<OperationCard title="Xác nhận bảng công theo đơn vị">
+			<Flex gap={12} align="center" wrap style={{ marginBottom: 12 }}>
+				<DatePicker picker="month" format="MM/YYYY" allowClear={false} value={period} onChange={d => d && setPeriod(d)} />
+				<span>Tổ trưởng xác nhận → hết hạn khiếu nại → quản lý xác nhận → HR chốt tháng. Còn bất thường hoặc khiếu nại mở thì không xác nhận được.</span>
+			</Flex>
+			<QueryError error={reviews.error} retry={() => reviews.refetch()} />
+			<Table<TimesheetReview> rowKey="orgUnitId" size="small" loading={reviews.isLoading} dataSource={reviews.data ?? []} scroll={{ x: 900 }} columns={[
+				{ title: 'Đơn vị', render: (_, r) => r.orgUnitName ?? r.orgUnitId },
+				{ title: 'Trạng thái', render: (_, r) => <Tag color={REVIEW_STATUS[r.status].color}>{REVIEW_STATUS[r.status].label}</Tag> },
+				{ title: 'Nhân viên', dataIndex: 'memberCount', align: 'right' },
+				{ title: 'Bất thường', align: 'right', render: (_, r) => r.anomalyCount ? <Tag color="orange">{r.anomalyCount}</Tag> : 0 },
+				{ title: 'Khiếu nại mở', align: 'right', render: (_, r) => r.openDisputes ? <Tag color="red">{r.openDisputes}</Tag> : 0 },
+				{ title: 'Hạn khiếu nại', render: (_, r) => r.disputeUntil && r.status === 'TEAM_CONFIRMED' ? new Date(r.disputeUntil).toLocaleString('vi-VN') : '—' },
+				{ title: 'Ghi chú', render: (_, r) => r.returnReason ? <Tag>Trả về: {r.returnReason}</Tag> : null },
+				{ title: '', render: (_, r) => <Space wrap>
+					<Button size="small" onClick={() => setUnit(r)}>Xem bảng công</Button>
+					{r.canTeamConfirm && <Button size="small" type="primary" onClick={() => setAction({ review: r, kind: 'team-confirm' })}>Xác nhận (tổ trưởng)</Button>}
+					{r.canManagerConfirm && <Button size="small" type="primary" onClick={() => setAction({ review: r, kind: 'manager-confirm' })}>Xác nhận (quản lý)</Button>}
+					{r.status !== 'PENDING_TEAM' && <Button size="small" danger onClick={() => setAction({ review: r, kind: 'return' })}>Trả về</Button>}
+				</Space> },
+			]} />
+		</OperationCard>
+		<OperationCard title="Khiếu nại công">
+			{hasPermission('ATTENDANCE_PUNCH') && user?.employeeId && <Form form={disputeForm} layout="inline" style={{ marginBottom: 16 }} onFinish={submitDispute.mutate}>
+				<Form.Item name="workDate" label="Ngày công" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item>
+				<Form.Item name="reason" label="Lý do" rules={[{ required: true }]}><Input style={{ minWidth: 300 }} /></Form.Item>
+				<Button htmlType="submit" loading={submitDispute.isPending}>Gửi khiếu nại</Button>
+			</Form>}
+			<QueryError error={disputes.error} retry={() => disputes.refetch()} />
+			<Table<TimesheetDispute> rowKey="id" size="small" loading={disputes.isLoading} dataSource={disputes.data ?? []} scroll={{ x: 760 }} columns={[
+				{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Nhân viên', render: (_, d) => d.employeeCode ? `${d.employeeCode} — ${d.employeeName}` : d.employeeId },
+				{ title: 'Lý do', dataIndex: 'reason' },
+				{ title: 'Trạng thái', render: (_, d) => <Tag color={d.status === 'OPEN' ? 'gold' : d.status === 'ACCEPTED' ? 'green' : 'default'}>{d.status === 'OPEN' ? 'Đang mở' : d.status === 'ACCEPTED' ? 'Chấp nhận' : 'Từ chối'}</Tag> },
+				{ title: 'Phản hồi', dataIndex: 'resolutionNote' },
+				{ title: '', render: (_, d) => d.status === 'OPEN' && (hasPermission('ATTENDANCE_CONFIRM') || hr) && <Button size="small" onClick={() => setResolving(d)}>Xử lý</Button> },
+			]} />
+		</OperationCard>
+		<Drawer open={!!unit} onClose={() => setUnit(undefined)} size={900} title={`Bảng công ${unit?.orgUnitName ?? ''} — ${String(month).padStart(2, '0')}/${year}`}>
+			<QueryError error={sheet.error} retry={() => sheet.refetch()} />
+			<Table<DailyAttendance> rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={sheet.isLoading} dataSource={sheet.data ?? []} pagination={{ pageSize: 31 }} scroll={{ x: 800 }} columns={[
+				{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Nhân viên', render: (_, r) => `${r.employeeCode ?? ''} ${r.employeeName ?? ''}` },
+				{ title: 'Công', render: (_, r) => <Tag>{r.workCode || r.status}</Tag> }, { title: 'Giờ làm', render: (_, r) => hours(r.workedMinutes) },
+				{ title: 'Muộn / Sớm', render: (_, r) => `${r.lateMinutes}′ / ${r.earlyMinutes}′` },
+				{ title: 'OT', render: (_, r) => hours(r.otWeekdayMinutes + r.otRestMinutes + r.otHolidayMinutes) },
+				{ title: 'Bất thường', render: (_, r) => r.anomalies.map(a => <Tag key={a} color="orange">{ANOMALY_LABEL[a] ?? a}</Tag>) },
+			]} />
+		</Drawer>
+		<Modal open={!!action} onCancel={() => setAction(undefined)} onOk={() => form.submit()} confirmLoading={run.isPending}
+			title={action?.kind === 'return' ? 'Trả bảng công về tổ trưởng' : action?.kind === 'team-confirm' ? 'Xác nhận cấp tổ trưởng' : 'Xác nhận cấp quản lý'}>
+			<Form form={form} layout="vertical" onFinish={run.mutate}>
+				{action?.kind === 'return' ? <Form.Item name="reason" label="Lý do trả về" rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item>
+					: hr ? <Form.Item name="reason" label="Lý do xác nhận thay (chỉ cần khi bạn không phải trưởng đơn vị tương ứng)"><Input /></Form.Item>
+						: <p>Xác nhận bảng công đơn vị này cho kỳ {String(month).padStart(2, '0')}/{year}?</p>}
+			</Form>
+		</Modal>
+		<Modal open={!!resolving} onCancel={() => setResolving(undefined)} onOk={() => resolveForm.submit()} confirmLoading={resolve.isPending} title="Xử lý khiếu nại">
+			<p>{resolving?.workDate}: {resolving?.reason}</p>
+			<Form form={resolveForm} layout="vertical" onFinish={resolve.mutate} initialValues={{ outcome: 'REJECTED' }}>
+				<Form.Item name="outcome" label="Kết quả"><Select options={[{ value: 'ACCEPTED', label: 'Chấp nhận (cần chỉnh dữ liệu, hủy xác nhận hiện có)' }, { value: 'REJECTED', label: 'Từ chối (dữ liệu đúng)' }]} /></Form.Item>
+				<Form.Item name="note" label="Phản hồi cho nhân viên" rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item>
+			</Form>
+		</Modal>
 	</Flex>;
 }
 function MonthClosure({ tenantId }: { tenantId: string }) {

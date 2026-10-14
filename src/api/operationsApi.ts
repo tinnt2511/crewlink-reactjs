@@ -53,6 +53,15 @@ export interface DailyAttendance {
 	workedMinutes: number; lateMinutes: number; earlyMinutes: number; nightMinutes: number; otWeekdayMinutes: number;
 	otRestMinutes: number; otHolidayMinutes: number; paidUnits: number; anomalies: string[];
 }
+export interface TimesheetReview {
+	orgUnitId: string; orgUnitName: string | null; year: number; month: number; status: 'PENDING_TEAM' | 'TEAM_CONFIRMED' | 'MANAGER_CONFIRMED';
+	memberCount: number; anomalyCount: number; openDisputes: number; teamConfirmedAt: string | null; managerConfirmedAt: string | null;
+	disputeUntil: string | null; returnReason: string | null; canTeamConfirm: boolean; canManagerConfirm: boolean;
+}
+export interface TimesheetDispute {
+	id: string; orgUnitId: string; employeeId: string; employeeCode: string | null; employeeName: string | null; workDate: string;
+	reason: string; status: 'OPEN' | 'ACCEPTED' | 'REJECTED'; resolutionNote: string | null; resolvedAt: string | null;
+}
 export const attendanceApi = {
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
 	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
@@ -77,6 +86,18 @@ export const attendanceApi = {
 		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/anomalies`, { params: { from, to } })).data,
 	recalculate: async (tenantId: string, body: { from: string; to: string; employeeId?: string }) =>
 		(await httpClient.post<{ days: number; skippedClosedDays: number }>(`/attendance/tenants/${tenantId}/daily/recalculate`, body)).data,
+	reviews: async (tenantId: string, year: number, month: number) =>
+		(await httpClient.get<TimesheetReview[]>(`/attendance/tenants/${tenantId}/reviews`, { params: { year, month } })).data,
+	reviewTimesheet: async (tenantId: string, orgUnitId: string, year: number, month: number) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/reviews/${orgUnitId}/${year}/${month}/timesheet`)).data,
+	reviewAction: async (tenantId: string, orgUnitId: string, year: number, month: number, action: 'team-confirm' | 'manager-confirm' | 'return', body: { onBehalfReason?: string; reason?: string }) =>
+		(await httpClient.post<TimesheetReview>(`/attendance/tenants/${tenantId}/reviews/${orgUnitId}/${year}/${month}/${action}`, body)).data,
+	disputes: async (tenantId: string, year: number, month: number) =>
+		(await httpClient.get<TimesheetDispute[]>(`/attendance/tenants/${tenantId}/disputes`, { params: { year, month } })).data,
+	dispute: async (tenantId: string, body: { workDate: string; reason: string }) =>
+		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes`, body)).data,
+	resolveDispute: async (tenantId: string, id: string, body: { outcome: 'ACCEPTED' | 'REJECTED'; note: string }) =>
+		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes/${id}/resolve`, body)).data,
 	monthLines: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.get<MonthLine[]>(`/attendance/tenants/${tenantId}/month-closures/${year}/${month}/lines`)).data,
 };
