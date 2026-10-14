@@ -4,7 +4,7 @@
 |---|---|
 | **Đường dẫn** | `/payroll` |
 | **Menu** | Hồ sơ & chấm công › Bảng lương |
-| **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR) |
+| **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR), `PAYROLL_EXPORT` (chỉ ADMIN, cho nút **Xuất chuyển khoản**) |
 | **Mã nguồn** | `src/pages/PayrollPage.tsx` (component con `RunsTab`, `ComponentsTab`, `PayslipLines` nằm cùng file) |
 | **Backend** | Module `payroll` — `src/main/java/vn/crewlink/payroll/README.md`, `docs/api-reference.md` |
 
@@ -36,6 +36,14 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 - **Phiên bản có ngày hiệu lực**: sửa công thức = thêm phiên bản mới, không ghi đè. Ngày hiệu lực phải sau phiên bản hiện tại (409 "Ngày hiệu lực phải sau phiên bản hiện tại"), phiên bản cũ được đóng lại và vẫn giữ để tính lại kỳ lịch sử.
 - **Bộ mẫu chuẩn** (lương theo công, phụ cấp, OT 150/200/300%, phụ cấp đêm, BHXH) chỉ áp được khi công ty chưa có thành phần nào (409 "Công ty đã có thành phần lương; không áp bộ mẫu").
 
+### File chuyển khoản lương
+- Chỉ xuất cho kỳ **đã khóa**; kỳ nháp bị máy chủ từ chối (409) vì còn đổi được.
+- Quyền xuất tách khỏi quyền xem vì file chứa số tài khoản đã giải mã; mỗi lần tải được ghi vào nhật ký thay đổi với hành động `EXPORTED`.
+- Chỉ lấy **tài khoản nhận lương chính chưa hủy** của nhân viên. Nhân viên thực lĩnh ≤ 0 hoặc chưa có tài khoản chính bị loại và liệt kê ở hộp xem trước (hộp xem trước không hiện số tài khoản).
+- Số tiền làm tròn đến đồng (VND); tổng sau làm tròn có thể lệch tổng thực lĩnh vài đồng, giá trị lệch hiện ở **Chênh lệch làm tròn**.
+- Tên người thụ hưởng viết hoa không dấu; nội dung chuyển khoản là `LUONG THANG MM/YYYY <mã nhân viên>`. Số tài khoản trong Excel lưu dạng chữ để không mất số 0 đầu.
+- Cột là mẫu chung (STT, Mã NV, Họ tên, Tên người thụ hưởng, Số tài khoản, Ngân hàng, Mã ngân hàng, Chi nhánh, Số tiền, Nội dung), chưa theo định dạng riêng của một ngân hàng cụ thể.
+
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Cấu hình thành phần lương (lần đầu)
 1. Chọn công ty, mở tab **Thành phần & công thức** (cần `PAYROLL_CONFIGURE`).
@@ -61,6 +69,12 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 1. Đảm bảo cột **Lỗi** của kỳ là 0 và đã rà các phiếu **Lệch**.
 2. ADMIN bấm **Khóa kỳ** ở dòng kỳ **Nháp**, xác nhận "Khóa kỳ lương? Sau khi khóa không thể tính lại.".
 3. Sau khi khóa, nhân viên mới thấy phiếu của kỳ này ở "Phiếu lương của tôi".
+
+### 3.6. Xuất file chuyển khoản lương
+1. Chỉ ADMIN (quyền `PAYROLL_EXPORT`) thấy nút **Xuất chuyển khoản**, và chỉ ở dòng kỳ đã **Đã khóa**.
+2. Bấm nút để mở hộp thoại xem trước: **Số người được chi**, **Tổng số tiền chuyển (VND)**, **Chênh lệch làm tròn so với thực lĩnh**.
+3. Nếu có cảnh báo "N người bị loại khỏi file", xem bảng lý do: "Chưa có tài khoản nhận lương chính" (bổ sung ở trang Hồ sơ Nhân viên rồi xuất lại) hoặc "Thực lĩnh không dương".
+4. Bấm **Tải Excel** hoặc **Tải CSV** (đều bị tắt khi không có ai được chi). File đặt tên `chuyen-khoan-luong-<MM-YYYY>.xlsx|csv`.
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
@@ -89,10 +103,13 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 | Phiên bản mới | `POST /api/payroll/tenants/{tenantId}/components/{id}/versions` |
 | Áp bộ mẫu chuẩn | `POST /api/payroll/tenants/{tenantId}/components/standard-template` |
 | Biến dùng được | `GET /api/payroll/tenants/{tenantId}/variables` |
+| Xem trước file chuyển khoản | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/bank-file/preview` |
+| Tải file chuyển khoản | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/bank-file?format=xlsx\|csv` |
 
 ## 6. Giới hạn đã biết
 - Chưa hỗ trợ (backend ghi là cố ý chưa làm): lương khoán theo sản phẩm, truy thu/truy lĩnh/tạm ứng/lương tháng 13, gán thành phần theo nhóm hoặc vị trí.
-- Page không có nút xuất file hay báo cáo chi phí/BHXH; không in hoặc tải phiếu lương.
+- Báo cáo chi phí lương và BHXH nằm ở trang Báo cáo (xem `reports.md`), không nằm ở trang này. Page không in hoặc tải phiếu lương.
+- File chuyển khoản dùng mẫu chung, chưa theo định dạng riêng của một ngân hàng.
 - Danh sách phiếu không có tìm kiếm, lọc hay phân trang phía giao diện.
 - Page không hiển thị tổng "Thu nhập/Khấu trừ" của cả kỳ, chỉ Tổng thực lĩnh.
 - Backend chưa mã hóa cột lương theo tenant và chưa có MFA riêng cho HR/kế toán (theo README module).
@@ -103,3 +120,4 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Thêm nút **Xuất chuyển khoản** (xem trước người bị loại, tải Excel/CSV, quyền `PAYROLL_EXPORT`); báo cáo chi phí/BHXH chuyển sang trang Báo cáo | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
