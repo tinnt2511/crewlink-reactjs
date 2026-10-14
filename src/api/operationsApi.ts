@@ -290,7 +290,27 @@ export const payrollApi = {
 	payslip: async (tenantId: string, runId: string, employeeId: string) =>
 		(await httpClient.get<import('../types/api').PayslipDetail>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips/${employeeId}`)).data,
 	mine: async (tenantId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/me/payslips`, { params: { year } })).data,
+	costReport: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').PayrollCostReport>(`/payroll/tenants/${tenantId}/runs/${runId}/reports/cost`)).data,
+	bhxhReport: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').BhxhReport>(`/payroll/tenants/${tenantId}/runs/${runId}/reports/bhxh`)).data,
+	bankFilePreview: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').BankFilePreview>(`/payroll/tenants/${tenantId}/runs/${runId}/bank-file/preview`)).data,
+	/** Tải file dạng blob; `path` là phần sau `/payroll/tenants/{id}/runs/{runId}`. */
+	download: async (tenantId: string, runId: string, path: string, params?: Record<string, string>) =>
+		(await httpClient.get<Blob>(`/payroll/tenants/${tenantId}/runs/${runId}${path}`, { params, responseType: 'blob' })).data,
 };
+
+export const employeeReportApi = {
+	workforce: async (tenantId: string, from: string, to: string) =>
+		(await httpClient.get<import('../types/api').WorkforceReport>(`/employees/tenants/${tenantId}/reports/workforce`, { params: { from, to } })).data,
+	exportWorkforce: async (tenantId: string, from: string, to: string) =>
+		(await httpClient.get<Blob>(`/employees/tenants/${tenantId}/reports/workforce/export`, { params: { from, to }, responseType: 'blob' })).data,
+};
+
+/** Lưu blob thành file tải về; thu hồi URL sau 1 phút như các màn hình xuất khác. */
+export function saveBlob(blob: Blob, filename: string) {
+	const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+	anchor.href = url; anchor.download = filename; anchor.click();
+	window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 
 export const zkApi = {
 	devices: async (tenantId: string) => (await httpClient.get<import('../types/api').ZkDevice[]>(`/integrations/tenants/${tenantId}/zk/devices`)).data,

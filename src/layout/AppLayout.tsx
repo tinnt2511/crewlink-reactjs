@@ -91,6 +91,7 @@ export function AppLayout() {
 					{ key: '/workflow', icon: <SafetyCertificateOutlined />, label: <Link to="/workflow">Phê duyệt</Link> },
 					{ key: '/payroll', icon: <IdcardOutlined />, label: <Link to="/payroll">Bảng lương</Link> },
 					{ key: '/payslips', icon: <IdcardOutlined />, label: <Link to="/payslips">Phiếu lương của tôi</Link> },
+					{ key: '/reports', icon: <DashboardOutlined />, label: <Link to="/reports">Báo cáo</Link> },
 				],
 			},
 			{
@@ -116,7 +117,7 @@ export function AppLayout() {
 				'/workflow': [PERMISSIONS.WORKFLOW_READ], '/integrations': [PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE],
 				'/files': [PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE], '/audit': [PERMISSIONS.AUDIT_READ],
 				'/catalog': [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE],
-				'/salary': [PERMISSIONS.SALARY_READ], '/payroll': [PERMISSIONS.PAYROLL_READ], '/payslips': [PERMISSIONS.PAYSLIP_VIEW], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
+				'/salary': [PERMISSIONS.SALARY_READ], '/payroll': [PERMISSIONS.PAYROLL_READ], '/payslips': [PERMISSIONS.PAYSLIP_VIEW], '/reports': [PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
 				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
 				'/audit/search': [PERMISSIONS.AUDIT_READ],
 			};

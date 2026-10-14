@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, App, Button, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { payrollApi } from '../api/operationsApi';
+import { payrollApi, saveBlob } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { PERMISSIONS } from '../constants/permissions';
@@ -24,10 +24,35 @@ export function PayslipLines({ lines }: { lines: PayslipLine[] }) {
 	]} />;
 }
 
+/** Xuất file chuyển khoản: xem trước ai bị loại (thiếu tài khoản, thực lĩnh ≤ 0) rồi mới tải; chỉ kỳ đã khóa. */
+function BankFileModal({ tenantId, run, onClose }: { tenantId: string; run: PayrollRun; onClose: () => void }) {
+	const { message } = App.useApp();
+	const preview = useQuery({ queryKey: ['payroll-bank-preview', tenantId, run.id], queryFn: () => payrollApi.bankFilePreview(tenantId, run.id) });
+	const label = `${String(run.month).padStart(2, '0')}-${run.year}`;
+	const download = async (format: 'xlsx' | 'csv') => {
+		try { saveBlob(await payrollApi.download(tenantId, run.id, '/bank-file', { format }), `chuyen-khoan-luong-${label}.${format}`); }
+		catch (e) { message.error(getApiErrorMessage(e)); }
+	};
+	const p = preview.data;
+	return <Modal open title={`Xuất chuyển khoản lương ${label.replace('-', '/')}`} onCancel={onClose} footer={null} width={640}>
+		{preview.error ? <QueryError error={preview.error} /> : p && <Flex vertical gap={12}>
+			<Descriptions size="small" column={1} bordered items={[
+				{ key: 'n', label: 'Số người được chi', children: p.payable },
+				{ key: 't', label: 'Tổng số tiền chuyển (VND)', children: <strong>{money(p.totalAmount)}</strong> },
+				{ key: 'r', label: 'Chênh lệch làm tròn so với thực lĩnh', children: money(p.roundingDifference) }]} />
+			{p.excluded.length > 0 && <Alert type="warning" showIcon title={`${p.excluded.length} người bị loại khỏi file`}
+				description={<Table size="small" pagination={false} rowKey="employeeId" dataSource={p.excluded} columns={[
+					{ title: 'Mã', dataIndex: 'code' }, { title: 'Họ tên', dataIndex: 'fullName' }, { title: 'Thực lĩnh', align: 'right', render: (_, x) => money(x.net) }, { title: 'Lý do', dataIndex: 'reason' }]} />} />}
+			<Alert type="info" showIcon title="File dùng mẫu chung; nếu ngân hàng yêu cầu mẫu riêng, dùng file này để đối chiếu hoặc chuyển đổi. Mỗi lần tải đều được ghi nhật ký." />
+			<Flex gap={8}><Button type="primary" disabled={p.payable === 0} onClick={() => download('xlsx')}>Tải Excel</Button><Button disabled={p.payable === 0} onClick={() => download('csv')}>Tải CSV</Button></Flex>
+		</Flex>}
+	</Modal>;
+}
+
 function RunsTab({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
 	const [runId, setRunId] = useState<string>(); const [employeeId, setEmployeeId] = useState<string>();
-	const [warnings, setWarnings] = useState<string[]>([]);
+	const [warnings, setWarnings] = useState<string[]>([]); const [bankRun, setBankRun] = useState<PayrollRun>();
 	const runs = useQuery({ queryKey: ['payroll-runs', tenantId], queryFn: () => payrollApi.runs(tenantId) });
 	const slips = useQuery({ queryKey: ['payroll-slips', tenantId, runId], queryFn: () => payrollApi.payslips(tenantId, runId!), enabled: !!runId });
 	const detail = useQuery({ queryKey: ['payroll-slip', tenantId, runId, employeeId], queryFn: () => payrollApi.payslip(tenantId, runId!, employeeId!), enabled: !!runId && !!employeeId });
@@ -61,8 +86,11 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ title: 'Lỗi', align: 'right', render: (_, r) => r.errorCount ? <Tag color="red">{r.errorCount}</Tag> : 0 },
 					{ title: 'Lệch bất thường', align: 'right', render: (_, r) => r.flaggedCount ? <Tag color="orange">{r.flaggedCount}</Tag> : 0 },
 					{ title: 'Tổng thực lĩnh', align: 'right', render: (_, r) => money(r.totalNet) },
-					{ title: '', render: (_, r) => r.status === 'DRAFT' && hasPermission(PERMISSIONS.PAYROLL_LOCK) &&
-						<Popconfirm title="Khóa kỳ lương?" description="Sau khi khóa không thể tính lại." onConfirm={() => lock.mutate(r.id)}><Button size="small" danger>Khóa kỳ</Button></Popconfirm> },
+					{ title: '', render: (_, r) => <Flex gap={8}>
+						{r.status === 'DRAFT' && hasPermission(PERMISSIONS.PAYROLL_LOCK) &&
+							<Popconfirm title="Khóa kỳ lương?" description="Sau khi khóa không thể tính lại." onConfirm={() => lock.mutate(r.id)}><Button size="small" danger>Khóa kỳ</Button></Popconfirm>}
+						{r.status === 'LOCKED' && hasPermission(PERMISSIONS.PAYROLL_EXPORT) && <Button size="small" onClick={() => setBankRun(r)}>Xuất chuyển khoản</Button>}
+					</Flex> },
 				]} />}
 		</OperationCard>
 		{runId && <OperationCard title={selected ? `Phiếu lương kỳ ${String(selected.month).padStart(2, '0')}/${selected.year}` : 'Phiếu lương'}>
@@ -89,6 +117,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 				<PayslipLines lines={detail.data.lines} />
 			</>}
 		</Drawer>
+		{bankRun && <BankFileModal tenantId={tenantId} run={bankRun} onClose={() => setBankRun(undefined)} />}
 	</Flex>;
 }
 

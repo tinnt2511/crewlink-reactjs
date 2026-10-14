@@ -24,6 +24,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { SalaryPage } from './pages/SalaryPage';
 import { KioskPage } from './pages/KioskPage';
 import { PayrollPage } from './pages/PayrollPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
@@ -57,6 +58,7 @@ export default function App() {
 					<Route path="/catalog" element={<RequirePermission permission={[PERMISSIONS.CATALOG_READ, PERMISSIONS.LEGAL_PARAMETER_READ]}><CatalogPage /></RequirePermission>} />
 					<Route path="/salary" element={<RequirePermission permission={PERMISSIONS.SALARY_READ}><SalaryPage /></RequirePermission>} />
 					<Route path="/payroll" element={<RequirePermission permission={PERMISSIONS.PAYROLL_READ}><PayrollPage /></RequirePermission>} />
+					<Route path="/reports" element={<RequirePermission permission={[PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT]}><ReportsPage /></RequirePermission>} />
 					<Route path="/payslips" element={<RequirePermission permission={PERMISSIONS.PAYSLIP_VIEW}><MyPayslipsPage /></RequirePermission>} />
 					<Route path="/iam/admin" element={<RequirePermission permission={PERMISSIONS.IAM_ADMIN}><IamAdminPage /></RequirePermission>} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />

@@ -371,3 +371,26 @@ export interface SiteWifi { id: string; workSiteId: string; bssid: string; ssid:
 export interface Kiosk { id: string; workSiteId: string; name: string; enabled: boolean; keyVersion: number; online: boolean; lastSeenAt: string | null }
 export interface KioskWithKey { kiosk: Kiosk; key: string }
 export interface KioskQr { token: string; secondsLeft: number; windowSeconds: number; kioskName: string }
+
+export interface WorkforceMonthRow { month: string; hires: number; terminations: number; headcountEnd: number }
+export interface WorkforceCountRow { key: string; label: string; headcount: number }
+export interface WorkforceReport {
+	from: string; to: string; headcountStart: number; headcountEnd: number; hires: number; terminations: number; turnoverPercent: number;
+	months: WorkforceMonthRow[]; byOrgUnit: WorkforceCountRow[]; byJobLevel: WorkforceCountRow[]; bySeniority: WorkforceCountRow[];
+}
+export interface PayrollCostRow {
+	key: string; label: string; employees: number; gross: number; deductions: number; net: number; employerInsurance: number; totalCost: number;
+}
+export interface PayrollCostReport {
+	runId: string; year: number; month: number; runStatus: 'DRAFT' | 'LOCKED'; payslips: number; skippedErrors: number;
+	byOrgUnit: PayrollCostRow[]; byWorkSite: PayrollCostRow[]; total: PayrollCostRow;
+}
+export interface BhxhRow { employeeId: string; code: string; fullName: string; salaryBase: number | null; employeeAmount: number; employerAmount: number; total: number }
+export interface BhxhReport {
+	runId: string; year: number; month: number; runStatus: 'DRAFT' | 'LOCKED'; rows: BhxhRow[];
+	employeeTotal: number; employerTotal: number; total: number; warnings: string[];
+}
+export interface BankFileMissing { employeeId: string; code: string; fullName: string; net: number; reason: string }
+export interface BankFilePreview {
+	runId: string; year: number; month: number; payable: number; totalAmount: number; totalNet: number; roundingDifference: number; excluded: BankFileMissing[];
+}
