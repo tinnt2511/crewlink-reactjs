@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { httpClient } from './httpClient';
 
 export interface ContractTemplate {
@@ -109,6 +110,20 @@ export const attendanceApi = {
 	voidPunch: async (tenantId: string, punchId: string, reason: string) => { await httpClient.post(`/attendance/tenants/${tenantId}/punches/${punchId}/void`, { reason }); },
 	adjustments: async (tenantId: string, employeeId: string | undefined, from: string, to: string) =>
 		(await httpClient.get<PunchAdjustment[]>(`/attendance/tenants/${tenantId}/punch-adjustments`, { params: { employeeId, from, to } })).data,
+	wifi: async (tenantId: string, siteId: string) =>
+		(await httpClient.get<import('../types/api').SiteWifi[]>(`/attendance/tenants/${tenantId}/worksites/${siteId}/wifi`)).data,
+	addWifi: async (tenantId: string, siteId: string, body: { bssid: string; ssid?: string }) =>
+		(await httpClient.post<import('../types/api').SiteWifi>(`/attendance/tenants/${tenantId}/worksites/${siteId}/wifi`, body)).data,
+	removeWifi: async (tenantId: string, id: string) => { await httpClient.delete(`/attendance/tenants/${tenantId}/wifi/${id}`); },
+	kiosks: async (tenantId: string) => (await httpClient.get<import('../types/api').Kiosk[]>(`/attendance/tenants/${tenantId}/kiosks`)).data,
+	createKiosk: async (tenantId: string, body: { name: string; workSiteId: string }) =>
+		(await httpClient.post<import('../types/api').KioskWithKey>(`/attendance/tenants/${tenantId}/kiosks`, body)).data,
+	updateKiosk: async (tenantId: string, id: string, body: { name: string; enabled: boolean }) =>
+		(await httpClient.put<import('../types/api').Kiosk>(`/attendance/tenants/${tenantId}/kiosks/${id}`, body)).data,
+	rotateKiosk: async (tenantId: string, id: string) =>
+		(await httpClient.post<import('../types/api').KioskWithKey>(`/attendance/tenants/${tenantId}/kiosks/${id}/rotate-key`)).data,
+	qrPunch: async (tenantId: string, body: { token: string; eventId: string; direction: 'IN' | 'OUT' }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/qr`, body)).data,
 	monthLines: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.get<MonthLine[]>(`/attendance/tenants/${tenantId}/month-closures/${year}/${month}/lines`)).data,
 };
@@ -289,4 +304,9 @@ export const zkApi = {
 	events: async (tenantId: string, from: string, to: string, result?: string) =>
 		(await httpClient.get<import('../types/api').ZkEvent[]>(`/integrations/tenants/${tenantId}/zk/events`, { params: { from, to, result } })).data,
 	reprocess: async (tenantId: string) => (await httpClient.post<{ accepted: number }>(`/integrations/tenants/${tenantId}/zk/events/reprocess`)).data,
+};
+
+/** Màn hình kiosk không có JWT: gọi bằng axios trần với key của kiosk, tránh interceptor đăng nhập/refresh. */
+export const kioskApi = {
+	qr: async (key: string) => (await axios.get<import('../types/api').KioskQr>('/api/kiosk/qr', { headers: { 'X-Kiosk-Key': key } })).data,
 };

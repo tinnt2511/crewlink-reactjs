@@ -366,3 +366,8 @@ export interface ZkEvent {
 	id: string; deviceId: string; pin: string; occurredAt: string; statusCode: number; verifyMode: number;
 	employeeId: string | null; punchId: string | null; result: 'ACCEPTED' | 'UNMATCHED' | 'REJECTED'; detail: string | null;
 }
+
+export interface SiteWifi { id: string; workSiteId: string; bssid: string; ssid: string | null }
+export interface Kiosk { id: string; workSiteId: string; name: string; enabled: boolean; keyVersion: number; online: boolean; lastSeenAt: string | null }
+export interface KioskWithKey { kiosk: Kiosk; key: string }
+export interface KioskQr { token: string; secondsLeft: number; windowSeconds: number; kioskName: string }

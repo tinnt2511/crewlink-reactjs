@@ -22,6 +22,7 @@ import { AuditPage } from './pages/AuditPage';
 import { FilesPage } from './pages/FilesPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { SalaryPage } from './pages/SalaryPage';
+import { KioskPage } from './pages/KioskPage';
 import { PayrollPage } from './pages/PayrollPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
@@ -33,6 +34,7 @@ export default function App() {
 	return (
 		<Routes>
 			<Route path="/login" element={<LoginPage />} />
+			<Route path="/kiosk" element={<KioskPage />} />
 			<Route path="/login/sso" element={<LoginPage />} />
 			<Route element={<RequireAuth />}>
 				<Route element={<AppLayout />}>
