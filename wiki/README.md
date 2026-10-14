@@ -1,0 +1,41 @@
+# Wiki CrewLink Web
+
+Mỗi **page** (route trong `src/App.tsx`) có đúng một file trong thư mục này, mô tả nghiệp vụ của page, giải thích các rule và hướng dẫn sử dụng. Đọc cùng với README của module backend tương ứng khi cần chi tiết ở phía server.
+
+## Quy ước cập nhật (bắt buộc khi làm task)
+1. **Thêm page mới** → tạo `wiki/<slug>.md` từ [`_template.md`](./_template.md), thêm dòng vào bảng bên dưới.
+2. **Thêm/sửa tính năng, hành động, tab, rule trong một page** → cập nhật **ngay file wiki của page đó**: sửa các mục 2–6 cho đúng hiện trạng và thêm một dòng vào mục 7 "Nhật ký thay đổi". Không tạo file mới cho tính năng mới của page cũ.
+3. **Component dùng chung nhiều page** (panel, modal, tab) → mô tả trong file của page chứa nó; nếu nhiều page dùng thì mô tả ở page chính và nhắc tên ở các page còn lại.
+4. **Xóa page** → xóa file wiki và dòng trong bảng.
+5. Viết bằng tiếng Việt, gọi tên nút/trường đúng như trên giao diện, nêu rõ quyền và rule; không chép lại code. Mục "Giới hạn đã biết" phải ghi thật những gì chưa làm hoặc chưa kiểm chứng.
+6. Kiểm tra bằng `npm run wiki:check` (mỗi route có một file wiki, mỗi file có đủ các mục bắt buộc, không còn file mồ côi).
+
+## Mục lục page
+
+| Page | Đường dẫn | File |
+|---|---|---|
+| Đăng nhập | `/login` và `/login/sso` | [login.md](./login.md) |
+| Kiosk chấm công (QR động) | `/kiosk` | [kiosk.md](./kiosk.md) |
+| Tổng quan (Dashboard) | `/` | [dashboard.md](./dashboard.md) |
+| Bảo mật tài khoản | `/account/security` | [account-security.md](./account-security.md) |
+| Cơ cấu Tổ chức | `/organizations/structure` | [org-structure.md](./org-structure.md) |
+| Địa điểm & Công trình | `/organizations/worksites` | [work-sites.md](./work-sites.md) |
+| Công ty & Pháp nhân | `/organizations/tenants` | [tenants.md](./tenants.md) |
+| Vị trí & Cấp bậc | `/employees/positions` | [positions.md](./positions.md) |
+| Cài đặt | `/settings` | [settings.md](./settings.md) |
+| Hồ sơ Nhân viên | `/employees` | [employees.md](./employees.md) |
+| Điều động Công tác | `/employees/reassign` (có thể kèm tham số truy vấn employeeId để chọn sẵn nhân viên) | [employee-reassign.md](./employee-reassign.md) |
+| Hợp đồng & phụ lục | `/contracts` | [contracts.md](./contracts.md) |
+| Chấm công & lịch ca | `/attendance` | [attendance.md](./attendance.md) |
+| Phép & đơn từ | `/leave` | [leave.md](./leave.md) |
+| Phê duyệt & luồng xử lý | `/workflow` | [workflow.md](./workflow.md) |
+| Tích hợp dữ liệu | `/integrations` | [integrations.md](./integrations.md) |
+| Bảng lương | `/payroll` | [payroll.md](./payroll.md) |
+| Phiếu lương của tôi | `/payslips` | [my-payslips.md](./my-payslips.md) |
+| Lương & phụ cấp | `/salary` | [salary.md](./salary.md) |
+| Danh mục & pháp lý | `/catalog` | [catalog.md](./catalog.md) |
+| Quản trị IAM | `/iam/admin` | [iam-admin.md](./iam-admin.md) |
+| Nhật ký thay đổi | `/audit` | [audit.md](./audit.md) |
+| Tìm kiếm audit | `/audit/search` | [audit-search.md](./audit-search.md) |
+| Kho tệp | `/files` | [files.md](./files.md) |
+| Không tìm thấy trang (404) | `/404` (mọi đường dẫn không khớp route nào được chuyển hướng về đây) | [not-found.md](./not-found.md) |

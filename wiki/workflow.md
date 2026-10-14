@@ -1,0 +1,72 @@
+# Phê duyệt & luồng xử lý
+
+| | |
+|---|---|
+| **Đường dẫn** | `/workflow` |
+| **Menu** | Hồ sơ & chấm công › Phê duyệt |
+| **Quyền cần có** | `WORKFLOW_READ` để vào page (mặc định cả bốn role). Tab "Cấu hình luồng" cần `WORKFLOW_CONFIGURE` (ADMIN, HR); tab "Ủy quyền" cần `WORKFLOW_DELEGATE` (ADMIN, HR, MANAGER); nút duyệt cần `WORKFLOW_APPROVE` (ADMIN, HR, MANAGER) |
+| **Mã nguồn** | `src/pages/WorkflowPage.tsx` |
+| **Backend** | Module `workflow` (CO-18, CO-19, CO-20) — `src/main/java/vn/crewlink/workflow/README.md`, `docs/api-reference.md` mục "Workflow phê duyệt" |
+
+## 1. Mục đích
+Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung cho các chứng từ khác: hiện là **Đơn nghỉ phép** (page Phép & đơn từ) và **Giải trình công** (page Chấm công). HR cấu hình luồng (ai duyệt, theo thứ tự nào); người duyệt xem yêu cầu đang chờ và quyết định Duyệt/Từ chối; người duyệt có thể ủy quyền tạm thời cho người khác; mọi quyết định được lưu lịch sử không sửa được.
+
+## 2. Nghiệp vụ và quy tắc
+- Page làm việc theo **Công ty** (chọn ở đầu page; gọi API bằng mã công ty `tenants.code`, ví dụ `CL-CORP`, nếu có).
+- **Luồng duyệt** theo từng loại hồ sơ, có phiên bản. Tạo luồng sinh bản nháp (`DRAFT`) gồm 1–20 người duyệt cụ thể theo thứ tự, không lặp; mỗi người phải đang có quyền `WORKFLOW_APPROVE` trong công ty (sai → 400/409). Bản nháp phải bấm "Kích hoạt" mới có hiệu lực.
+- Kích hoạt: hiệu lực từ **ngày hiện tại** (nút trên giao diện luôn dùng hôm nay); khi kích hoạt phiên bản mới thì bản đang mở được đóng vào ngày bắt đầu bản mới; hai phiên bản không được chồng hiệu lực. Không có sửa/xóa người duyệt sau khi tạo — muốn đổi thì tạo luồng mới (phiên bản mới).
+- Yêu cầu đã gửi **giữ nguyên phiên bản luồng lúc gửi**, nên đổi luồng không làm đổi người duyệt của yêu cầu đang chạy.
+- Chưa có luồng đang hiệu lực cho loại hồ sơ thì chứng từ (đơn phép, giải trình) không gửi được (409 từ module chứng từ).
+- **Duyệt tuần tự**: chỉ người được gán ở cấp hiện tại (hoặc người được ủy quyền hợp lệ) mới quyết định được; **Từ chối kết thúc ngay** yêu cầu; duyệt cấp cuối → `APPROVED`. **Người gửi không được tự duyệt.** Mỗi cấp chỉ có một quyết định; một chứng từ chỉ có một yêu cầu đang chờ. Người không phải người duyệt hiện tại bấm quyết định bị từ chối (403/409).
+- **Ủy quyền**: chỉ người có `WORKFLOW_DELEGATE` tự tạo/thu hồi ủy quyền **của chính mình**; người nhận phải có `WORKFLOW_APPROVE`; không tự ủy quyền cho mình, không tạo ủy quyền có hiệu lực trong quá khứ, không chồng khoảng ngày với ủy quyền còn hoạt động của cùng người (409). Khoảng hiệu lực `[Từ ngày, Đến ngày)`; bỏ trống "Đến ngày" = không thời hạn. Thu hồi không xóa lịch sử; quyết định duyệt thay vẫn ghi cả người ủy quyền, người bấm và mã ủy quyền.
+- **Lịch sử** là nhật ký chỉ ghi thêm (append-only): cấp, quyết định, ý kiến (và ở backend còn có người được giao, người thực bấm, thời điểm).
+- Khi yêu cầu kết thúc, module chứng từ nhận sự kiện kết quả và tự đổi trạng thái chứng từ (đơn phép APPROVED/REJECTED, giải trình tương tự). Backend tự không kiểm tra chứng từ có thật hay người gửi có sở hữu nó — việc đó do module chứng từ đảm nhiệm.
+
+## 3. Hướng dẫn sử dụng
+
+### 3.1. Tạo và kích hoạt luồng (HR)
+1. Chọn **Công ty** → tab **Cấu hình luồng**.
+2. Chọn **Loại hồ sơ** (`Đơn nghỉ phép` hoặc `Giải trình công`), nhập **UUID người duyệt (ngăn bằng dấu phẩy)** theo thứ tự cấp 1 → cấp N → **Tạo luồng**.
+3. Ở bảng "Luồng duyệt", dòng có Trạng thái `DRAFT` bấm **Kích hoạt**. Cột "Người duyệt" hiển thị 8 ký tự đầu mỗi UUID nối bằng "→".
+
+### 3.2. Duyệt một yêu cầu
+1. Tab **Yêu cầu**: tìm yêu cầu cần duyệt (cột Loại, Hồ sơ, Bước, Trạng thái, Tạo lúc) → bấm **Xem**.
+2. Hộp "Lịch sử phê duyệt" hiện lịch sử các bước. Nếu yêu cầu `PENDING` và bạn có `WORKFLOW_APPROVE`: chọn **Quyết định** (`Duyệt`/`Từ chối`), nhập **Ý kiến** (tùy chọn) → **Xác nhận**.
+
+### 3.3. Ủy quyền
+1. Tab **Ủy quyền**: nhập **UUID người được ủy quyền**, **Từ ngày** (không được ở quá khứ), **Đến ngày** (tùy chọn), **Lý do** → **Ủy quyền**.
+2. Muốn dừng sớm: bấm **Thu hồi** ở dòng tương ứng.
+
+## 4. Trạng thái và thông báo thường gặp
+| Tình huống | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| Luồng `DRAFT` | Mới tạo, chưa có hiệu lực | Bấm **Kích hoạt** |
+| Yêu cầu `PENDING` | Đang chờ người duyệt ở cột "Bước" | Người duyệt quyết định |
+| Yêu cầu `APPROVED` / `REJECTED` | Đã kết thúc | Không đổi được; gửi lại chứng từ mới nếu cần |
+| Không duyệt được | Bạn không phải người duyệt hiện tại / không có ủy quyền hợp lệ / bạn là người gửi | Nhờ đúng người hoặc tạo ủy quyền |
+| Ủy quyền lỗi 409 | Chồng ngày với ủy quyền đang hoạt động | Thu hồi cái cũ hoặc đổi khoảng ngày |
+| Không thấy tab Cấu hình luồng / Ủy quyền | Thiếu `WORKFLOW_CONFIGURE` / `WORKFLOW_DELEGATE` | Nhờ quản trị cấp quyền |
+
+## 5. API liên quan
+| Hành động trên giao diện | Endpoint (tiền tố `/api/workflow/tenants/{tenantRef}`) |
+|---|---|
+| Danh sách yêu cầu | `GET /requests` |
+| Xem lịch sử | `GET /requests/{id}/history` |
+| Duyệt / Từ chối | `POST /requests/{id}/decisions` |
+| Danh sách / tạo luồng | `GET/POST /flows` |
+| Kích hoạt luồng | `PUT /flows/{id}/activate` |
+| Danh sách / tạo ủy quyền | `GET/POST /delegations` |
+| Thu hồi ủy quyền | `DELETE /delegations/{id}` |
+
+## 6. Giới hạn đã biết
+- Người duyệt và người được ủy quyền nhập bằng **UUID tài khoản** (chưa có chọn theo tên); bảng hiển thị UUID/8 ký tự đầu, cột "Hồ sơ" chỉ hiện 8 ký tự đầu mã chứng từ.
+- Hộp tạo luồng chỉ cho hai loại hồ sơ (Đơn nghỉ phép, Giải trình công) dù bảng nhãn có thêm loại khác. Backend chưa có module nào khác nghe sự kiện kết quả (không xác minh được ở thời điểm viết).
+- Page không có nút gửi yêu cầu duyệt thủ công (`WORKFLOW_SUBMIT`) — yêu cầu được sinh từ page Phép & đơn từ và Chấm công.
+- Tab "Yêu cầu" liệt kê toàn bộ yêu cầu của công ty trả về cho tài khoản, chưa có lọc "chờ tôi duyệt"; ủy quyền chỉ hiển thị ủy quyền của chính mình. Chưa có thông báo đẩy cho người duyệt.
+- Không có chỉnh sửa người duyệt của luồng sau khi tạo (chỉ tạo phiên bản mới); nút Kích hoạt luôn lấy ngày hôm nay.
+- Chưa kiểm chứng từng thông báo lỗi chi tiết với backend chạy thật.
+
+## 7. Nhật ký thay đổi
+| Ngày | Thay đổi | PR |
+|---|---|---|
+| 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |

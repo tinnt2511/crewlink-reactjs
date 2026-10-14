@@ -1,0 +1,105 @@
+# Bảng lương
+
+| | |
+|---|---|
+| **Đường dẫn** | `/payroll` |
+| **Menu** | Hồ sơ & chấm công › Bảng lương |
+| **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR) |
+| **Mã nguồn** | `src/pages/PayrollPage.tsx` (component con `RunsTab`, `ComponentsTab`, `PayslipLines` nằm cùng file) |
+| **Backend** | Module `payroll` — `src/main/java/vn/crewlink/payroll/README.md`, `docs/api-reference.md` |
+
+## 1. Mục đích
+Page cho HR/kế toán chạy lương hằng tháng từ bảng công đã chốt, xem và giải thích từng phiếu lương, rồi khóa kỳ khi đã duyệt. Page cũng là nơi cấu hình các thành phần lương (lương theo công, phụ cấp, BHXH...) bằng công thức có phiên bản theo ngày hiệu lực. Có hai tab: **Kỳ lương** và **Thành phần & công thức**. Phiếu lương cá nhân của nhân viên xem ở page [my-payslips](./my-payslips.md).
+
+Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
+
+## 2. Nghiệp vụ và quy tắc
+**Chạy lương và kỳ lương**
+- Đầu vào lương chỉ là dữ liệu đã chốt: bảng công tháng đã chốt, mức lương hiệu lực (page Lương & phụ cấp) và tham số pháp lý (page Danh mục & pháp lý). Bảng công tháng đó chưa chốt thì không tính được (409 "Bảng công tháng M/YYYY chưa chốt").
+- Chưa có thành phần lương nào hiệu lực cho kỳ thì không tính được (409 "Chưa cấu hình thành phần lương hiệu lực cho kỳ này"). Hãy cấu hình ở tab Thành phần & công thức trước.
+- Mỗi tháng của mỗi công ty chỉ có một kỳ lương. Bấm **Tính lương** lại cho cùng tháng khi kỳ còn **Nháp** sẽ xóa phiếu cũ và tính lại; làm được bao nhiêu lần tùy ý cho đến khi khóa. Hệ thống chặn chạy song song cùng tháng.
+- Kỳ **Đã khóa** là bất biến: tính lại hoặc khóa lần nữa đều bị từ chối (409 "Kỳ lương đã khóa").
+- Chỉ nhân viên đang `ACTIVE` và có hồ sơ lương hiệu lực tại ngày cuối kỳ mới được tính; những người bị bỏ qua được liệt kê thành các cảnh báo màu vàng ngay sau khi tính.
+- Công thức của từng thành phần lấy theo phiên bản hiệu lực tại **ngày cuối kỳ**, nên tính lại một kỳ cũ vẫn cho kết quả đúng với công thức thời điểm đó.
+- Lỗi của một nhân viên (công thức lỗi, thiếu tham số pháp lý như biểu thuế...) không làm hỏng cả kỳ: nhân viên đó có phiếu trạng thái `ERROR` kèm thông điệp, người còn lại vẫn được tính.
+- **Phiếu `ERROR` chặn khóa kỳ**: bấm **Khóa kỳ** khi còn phiếu lỗi bị từ chối (409 "Còn phiếu lương lỗi; xử lý rồi tính lại trước khi khóa"). Cách xử lý: sửa nguyên nhân (công thức, lương, tham số pháp lý), rồi **Tính lương** lại.
+- **Khóa kỳ chỉ ADMIN** (`PAYROLL_LOCK`); HR chạy được lương nhưng không thấy nút **Khóa kỳ**. Khóa là hành động không hoàn tác từ giao diện.
+- **Cờ lệch so với kỳ trước**: với nhân viên có phiếu OK ở tháng trước, hệ thống tính % chênh thực lĩnh; vượt **Cảnh báo lệch (%)** (mặc định 20) thì phiếu gắn nhãn **Lệch**. Cờ chỉ để rà soát, không chặn khóa.
+- Số tiền tính bằng số thập phân chính xác, mỗi thành phần làm tròn 2 chữ số; muốn làm tròn đồng thì dùng `ROUND(...)` trong công thức.
+
+**Thành phần và công thức**
+- Thành phần có **Loại**: Thu nhập (cộng vào thu nhập), Khấu trừ, Hiển thị (chỉ hiện trên phiếu, ví dụ BHXH doanh nghiệp đóng).
+- Mã thành phần dạng snake_case: chữ thường, số, dấu gạch dưới, bắt đầu bằng chữ, dài 2–60 ký tự (sai thì form báo "Dạng snake_case"). Mã trùng thành phần khác: 409 "Mã thành phần đã tồn tại"; trùng tên biến hệ thống: 400.
+- Công thức là ngôn ngữ biểu thức an toàn do hệ thống tự phân tích, không chạy mã tùy ý: số, biến, `+ - * /`, ngoặc, so sánh (trả 1 hoặc 0), các hàm `MIN`, `MAX`, `ROUND`, `FLOOR`, `CEIL`, `ABS`, `IF(đk, a, b)`, `THUE_LUY_TIEN(x)` (thuế lũy tiến theo biểu thuế ở page Danh mục & pháp lý). Tối đa 2000 ký tự, lồng tối đa 40 cấp.
+- Công thức có thể dùng mã thành phần khác làm biến. Biến không tồn tại hoặc **vòng lặp** (A dùng B, B dùng A) bị từ chối ngay khi lưu (400), không đợi đến lúc chạy lương.
+- **Biến hệ thống** hiển thị ở thẻ "Biến dùng được trong công thức" (lấy từ máy chủ). Theo README backend gồm: `luong_cb`, `phu_cap`, `cong_chuan`, `cong_thuc_te`, `gio_lam`, `ngay_giai_trinh`, `ngay_nghi_huong_luong`, `ngay_vang`, `gio_ot_thuong`, `gio_ot_nghi`, `gio_ot_le`, `gio_dem`, `phut_di_muon`, `phut_ve_som`, và `tl_bhxh_nv`, `tl_bhxh_dn` (hai biến sau chỉ có khi công ty đã nhập tham số pháp lý BHXH tương ứng; thiếu thì phiếu liên quan thành `ERROR`).
+- **Phiên bản có ngày hiệu lực**: sửa công thức = thêm phiên bản mới, không ghi đè. Ngày hiệu lực phải sau phiên bản hiện tại (409 "Ngày hiệu lực phải sau phiên bản hiện tại"), phiên bản cũ được đóng lại và vẫn giữ để tính lại kỳ lịch sử.
+- **Bộ mẫu chuẩn** (lương theo công, phụ cấp, OT 150/200/300%, phụ cấp đêm, BHXH) chỉ áp được khi công ty chưa có thành phần nào (409 "Công ty đã có thành phần lương; không áp bộ mẫu").
+
+## 3. Hướng dẫn sử dụng
+### 3.1. Cấu hình thành phần lương (lần đầu)
+1. Chọn công ty, mở tab **Thành phần & công thức** (cần `PAYROLL_CONFIGURE`).
+2. Nếu danh sách trống, bấm **Áp bộ mẫu chuẩn (lương theo công, phụ cấp, BHXH)**. Bộ mẫu có hiệu lực từ ngày 01/01 của năm hiện tại. Hoặc tự tạo ở bước 3.
+3. Ở thẻ **Thêm thành phần**: nhập **Mã**, **Tên**, chọn **Loại**, **Hiệu lực từ**, nhập **Công thức** (ví dụ `luong_cb / cong_chuan * cong_thuc_te`), bấm **Tạo thành phần**.
+4. Đối chiếu tên biến ở thẻ "Biến dùng được trong công thức" khi viết công thức.
+
+### 3.2. Đổi công thức một thành phần
+1. Ở bảng **Thành phần lương**, bấm **Phiên bản mới** ở dòng cần đổi.
+2. Sửa **Công thức** (đã điền sẵn công thức hiện hành), chọn **Hiệu lực từ** sau phiên bản hiện tại.
+3. Bấm **Lưu phiên bản**. Bấm mũi tên mở rộng dòng để xem lịch sử phiên bản (Phiên bản, Công thức, Từ ngày, Đến ngày).
+
+### 3.3. Chạy lương
+1. Tab **Kỳ lương**, thẻ **Chạy lương (dry-run)** (cần `PAYROLL_RUN`): chọn **Kỳ** (mặc định là tháng trước), **Công chuẩn** (mặc định 26), **Cảnh báo lệch (%)** (mặc định 20).
+2. Bấm **Tính lương**. Thành công: "Đã tính bảng lương nháp", kỳ vừa tính được chọn sẵn, các cảnh báo hiện phía trên bảng.
+3. Ở bảng **Các kỳ lương** xem Trạng thái, Nhân viên, Lỗi, Lệch bất thường, Tổng thực lĩnh. Nếu có lỗi hoặc lệch, xử lý rồi tính lại.
+
+### 3.4. Xem phiếu và giải thích từng dòng
+1. Chọn một kỳ ở bảng **Các kỳ lương** (nút radio đầu dòng). Thẻ "Phiếu lương kỳ MM/YYYY" liệt kê Mã, Họ tên, Thu nhập, Khấu trừ, Thực lĩnh, **So kỳ trước**, Ghi chú.
+2. Bấm vào dòng phiếu có trạng thái OK để mở khung **Giải thích phiếu lương**: mỗi dòng cho biết Thành phần (kèm loại), **Công thức (v)** kèm số phiên bản đã dùng, **Giá trị đầu vào** (giá trị từng biến) và **Số tiền**. Dòng `ERROR` không bấm mở được; thông điệp lỗi nằm ở cột Ghi chú.
+
+### 3.5. Khóa kỳ
+1. Đảm bảo cột **Lỗi** của kỳ là 0 và đã rà các phiếu **Lệch**.
+2. ADMIN bấm **Khóa kỳ** ở dòng kỳ **Nháp**, xác nhận "Khóa kỳ lương? Sau khi khóa không thể tính lại.".
+3. Sau khi khóa, nhân viên mới thấy phiếu của kỳ này ở "Phiếu lương của tôi".
+
+## 4. Trạng thái và thông báo thường gặp
+| Tình huống | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| Nhãn **Nháp** (vàng) | Kỳ chưa khóa, tính lại được | Rà soát rồi tính lại hoặc khóa |
+| Nhãn **Đã khóa** (xanh) | Kỳ đã duyệt, bất biến | Không sửa được |
+| 409 "Bảng công tháng M/YYYY chưa chốt" | Chưa chốt công | Chốt bảng công ở page Chấm công rồi tính lại |
+| 409 "Chưa cấu hình thành phần lương hiệu lực cho kỳ này" | Không có thành phần nào hiệu lực | Cấu hình hoặc áp bộ mẫu |
+| 409 "Thành phần X tham chiếu Y chưa có hiệu lực trong kỳ" | Thành phần phụ thuộc bắt đầu hiệu lực sau kỳ | Chỉnh ngày hiệu lực |
+| Phiếu `ERROR` (thẻ đỏ ở Ghi chú) | Công thức hoặc tham số thiếu cho nhân viên đó | Sửa nguyên nhân rồi tính lại |
+| 409 "Còn phiếu lương lỗi; xử lý rồi tính lại trước khi khóa" | Còn phiếu `ERROR` | Xử lý rồi tính lại |
+| 409 "Kỳ lương đã khóa" | Thao tác trên kỳ đã khóa | Không thực hiện được |
+| Nhãn cam **Lệch** | Thực lĩnh chênh quá ngưỡng so với tháng trước | Kiểm tra lương, công; có thể hợp lệ |
+| 403 | Thiếu quyền (ví dụ HR bấm khóa) | Nhờ ADMIN |
+
+## 5. API liên quan
+| Hành động trên giao diện | Endpoint |
+|---|---|
+| Tải danh sách kỳ lương | `GET /api/payroll/tenants/{tenantId}/runs` |
+| Tính lương | `POST /api/payroll/tenants/{tenantId}/runs` |
+| Khóa kỳ | `POST /api/payroll/tenants/{tenantId}/runs/{runId}/lock` |
+| Danh sách phiếu của kỳ | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/payslips` |
+| Giải thích phiếu | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/payslips/{employeeId}` |
+| Xem thành phần | `GET /api/payroll/tenants/{tenantId}/components` |
+| Tạo thành phần | `POST /api/payroll/tenants/{tenantId}/components` |
+| Phiên bản mới | `POST /api/payroll/tenants/{tenantId}/components/{id}/versions` |
+| Áp bộ mẫu chuẩn | `POST /api/payroll/tenants/{tenantId}/components/standard-template` |
+| Biến dùng được | `GET /api/payroll/tenants/{tenantId}/variables` |
+
+## 6. Giới hạn đã biết
+- Chưa hỗ trợ (backend ghi là cố ý chưa làm): lương khoán theo sản phẩm, truy thu/truy lĩnh/tạm ứng/lương tháng 13, gán thành phần theo nhóm hoặc vị trí.
+- Page không có nút xuất file hay báo cáo chi phí/BHXH; không in hoặc tải phiếu lương.
+- Danh sách phiếu không có tìm kiếm, lọc hay phân trang phía giao diện.
+- Page không hiển thị tổng "Thu nhập/Khấu trừ" của cả kỳ, chỉ Tổng thực lĩnh.
+- Backend chưa mã hóa cột lương theo tenant và chưa có MFA riêng cho HR/kế toán (theo README module).
+- Chưa kiểm chứng trên môi trường chạy thật: danh sách đầy đủ biến hệ thống hiển thị trên giao diện (lấy động từ máy chủ) và thông điệp lỗi chính xác của từng ca `ERROR`.
+- Nút **Phiên bản mới** và form tạo thành phần chỉ hiện khi có `PAYROLL_CONFIGURE`; ràng buộc 400 cho công thức sai do máy chủ trả, giao diện chỉ hiển thị thông điệp.
+
+## 7. Nhật ký thay đổi
+| Ngày | Thay đổi | PR |
+|---|---|---|
+| 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |

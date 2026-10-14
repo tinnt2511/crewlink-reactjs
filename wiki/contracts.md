@@ -1,0 +1,104 @@
+# Hợp đồng & phụ lục
+
+| | |
+|---|---|
+| **Đường dẫn** | `/contracts` |
+| **Menu** | Hồ sơ & Chấm công › Hợp đồng |
+| **Quyền cần có** | `CONTRACT_READ` để vào page (mặc định: ADMIN, HR, EMPLOYEE). Tạo mẫu/hợp đồng và **Yêu cầu ký** cần `CONTRACT_WRITE` (ADMIN, HR). **Đồng bộ** ký số cần `SIGNATURE_REQUEST` (ADMIN, HR). |
+| **Mã nguồn** | `src/pages/ContractsPage.tsx`, `src/components/OperationScope.tsx` (ô chọn công ty/nhân viên), `src/api/operationsApi.ts` (`contractApi`, `storageApi`) |
+| **Backend** | Module `contract` (HR-08..10) và `signature` (CO-26) — README từng module; `docs/api-reference.md` |
+
+## 1. Mục đích
+HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệp Word (DOCX) cho từng nhân viên, tải bản tạo ra, gửi yêu cầu **ký số** và theo dõi hợp đồng sắp hết hạn. Nhân viên (quyền `CONTRACT_READ` phạm vi cá nhân) chỉ xem được hợp đồng của chính mình.
+
+## 2. Nghiệp vụ và quy tắc
+
+### Mẫu
+- Mẫu được **đánh phiên bản theo (công ty, Mã mẫu)**. Bấm **Lưu mẫu** với một mã đã tồn tại không sửa mẫu cũ mà tạo **phiên bản mới** (v1, v2...); hợp đồng đã tạo luôn gắn với đúng phiên bản đã dùng. Muốn "sửa" mẫu: lưu lại cùng mã với nội dung mới.
+- **Mã mẫu** chỉ gồm chữ HOA, số và dấu gạch dưới, dài 2–80 ký tự (ví dụ `HDLD_CHINH_THUC`); sai thì lỗi 400. **Nội dung mẫu** tối đa 100.000 ký tự.
+- Nội dung là văn bản nhiều dòng, chỉ được dùng các biến: `${employeeName}`, `${employeeCode}`, `${tenantName}`, `${effectiveFrom}`, `${effectiveTo}`, `${today}`. Biến lạ làm **tạo hợp đồng thất bại** ("Biến mẫu chưa được thay thế", 400): lỗi này chỉ xuất hiện lúc tạo hợp đồng chứ không lúc lưu mẫu (chưa xác minh backend có kiểm tra sớm hơn hay không).
+
+### Hợp đồng và phụ lục
+- Hợp đồng gồm **Loại** (Hợp đồng/Phụ lục), **Hiệu lực** (`từ → đến` hoặc "Không thời hạn"), **Trạng thái**, **Tệp**.
+- Trạng thái: `DRAFT` (bản nháp, mới sinh), `PENDING_SIGNATURE` (đã gửi yêu cầu ký, chờ nhà cung cấp), `SIGNED` (đã ký), `CANCELLED` (có trong dữ liệu nhưng page chưa có thao tác nào tạo ra trạng thái này).
+- **Ngày hết hạn** để trống = không thời hạn; nếu có thì không được trước **Ngày hiệu lực**, nếu không lỗi 400 "Ngày hết hạn trước ngày bắt đầu".
+- **Phụ lục** = hợp đồng có chọn **Hợp đồng gốc (nếu là phụ lục)**. Chỉ tạo được phụ lục khi hợp đồng gốc **đã ký (SIGNED)** và thuộc cùng nhân viên; ngược lại lỗi 409 "Phụ lục cần hợp đồng đã ký của cùng nhân viên". Ô chọn hợp đồng gốc chỉ liệt kê hợp đồng loại Hợp đồng (không liệt kê phụ lục) của nhân viên đang chọn, kể cả bản chưa ký, nên có thể chọn nhầm bản chưa ký và nhận lỗi 409.
+- Nhân viên phải thuộc đúng công ty đang thao tác, nếu không 403 "Nhân viên thuộc tenant khác".
+- Tệp DOCX sinh ra được lưu riêng tư; **Bản tạo** / **Bản ký** mở bằng đường dẫn tải có chữ ký, hết hạn sau 5 phút. Xem tệp cần thêm quyền đọc kho tệp (`STORAGE_READ`); tạo hợp đồng cần `STORAGE_WRITE`. Thiếu quyền sẽ hiện lỗi 403.
+- Mọi thao tác tạo mẫu, tạo hợp đồng, yêu cầu ký, ký xong đều ghi nhật ký kiểm toán.
+
+### Cảnh báo sắp hết hạn
+- Mỗi ngày lúc **06:00 giờ Việt Nam**, hệ thống quét các hợp đồng **đã ký (SIGNED)** có ngày hết hạn trong khoảng từ hôm nay đến `hôm nay + N ngày`, rồi tạo một cảnh báo cho mỗi cặp (hợp đồng, ngày hết hạn). N là cài đặt công ty `contract.expiry.warning_days` (mặc định **30**, cho phép 0–3650; giá trị ngoài khoảng thì công ty đó bị bỏ qua).
+- Hợp đồng chưa ký, hợp đồng không thời hạn thì không có cảnh báo. Cảnh báo chỉ hiện trong tab **Sắp hết hạn**; hệ thống **không gửi email** hay thông báo đẩy (chưa cấu hình).
+- Cảnh báo không tự biến mất khi hợp đồng được gia hạn; xử lý hợp đồng mới/phụ lục là việc của HR.
+
+### Ký số
+- Ký số **cần adapter nhà cung cấp CA** (chọn bằng biến môi trường `SIGNATURE_PROVIDER` và bean adapter tương ứng). Hiện **chưa có adapter CA sản xuất** vì chưa chốt nhà cung cấp. Khi chưa cấu hình: **Yêu cầu ký** trả **503** "Chưa cấu hình nhà cung cấp ký số", giao dịch bị hủy và **hợp đồng giữ nguyên trạng thái `DRAFT`**; hệ thống không bao giờ tạo chữ ký giả hay đánh dấu đã ký.
+- Chỉ hợp đồng `DRAFT` mới gửi yêu cầu ký được; trạng thái khác: 409 "Hợp đồng không ở trạng thái bản nháp". Một tài liệu chỉ có một yêu cầu ký `PENDING` tại một thời điểm.
+- Sau khi gửi thành công, hợp đồng chuyển `PENDING_SIGNATURE`. Nhà cung cấp ký xong thì bấm **Đồng bộ** để hệ thống hỏi kết quả; adapter phải xác minh chữ ký, kết quả phải là PDF hợp lệ (tối đa 20 MB), rồi hợp đồng sang `SIGNED` và xuất hiện **Bản ký**. **Đồng bộ** an toàn khi bấm nhiều lần (yêu cầu đã hoàn tất thì chỉ trả lại kết quả). Chưa xong thì không đổi gì.
+- **Không có nút đánh dấu "đã ký" thủ công** — cố ý, vì giá trị pháp lý.
+- Người ký nhập bằng **UUID tài khoản người ký** (không chọn từ danh sách).
+
+## 3. Hướng dẫn sử dụng
+
+### 3.1. Chọn phạm vi làm việc
+1. Ở **Công ty đang thao tác** chọn công ty (nếu chỉ có một công ty sẽ tự chọn; nếu tài khoản không xem được danh sách công ty, nhập UUID công ty được cấp).
+2. Ở **Nhân viên** chọn nhân viên (tài khoản của nhân viên thường tự chọn chính họ). Chưa chọn công ty: hiện "Chọn công ty để xem hợp đồng." Chưa chọn nhân viên: tab **Hợp đồng** hiện "Chọn nhân viên để xem hồ sơ."
+
+### 3.2. Tạo mẫu hợp đồng
+1. Mở tab **Mẫu**.
+2. Nhập **Mã mẫu**, **Tên mẫu**, **Nội dung mẫu** (dùng các biến `${...}` ở mục 2).
+3. Bấm **Lưu mẫu** ("Đã tạo phiên bản mẫu"). Bảng bên dưới liệt kê **Mã**, **Tên**, **Phiên bản**.
+
+### 3.3. Tạo hợp đồng hoặc phụ lục
+1. Chọn nhân viên (mục 3.1), mở tab **Hợp đồng**.
+2. Ở **Mẫu hợp đồng** chọn mẫu (hiện `mã · tên v<phiên bản>`), chọn **Ngày hiệu lực**, tùy chọn **Ngày hết hạn**.
+3. Nếu là phụ lục, chọn **Hợp đồng gốc (nếu là phụ lục)** là một hợp đồng đã ký.
+4. Bấm **Tạo hồ sơ** ("Đã tạo hợp đồng"). Dòng mới xuất hiện với trạng thái `DRAFT`; bấm **Bản tạo** để tải DOCX kiểm tra nội dung.
+
+### 3.4. Yêu cầu ký và đồng bộ kết quả
+1. Ở dòng hợp đồng `DRAFT` bấm **Yêu cầu ký**, dán **UUID tài khoản người ký** rồi bấm **Gửi yêu cầu** ("Đã gửi yêu cầu ký"). Nếu báo 503 nghĩa là chưa cấu hình nhà cung cấp ký số (xem mục 2): liên hệ quản trị hệ thống; hợp đồng vẫn là `DRAFT`.
+2. Khi đã có yêu cầu ký, cột **Ký số** đổi thành nút **Đồng bộ**. Bấm để lấy kết quả mới nhất ("Đã đồng bộ trạng thái ký"); nếu ký xong sẽ có thêm nút **Bản ký**.
+
+### 3.5. Theo dõi hợp đồng sắp hết hạn
+1. Mở tab **Sắp hết hạn** (cần `CONTRACT_READ`). Bảng liệt kê **Hợp đồng** (mã hợp đồng) và **Ngày đến hạn**, sắp theo ngày đến hạn tăng dần.
+2. Tìm hợp đồng theo mã ở tab **Hợp đồng** (chọn đúng nhân viên) để xử lý gia hạn/phụ lục.
+
+## 4. Trạng thái và thông báo thường gặp
+| Tình huống | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| 503 "Chưa cấu hình nhà cung cấp ký số" | Chưa có adapter CA / `SIGNATURE_PROVIDER` | Liên hệ quản trị; hợp đồng vẫn `DRAFT` |
+| 409 "Phụ lục cần hợp đồng đã ký của cùng nhân viên" | Hợp đồng gốc chưa `SIGNED` hoặc của người khác | Chọn hợp đồng đã ký |
+| 409 "Hợp đồng không ở trạng thái bản nháp" | Đã gửi ký hoặc đã ký | Dùng **Đồng bộ** thay vì gửi lại |
+| 400 "Ngày hết hạn trước ngày bắt đầu" | Sai thứ tự ngày | Sửa ngày |
+| 400 "Biến mẫu chưa được thay thế" | Mẫu chứa biến không hỗ trợ | Lưu lại mẫu mới (phiên bản mới) với biến hợp lệ |
+| 404 "Không tìm thấy mẫu hợp đồng" | Mẫu không thuộc công ty này | Chọn lại mẫu |
+| 403 khi bấm **Bản tạo** / **Bản ký** | Thiếu `STORAGE_READ` hoặc không có quyền với tệp | Xin cấp quyền |
+| Tab **Sắp hết hạn** trống | Không có hợp đồng đã ký nào trong ngưỡng cảnh báo, hoặc job 06:00 chưa chạy | Kiểm tra `contract.expiry.warning_days` và trạng thái hợp đồng |
+| Trạng thái `PENDING_SIGNATURE` kéo dài | Chưa đồng bộ hoặc người ký chưa ký | Bấm **Đồng bộ** |
+
+## 5. API liên quan
+| Hành động trên giao diện | Endpoint |
+|---|---|
+| Xem danh sách mẫu | `GET /contracts/tenants/{tenantId}/templates` |
+| Lưu mẫu | `POST /contracts/tenants/{tenantId}/templates` |
+| Xem hợp đồng của nhân viên | `GET /contracts/tenants/{tenantId}/documents?employeeId=` |
+| Tạo hồ sơ | `POST /contracts/tenants/{tenantId}/documents` |
+| Sắp hết hạn | `GET /contracts/tenants/{tenantId}/expiry-alerts` |
+| Yêu cầu ký / Gửi yêu cầu | `POST /contracts/tenants/{tenantId}/documents/{id}/signature-requests` |
+| Đồng bộ | `POST /signatures/tenants/{tenantId}/requests/{id}/poll` |
+| Bản tạo / Bản ký | `GET /storage/files/{fileId}/signed-url?ttlMinutes=5` |
+
+## 6. Giới hạn đã biết
+- Ký số chưa dùng được trên môi trường chưa cài adapter CA; không có thao tác ký thủ công hay hủy yêu cầu ký.
+- Page không có thao tác sửa, hủy (`CANCELLED`), xóa hợp đồng hay xem chi tiết một hợp đồng; hợp đồng sai chỉ có thể được thay bằng hợp đồng mới.
+- Tab **Sắp hết hạn** chỉ hiện mã hợp đồng (UUID) và ngày đến hạn, chưa có tên nhân viên hay liên kết nhảy tới hợp đồng; không có email nhắc tự động.
+- Cột **Trạng thái** hiện mã thô (`DRAFT`, `PENDING_SIGNATURE`, `SIGNED`), chưa Việt hóa; ô **Hợp đồng gốc** hiện ngày hiệu lực và 8 ký tự đầu mã.
+- Thời hạn cảnh báo (`contract.expiry.warning_days`) là cài đặt công ty; chưa xác minh nó có chỉnh được từ page Cài đặt hay chỉ qua API cài đặt.
+- Không hỗ trợ mẫu có định dạng Word phức tạp: mẫu chỉ là văn bản nhiều dòng với các biến liệt kê.
+- Chưa xác minh trường hợp nhân viên thường (chỉ `CONTRACT_READ`) mở tab **Sắp hết hạn**: backend yêu cầu phạm vi COMPANY nên có thể báo 403.
+
+## 7. Nhật ký thay đổi
+| Ngày | Thay đổi | PR |
+|---|---|---|
+| 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
