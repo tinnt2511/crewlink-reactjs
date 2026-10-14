@@ -62,6 +62,10 @@ export interface TimesheetDispute {
 	id: string; orgUnitId: string; employeeId: string; employeeCode: string | null; employeeName: string | null; workDate: string;
 	reason: string; status: 'OPEN' | 'ACCEPTED' | 'REJECTED'; resolutionNote: string | null; resolvedAt: string | null;
 }
+export interface PunchAdjustment {
+	kind: 'MANUAL' | 'VOID'; punchId: string; replacesPunchId: string | null; employeeId: string; direction: 'IN' | 'OUT';
+	occurredAt: string; reason: string; byUserId: string; at: string;
+}
 export const attendanceApi = {
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
 	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
@@ -98,6 +102,13 @@ export const attendanceApi = {
 		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes`, body)).data,
 	resolveDispute: async (tenantId: string, id: string, body: { outcome: 'ACCEPTED' | 'REJECTED'; note: string }) =>
 		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes/${id}/resolve`, body)).data,
+	manualPunch: async (tenantId: string, body: { employeeId: string; direction: 'IN' | 'OUT'; occurredAt: string; reason: string }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/manual`, body)).data,
+	correctPunch: async (tenantId: string, punchId: string, body: { direction?: 'IN' | 'OUT'; occurredAt: string; reason: string }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/${punchId}/correct`, body)).data,
+	voidPunch: async (tenantId: string, punchId: string, reason: string) => { await httpClient.post(`/attendance/tenants/${tenantId}/punches/${punchId}/void`, { reason }); },
+	adjustments: async (tenantId: string, employeeId: string | undefined, from: string, to: string) =>
+		(await httpClient.get<PunchAdjustment[]>(`/attendance/tenants/${tenantId}/punch-adjustments`, { params: { employeeId, from, to } })).data,
 	monthLines: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.get<MonthLine[]>(`/attendance/tenants/${tenantId}/month-closures/${year}/${month}/lines`)).data,
 };
