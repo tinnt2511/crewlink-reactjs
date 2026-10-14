@@ -24,6 +24,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { SalaryPage } from './pages/SalaryPage';
 import { PayrollPage } from './pages/PayrollPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -53,6 +54,7 @@ export default function App() {
 					<Route path="/files" element={<RequirePermission permission={['STORAGE_READ', 'STORAGE_WRITE']}><FilesPage /></RequirePermission>} />
 					<Route path="/catalog" element={<RequirePermission permission={['CATALOG_READ', 'LEGAL_PARAMETER_READ']}><CatalogPage /></RequirePermission>} />
 					<Route path="/salary" element={<RequirePermission permission="SALARY_READ"><SalaryPage /></RequirePermission>} />
+					<Route path="/notifications" element={<RequirePermission permission="NOTIFICATION_READ"><NotificationsPage /></RequirePermission>} />
 					<Route path="/payroll" element={<RequirePermission permission="PAYROLL_READ"><PayrollPage /></RequirePermission>} />
 					<Route path="/payslips" element={<RequirePermission permission="PAYSLIP_VIEW"><MyPayslipsPage /></RequirePermission>} />
 					<Route path="/iam/admin" element={<RequirePermission permission="IAM_ADMIN"><IamAdminPage /></RequirePermission>} />

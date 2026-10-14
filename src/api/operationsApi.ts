@@ -265,3 +265,14 @@ export const payrollApi = {
 		(await httpClient.get<import('../types/api').PayslipDetail>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips/${employeeId}`)).data,
 	mine: async (tenantId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/me/payslips`, { params: { year } })).data,
 };
+
+export const notificationApi = {
+	list: async (unreadOnly = false, limit = 30) =>
+		(await httpClient.get<import('../types/api').AppNotification[]>('/notifications/me', { params: { unreadOnly, limit } })).data,
+	unreadCount: async () => (await httpClient.get<{ count: number }>('/notifications/me/unread-count')).data.count,
+	read: async (id: string) => (await httpClient.post<import('../types/api').AppNotification>(`/notifications/me/${id}/read`)).data,
+	readAll: async () => { await httpClient.post('/notifications/me/read-all'); },
+	preferences: async () => (await httpClient.get<import('../types/api').NotificationPreferences>('/notifications/me/preferences')).data,
+	updatePreferences: async (body: { email: boolean; zns: boolean; push: boolean }) =>
+		(await httpClient.put<import('../types/api').NotificationPreferences>('/notifications/me/preferences', body)).data,
+};

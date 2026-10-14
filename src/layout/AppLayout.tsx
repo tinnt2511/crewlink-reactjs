@@ -21,6 +21,7 @@ import {
 } from 'antd';
 
 import type { MenuProps } from 'antd';
+import { NotificationBell } from '../components/NotificationBell';
 import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
@@ -325,6 +326,7 @@ export function AppLayout() {
 
 					{/* Right User Actions */}
 					<Space size={16} align="center">
+						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<div
 								style={{

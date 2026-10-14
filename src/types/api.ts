@@ -355,3 +355,6 @@ export interface PayslipLine {
 	formula: string; formulaVersion: number; inputs: Record<string, string>;
 }
 export interface PayslipDetail { runId: string; year: number; month: number; runStatus: string; summary: PayslipRow; lines: PayslipLine[] }
+
+export interface AppNotification { id: string; tenantId: string; type: string; title: string; body: string; link: string | null; read: boolean; createdAt: string }
+export interface NotificationPreferences { email: boolean; zns: boolean; push: boolean; channelAvailable: Record<string, boolean> }
