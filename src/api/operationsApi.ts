@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { httpClient } from './httpClient';
 
 export interface ContractTemplate {
@@ -32,7 +33,7 @@ export const contractApi = {
 };
 
 export interface Shift {
-	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string;
+	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string; breakMinutes: number; toleranceMinutes: number;
 }
 export interface Schedule {
 	id: string; tenantId: string; employeeId: string; workSiteId: string; shiftPatternId: string; workDate: string;
@@ -47,9 +48,28 @@ export interface Explanation {
 export interface MonthLine {
 	id: string; closureId: string; employeeId: string; workedMinutes: number; daysPresent: number; explanationDays: number;
 }
+export interface DailyAttendance {
+	employeeId: string; employeeCode: string | null; employeeName: string | null; workDate: string; shiftPatternId: string | null;
+	dayType: 'WORKDAY' | 'REST' | 'HOLIDAY'; status: string; workCode: string; firstIn: string | null; lastOut: string | null;
+	workedMinutes: number; lateMinutes: number; earlyMinutes: number; nightMinutes: number; otWeekdayMinutes: number;
+	otRestMinutes: number; otHolidayMinutes: number; paidUnits: number; anomalies: string[];
+}
+export interface TimesheetReview {
+	orgUnitId: string; orgUnitName: string | null; year: number; month: number; status: 'PENDING_TEAM' | 'TEAM_CONFIRMED' | 'MANAGER_CONFIRMED';
+	memberCount: number; anomalyCount: number; openDisputes: number; teamConfirmedAt: string | null; managerConfirmedAt: string | null;
+	disputeUntil: string | null; returnReason: string | null; canTeamConfirm: boolean; canManagerConfirm: boolean;
+}
+export interface TimesheetDispute {
+	id: string; orgUnitId: string; employeeId: string; employeeCode: string | null; employeeName: string | null; workDate: string;
+	reason: string; status: 'OPEN' | 'ACCEPTED' | 'REJECTED'; resolutionNote: string | null; resolvedAt: string | null;
+}
+export interface PunchAdjustment {
+	kind: 'MANUAL' | 'VOID'; punchId: string; replacesPunchId: string | null; employeeId: string; direction: 'IN' | 'OUT';
+	occurredAt: string; reason: string; byUserId: string; at: string;
+}
 export const attendanceApi = {
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
-	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string }) =>
+	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
 		(await httpClient.post<Shift>(`/attendance/tenants/${tenantId}/shifts`, body)).data,
 	schedules: async (tenantId: string, employeeId: string, from: string, to: string) =>
 		(await httpClient.get<Schedule[]>(`/attendance/tenants/${tenantId}/schedules`, { params: { employeeId, from, to } })).data,
@@ -65,6 +85,45 @@ export const attendanceApi = {
 		(await httpClient.post<Explanation>(`/attendance/tenants/${tenantId}/explanations`, body)).data,
 	closeMonth: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.post(`/attendance/tenants/${tenantId}/month-closures`, { year, month })).data,
+	daily: async (tenantId: string, employeeId: string, from: string, to: string) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/daily`, { params: { employeeId, from, to } })).data,
+	anomalies: async (tenantId: string, from: string, to: string) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/anomalies`, { params: { from, to } })).data,
+	recalculate: async (tenantId: string, body: { from: string; to: string; employeeId?: string }) =>
+		(await httpClient.post<{ days: number; skippedClosedDays: number }>(`/attendance/tenants/${tenantId}/daily/recalculate`, body)).data,
+	reviews: async (tenantId: string, year: number, month: number) =>
+		(await httpClient.get<TimesheetReview[]>(`/attendance/tenants/${tenantId}/reviews`, { params: { year, month } })).data,
+	reviewTimesheet: async (tenantId: string, orgUnitId: string, year: number, month: number) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/reviews/${orgUnitId}/${year}/${month}/timesheet`)).data,
+	reviewAction: async (tenantId: string, orgUnitId: string, year: number, month: number, action: 'team-confirm' | 'manager-confirm' | 'return', body: { onBehalfReason?: string; reason?: string }) =>
+		(await httpClient.post<TimesheetReview>(`/attendance/tenants/${tenantId}/reviews/${orgUnitId}/${year}/${month}/${action}`, body)).data,
+	disputes: async (tenantId: string, year: number, month: number) =>
+		(await httpClient.get<TimesheetDispute[]>(`/attendance/tenants/${tenantId}/disputes`, { params: { year, month } })).data,
+	dispute: async (tenantId: string, body: { workDate: string; reason: string }) =>
+		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes`, body)).data,
+	resolveDispute: async (tenantId: string, id: string, body: { outcome: 'ACCEPTED' | 'REJECTED'; note: string }) =>
+		(await httpClient.post<TimesheetDispute>(`/attendance/tenants/${tenantId}/disputes/${id}/resolve`, body)).data,
+	manualPunch: async (tenantId: string, body: { employeeId: string; direction: 'IN' | 'OUT'; occurredAt: string; reason: string }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/manual`, body)).data,
+	correctPunch: async (tenantId: string, punchId: string, body: { direction?: 'IN' | 'OUT'; occurredAt: string; reason: string }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/${punchId}/correct`, body)).data,
+	voidPunch: async (tenantId: string, punchId: string, reason: string) => { await httpClient.post(`/attendance/tenants/${tenantId}/punches/${punchId}/void`, { reason }); },
+	adjustments: async (tenantId: string, employeeId: string | undefined, from: string, to: string) =>
+		(await httpClient.get<PunchAdjustment[]>(`/attendance/tenants/${tenantId}/punch-adjustments`, { params: { employeeId, from, to } })).data,
+	wifi: async (tenantId: string, siteId: string) =>
+		(await httpClient.get<import('../types/api').SiteWifi[]>(`/attendance/tenants/${tenantId}/worksites/${siteId}/wifi`)).data,
+	addWifi: async (tenantId: string, siteId: string, body: { bssid: string; ssid?: string }) =>
+		(await httpClient.post<import('../types/api').SiteWifi>(`/attendance/tenants/${tenantId}/worksites/${siteId}/wifi`, body)).data,
+	removeWifi: async (tenantId: string, id: string) => { await httpClient.delete(`/attendance/tenants/${tenantId}/wifi/${id}`); },
+	kiosks: async (tenantId: string) => (await httpClient.get<import('../types/api').Kiosk[]>(`/attendance/tenants/${tenantId}/kiosks`)).data,
+	createKiosk: async (tenantId: string, body: { name: string; workSiteId: string }) =>
+		(await httpClient.post<import('../types/api').KioskWithKey>(`/attendance/tenants/${tenantId}/kiosks`, body)).data,
+	updateKiosk: async (tenantId: string, id: string, body: { name: string; enabled: boolean }) =>
+		(await httpClient.put<import('../types/api').Kiosk>(`/attendance/tenants/${tenantId}/kiosks/${id}`, body)).data,
+	rotateKiosk: async (tenantId: string, id: string) =>
+		(await httpClient.post<import('../types/api').KioskWithKey>(`/attendance/tenants/${tenantId}/kiosks/${id}/rotate-key`)).data,
+	qrPunch: async (tenantId: string, body: { token: string; eventId: string; direction: 'IN' | 'OUT' }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/qr`, body)).data,
 	monthLines: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.get<MonthLine[]>(`/attendance/tenants/${tenantId}/month-closures/${year}/${month}/lines`)).data,
 };
@@ -212,4 +271,42 @@ export const iamAdminApi = {
 	permissions: async () => (await httpClient.get<{ id: string; code: string; name: string }[]>('/iam/admin/permissions')).data,
 	createRole: async (body: { code: string; name: string }) => (await httpClient.post('/iam/admin/roles', body)).data,
 	scopes: async (permission: string) => (await httpClient.get<ScopeGrant[]>('/iam/admin/scopes', { params: { permission } })).data,
+};
+
+export const payrollApi = {
+	variables: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollVariable[]>(`/payroll/tenants/${tenantId}/variables`)).data,
+	components: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollComponent[]>(`/payroll/tenants/${tenantId}/components`)).data,
+	createComponent: async (tenantId: string, body: { code: string; name: string; kind: string; sortOrder?: number; formula: string; effectiveFrom: string }) =>
+		(await httpClient.post<import('../types/api').PayrollComponent>(`/payroll/tenants/${tenantId}/components`, body)).data,
+	addVersion: async (tenantId: string, componentId: string, body: { formula: string; effectiveFrom: string }) =>
+		(await httpClient.post<import('../types/api').PayrollComponent>(`/payroll/tenants/${tenantId}/components/${componentId}/versions`, body)).data,
+	standardTemplate: async (tenantId: string, effectiveFrom: string) =>
+		(await httpClient.post<import('../types/api').PayrollComponent[]>(`/payroll/tenants/${tenantId}/components/standard-template`, { effectiveFrom })).data,
+	runs: async (tenantId: string) => (await httpClient.get<import('../types/api').PayrollRun[]>(`/payroll/tenants/${tenantId}/runs`)).data,
+	calculate: async (tenantId: string, body: { year: number; month: number; standardDays?: number; varianceThreshold?: number }) =>
+		(await httpClient.post<import('../types/api').PayrollRun>(`/payroll/tenants/${tenantId}/runs`, body)).data,
+	lock: async (tenantId: string, runId: string) => (await httpClient.post<import('../types/api').PayrollRun>(`/payroll/tenants/${tenantId}/runs/${runId}/lock`)).data,
+	payslips: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').PayslipRow[]>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips`)).data,
+	payslip: async (tenantId: string, runId: string, employeeId: string) =>
+		(await httpClient.get<import('../types/api').PayslipDetail>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips/${employeeId}`)).data,
+	mine: async (tenantId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/me/payslips`, { params: { year } })).data,
+};
+
+export const zkApi = {
+	devices: async (tenantId: string) => (await httpClient.get<import('../types/api').ZkDevice[]>(`/integrations/tenants/${tenantId}/zk/devices`)).data,
+	createDevice: async (tenantId: string, body: { serialNumber: string; name: string; workSiteId: string; directionMode: string; timezone?: string; allowedIps?: string }) =>
+		(await httpClient.post<import('../types/api').ZkDevice>(`/integrations/tenants/${tenantId}/zk/devices`, body)).data,
+	updateDevice: async (tenantId: string, id: string, body: { name: string; directionMode: string; timezone?: string; allowedIps?: string; enabled: boolean }) =>
+		(await httpClient.put<import('../types/api').ZkDevice>(`/integrations/tenants/${tenantId}/zk/devices/${id}`, body)).data,
+	pins: async (tenantId: string) => (await httpClient.get<import('../types/api').ZkPin[]>(`/integrations/tenants/${tenantId}/zk/pins`)).data,
+	mapPin: async (tenantId: string, body: { pin: string; employeeId: string }) => (await httpClient.post<import('../types/api').ZkPin>(`/integrations/tenants/${tenantId}/zk/pins`, body)).data,
+	unmapPin: async (tenantId: string, pin: string) => { await httpClient.delete(`/integrations/tenants/${tenantId}/zk/pins/${encodeURIComponent(pin)}`); },
+	events: async (tenantId: string, from: string, to: string, result?: string) =>
+		(await httpClient.get<import('../types/api').ZkEvent[]>(`/integrations/tenants/${tenantId}/zk/events`, { params: { from, to, result } })).data,
+	reprocess: async (tenantId: string) => (await httpClient.post<{ accepted: number }>(`/integrations/tenants/${tenantId}/zk/events/reprocess`)).data,
+};
+
+/** Màn hình kiosk không có JWT: gọi bằng axios trần với key của kiosk, tránh interceptor đăng nhập/refresh. */
+export const kioskApi = {
+	qr: async (key: string) => (await axios.get<import('../types/api').KioskQr>('/api/kiosk/qr', { headers: { 'X-Kiosk-Key': key } })).data,
 };
