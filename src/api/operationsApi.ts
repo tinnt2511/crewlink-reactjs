@@ -276,3 +276,17 @@ export const notificationApi = {
 	updatePreferences: async (body: { email: boolean; zns: boolean; push: boolean }) =>
 		(await httpClient.put<import('../types/api').NotificationPreferences>('/notifications/me/preferences', body)).data,
 };
+
+export const zkApi = {
+	devices: async (tenantId: string) => (await httpClient.get<import('../types/api').ZkDevice[]>(`/integrations/tenants/${tenantId}/zk/devices`)).data,
+	createDevice: async (tenantId: string, body: { serialNumber: string; name: string; workSiteId: string; directionMode: string; timezone?: string; allowedIps?: string }) =>
+		(await httpClient.post<import('../types/api').ZkDevice>(`/integrations/tenants/${tenantId}/zk/devices`, body)).data,
+	updateDevice: async (tenantId: string, id: string, body: { name: string; directionMode: string; timezone?: string; allowedIps?: string; enabled: boolean }) =>
+		(await httpClient.put<import('../types/api').ZkDevice>(`/integrations/tenants/${tenantId}/zk/devices/${id}`, body)).data,
+	pins: async (tenantId: string) => (await httpClient.get<import('../types/api').ZkPin[]>(`/integrations/tenants/${tenantId}/zk/pins`)).data,
+	mapPin: async (tenantId: string, body: { pin: string; employeeId: string }) => (await httpClient.post<import('../types/api').ZkPin>(`/integrations/tenants/${tenantId}/zk/pins`, body)).data,
+	unmapPin: async (tenantId: string, pin: string) => { await httpClient.delete(`/integrations/tenants/${tenantId}/zk/pins/${encodeURIComponent(pin)}`); },
+	events: async (tenantId: string, from: string, to: string, result?: string) =>
+		(await httpClient.get<import('../types/api').ZkEvent[]>(`/integrations/tenants/${tenantId}/zk/events`, { params: { from, to, result } })).data,
+	reprocess: async (tenantId: string) => (await httpClient.post<{ accepted: number }>(`/integrations/tenants/${tenantId}/zk/events/reprocess`)).data,
+};

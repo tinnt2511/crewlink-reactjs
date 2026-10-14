@@ -358,3 +358,13 @@ export interface PayslipDetail { runId: string; year: number; month: number; run
 
 export interface AppNotification { id: string; tenantId: string; type: string; title: string; body: string; link: string | null; read: boolean; createdAt: string }
 export interface NotificationPreferences { email: boolean; zns: boolean; push: boolean; channelAvailable: Record<string, boolean> }
+
+export interface ZkDevice {
+	id: string; serialNumber: string; name: string; workSiteId: string; directionMode: 'STATUS' | 'AUTO_TOGGLE'; timezone: string | null;
+	allowedIps: string | null; enabled: boolean; online: boolean; lastSeenAt: string | null; lastAttlogAt: string | null;
+}
+export interface ZkPin { pin: string; employeeId: string }
+export interface ZkEvent {
+	id: string; deviceId: string; pin: string; occurredAt: string; statusCode: number; verifyMode: number;
+	employeeId: string | null; punchId: string | null; result: 'ACCEPTED' | 'UNMATCHED' | 'REJECTED'; detail: string | null;
+}
