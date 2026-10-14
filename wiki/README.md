@@ -10,6 +10,9 @@ Mỗi **page** (route trong `src/App.tsx`) có đúng một file trong thư mụ
 5. Viết bằng tiếng Việt, gọi tên nút/trường đúng như trên giao diện, nêu rõ quyền và rule; không chép lại code. Mục "Giới hạn đã biết" phải ghi thật những gì chưa làm hoặc chưa kiểm chứng.
 6. Kiểm tra bằng `npm run wiki:check` (mỗi route có một file wiki, mỗi file có đủ các mục bắt buộc, không còn file mồ côi).
 
+## Tính năng đang tắt bằng cờ build
+Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn khỏi giao diện (cờ trong `src/config/features.ts`, bật bằng biến `VITE_FEATURE_*=true` lúc build): ZKTeco (`VITE_FEATURE_ZKTECO`), kiosk QR và trang `/kiosk` (`VITE_FEATURE_KIOSK_QR`), quét QR bằng camera (`VITE_FEATURE_QR_SCAN`). Backend vẫn giữ nguyên các API này. Wiki của page liên quan có ghi chú ở đầu file.
+
 ## Mục lục page
 
 | Page | Đường dẫn | File |

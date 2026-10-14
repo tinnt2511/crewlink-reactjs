@@ -8,6 +8,8 @@
 | **Mã nguồn** | `src/pages/AttendancePage.tsx` (+ `ManualPunchTab.tsx`, `SiteChannelsTab.tsx`, `QrPunchForm.tsx`; tab Công ngày, Duyệt công, Chốt công là component nội bộ của file page) |
 | **Backend** | Module `attendance` — `src/main/java/vn/crewlink/attendance/README.md`, `docs/api-reference.md` mục "Attendance và leave" |
 
+> **Đang tắt tạm thời (chưa có thiết bị đầu vào):** form **Chấm công QR** (quét bằng camera) ở tab Điểm danh và phần **Kiosk QR** ở tab "Wifi chấm công" bị ẩn. Trước mắt chấm công được nhập tay ở tab **Nhập tay chấm công** (HR, quyền `ATTENDANCE_ADJUST`). Bật lại bằng cờ build `VITE_FEATURE_QR_SCAN=true` / `VITE_FEATURE_KIOSK_QR=true` (xem `src/config/features.ts`). Các mục mô tả QR/kiosk bên dưới chỉ áp dụng khi cờ được bật.
+
 ## 1. Mục đích
 Page gom toàn bộ nghiệp vụ thời gian làm việc của một công ty: định nghĩa ca và phân ca, ghi nhận lượt chấm công (GPS, QR kiosk), HR nhập/sửa/hủy log tay, xem công ngày do hệ thống tự tính, xử lý bất thường, giải trình quên chấm, xác nhận bảng công theo đơn vị (tổ trưởng → quản lý), khiếu nại công và cuối cùng là HR chốt bảng công tháng để chuyển sang tính lương. Nhân viên dùng để chấm công, giải trình và khiếu nại; tổ trưởng/quản lý dùng để xác nhận; HR dùng để cấu hình, điều chỉnh và chốt.
 
@@ -39,7 +41,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 - Bất thường hiển thị: "Thiếu giờ vào", "Thiếu giờ ra", "Vắng không phép", "Làm thêm không có đơn", "Thiếu giờ làm". Ca đang diễn ra (chưa quá giờ kết thúc + 2 giờ) ở trạng thái chờ, chưa báo bất thường. Bất thường tự hết khi nguyên nhân được xử lý và công được tính lại.
 - Khối "Bất thường cần xử lý" (toàn công ty) chỉ hiện với người có `ATTENDANCE_CONFIGURE` hoặc `ATTENDANCE_CLOSE`.
 
-### 2.4. Điều chỉnh log tay (tab "Điều chỉnh log", cần `ATTENDANCE_ADJUST`: ADMIN, HR)
+### 2.4. Điều chỉnh log tay (tab "Nhập tay chấm công", cần `ATTENDANCE_ADJUST`: ADMIN, HR)
 - Nguyên tắc **log thô bất biến, chỉ ghi thêm (append-only)**: không bao giờ sửa/xóa log gốc. "Nhập log" tạo log mới nguồn `MANUAL`; "Hủy" tạo bản ghi hủy riêng (log gốc còn nguyên nhưng bị loại khỏi mọi phép tính, danh sách, báo cáo); "Sửa" = hủy log gốc + tạo log MANUAL thay thế trong một lần. Log đã hủy không hủy lại được (409); máy chấm công gửi lại log cũ vẫn trùng mã nên không "sống lại".
 - **Lý do bắt buộc**, 5–500 ký tự, cho cả nhập, sửa, hủy. Vi phạm → form báo "Tối thiểu 5 ký tự" hoặc backend trả 400.
 - Hệ thống vẫn kiểm: nhân viên đang hoạt động trong công ty, không ở tương lai (quá 5 phút), không trước ngày vào làm, không lùi quá 366 ngày, tháng chưa chốt. Log tay bỏ qua kiểm geofence/điều động và giới hạn 7 ngày của chấm công thường.
@@ -50,7 +52,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 - Nhân viên (`ATTENDANCE_PUNCH`) chọn **Ngày**, nhập **Lý do**, bấm "Gửi duyệt". Đơn đi qua luồng duyệt loại hồ sơ "Giải trình công" (`ATTENDANCE_EXPLANATION`) — xem wiki `workflow`. **Công ty chưa kích hoạt luồng này → 409, đơn không được lưu.** Việc duyệt thực hiện ở page Phê duyệt, không ở tab này; tab chỉ liệt kê (cột Nhân viên, Ngày, Lý do, Trạng thái).
 - Giải trình được duyệt ghi nhận đủ công cho ngày đó và kích hoạt tính lại; bị từ chối thì ngày vẫn là bất thường.
 
-### 2.6. Wifi và Kiosk QR (tab "Wifi & Kiosk QR", cần `ATTENDANCE_CONFIGURE`)
+### 2.6. Wifi và Kiosk QR (tab "Wifi chấm công (kèm Kiosk QR khi bật cờ)", cần `ATTENDANCE_CONFIGURE`)
 - **Wifi**: chọn công trình rồi "Thêm Wifi" với **BSSID** đúng dạng `AA:BB:CC:00:11:22` (có thể phân cách bằng `-`), **SSID** tùy chọn. BSSID được chuẩn hóa chữ thường và là duy nhất trong công ty (suy ra công trình). Xóa Wifi → nhân viên không chấm công bằng Wifi đó nữa. BSSID do app khai báo nên chỉ là bằng chứng yếu; nên dùng kèm GPS/QR ở công trình rủi ro cao.
 - **Kiosk QR**: "Tạo kiosk" (Tên kiosk + Công trình) → hiện **key chỉ một lần** (hộp "Key kiosk — chỉ hiển thị một lần"; hệ thống chỉ lưu bản băm, mất key thì dùng "Xoay key"). Mở địa chỉ web của hệ thống kèm đường dẫn kiosk (xem wiki `kiosk`) trên máy tính bảng ở cổng, nhập key một lần; trang tự làm mới mã QR đổi mỗi 30 giây và không cần đăng nhập. "Xoay key" làm key cũ và mọi mã đang hiển thị mất hiệu lực ngay. Công tắc "Bật" tắt kiosk: kiosk tắt bị từ chối như mã sai. Cột "Kết nối" cho biết "Đang hiển thị" / lần cuối / "Chưa kết nối".
 
@@ -80,7 +82,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 5. Thấy công sai: tab **Duyệt công** › khối "Khiếu nại công" → **Gửi khiếu nại**.
 
 ### 3.2. HR nhập log tay
-1. Chọn **Nhân viên** và khoảng ngày ở thanh trên → tab **Điều chỉnh log**.
+1. Chọn **Nhân viên** và khoảng ngày ở thanh trên → tab **Nhập tay chấm công**.
 2. Ở "Nhập log tay": chọn **Chiều**, **Thời điểm**, nhập **Lý do** (≥ 5 ký tự) → **Nhập log**.
 3. Muốn sửa/hủy một log: bấm **Sửa** hoặc **Hủy** ở dòng log, nhập lý do, xác nhận. Kiểm tra lại ở "Lịch sử điều chỉnh".
 
@@ -136,3 +138,4 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Tắt hiển thị chấm công QR bằng camera và kiosk QR (cờ tính năng); đổi tên tab "Điều chỉnh log" thành "Nhập tay chấm công", tab "Wifi & Kiosk QR" thành "Wifi chấm công" khi kiosk tắt | — |

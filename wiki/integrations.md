@@ -8,6 +8,8 @@
 | **Mã nguồn** | `src/pages/IntegrationsPage.tsx` (+ `src/pages/ZkDevicesPanel.tsx`) |
 | **Backend** | Module `integration` — `src/main/java/vn/crewlink/integration/README.md`, `docs/api-reference.md` mục "Integration, webhook và audit" |
 
+> **Đang tắt tạm thời (chưa có thiết bị):** tab **Máy chấm công ZKTeco** bị ẩn. Bật lại bằng cờ build `VITE_FEATURE_ZKTECO=true` (xem `src/config/features.ts`). Các mục mô tả ZKTeco bên dưới chỉ áp dụng khi cờ được bật; các tab Nhập sự kiện, Xuất XLSX, Webhook vẫn dùng bình thường.
+
 ## 1. Mục đích
 Đưa dữ liệu chấm công từ hệ thống ngoài vào CrewLink và đưa ra ngoài: kết nối **máy chấm công ZKTeco** (giao thức push ADMS/iclock), nhập từng sự kiện chuẩn hóa, nhập hàng loạt bằng file XLSX, xuất lượt chấm công ra XLSX và đăng ký **webhook** để hệ thống khác nhận thông báo mỗi khi có lượt chấm công mới. Người dùng chính là quản trị viên/HR phụ trách tích hợp. Page cần chọn **Công ty** trước; chưa chọn thì chỉ hiện "Chọn công ty để thao tác tích hợp."
 
@@ -16,7 +18,7 @@
 ### 2.1. Nguyên tắc chung
 - Mọi nguồn (máy ZK, sự kiện, XLSX) đều đi vào cùng cổng ghi chấm công của module Chấm công, nên **mọi luật chấm công vẫn áp dụng**: công trình phải khớp điều động hiệu lực của nhân viên; chỉ nhận log trong **7 ngày** quá khứ và tối đa 5 phút tương lai; **không ghi vào tháng đã chốt**. Vi phạm bị từ chối (hoặc ghi nhận ở trạng thái "Bị từ chối" với máy ZK).
 - Chống trùng: khóa `(công ty, nguồn, mã sự kiện ngoài)`. Gửi lại cùng mã và cùng nội dung → không tạo log trùng; cùng mã nhưng nội dung khác → 409.
-- Log nhận xong kích hoạt tính lại công ngày của nhân viên như mọi lần chấm công. Sai giờ/công trình thì HR dùng tab "Điều chỉnh log" ở page Chấm công (wiki `attendance`).
+- Log nhận xong kích hoạt tính lại công ngày của nhân viên như mọi lần chấm công. Sai giờ/công trình thì HR dùng tab "Nhập tay chấm công" ở page Chấm công (wiki `attendance`).
 
 ### 2.2. Máy chấm công ZKTeco (tab "Máy chấm công ZKTeco", hiện khi có `INTEGRATION_MANAGE` hoặc `INTEGRATION_INGEST`)
 - Khối "Máy chấm công" (đăng ký máy) cần `INTEGRATION_MANAGE`; khối "PIN trên máy → nhân viên" và "Log nhận từ máy" cần `INTEGRATION_INGEST`.
@@ -105,3 +107,4 @@
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Tắt hiển thị tab Máy chấm công ZKTeco (cờ tính năng `VITE_FEATURE_ZKTECO`) | — |

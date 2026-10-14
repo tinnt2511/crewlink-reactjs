@@ -22,6 +22,7 @@ import { AuditPage } from './pages/AuditPage';
 import { FilesPage } from './pages/FilesPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { SalaryPage } from './pages/SalaryPage';
+import { FEATURES } from './config/features';
 import { KioskPage } from './pages/KioskPage';
 import { PayrollPage } from './pages/PayrollPage';
 import { ReportsPage } from './pages/ReportsPage';
@@ -35,7 +36,7 @@ export default function App() {
 	return (
 		<Routes>
 			<Route path="/login" element={<LoginPage />} />
-			<Route path="/kiosk" element={<KioskPage />} />
+			{FEATURES.kioskQr && <Route path="/kiosk" element={<KioskPage />} />}
 			<Route path="/login/sso" element={<LoginPage />} />
 			<Route element={<RequireAuth />}>
 				<Route element={<AppLayout />}>

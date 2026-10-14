@@ -8,6 +8,8 @@
 | **Mã nguồn** | `src/pages/KioskPage.tsx`; phần quản lý kiosk nằm ở `src/pages/SiteChannelsTab.tsx` (tab "Wifi & Kiosk QR" của trang Chấm công) |
 | **Backend** | Module `attendance` — `docs/api-reference.md` (`GET /api/kiosk/qr`), README `attendance` mục QR động |
 
+> **Đang tắt tạm thời (chưa có thiết bị):** route `/kiosk` bị tắt, truy cập sẽ về trang 404. Bật lại bằng cờ build `VITE_FEATURE_KIOSK_QR=true` (xem `src/config/features.ts`).
+
 ## 1. Mục đích
 Biến một máy tính bảng/màn hình đặt ở cổng công trình thành "máy chấm công QR": màn hình liên tục hiển thị mã QR đổi mỗi khoảng 30 giây. Nhân viên mở ứng dụng CrewLink, quét mã để chấm công vào/ra đúng công trình mình được điều động. Người dùng page này là bảo vệ/quản lý công trình (chỉ cần nhập key một lần); HR là người tạo kiosk và cấp key.
 
@@ -65,3 +67,4 @@ Biến một máy tính bảng/màn hình đặt ở cổng công trình thành 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Tắt route `/kiosk` (cờ tính năng `VITE_FEATURE_KIOSK_QR`) | — |
