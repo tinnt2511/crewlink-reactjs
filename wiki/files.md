@@ -35,7 +35,7 @@ Tải tệp lên theo công ty, mở lại tệp bằng liên kết có chữ k�
 
 ### 3.3. Gắn tệp vào hồ sơ
 1. Có mã tệp trong ô "Mã tệp" (vừa tải lên hoặc dán vào).
-2. Ở thẻ **Gắn tệp vào hồ sơ**, chọn loại hồ sơ ở ô chọn đầu (các lựa chọn: employee, contract, leave, attendance) và dán **UUID hồ sơ**.
+2. Ở thẻ **Gắn tệp vào hồ sơ**, chọn loại hồ sơ (hiện chỉ có **Hợp đồng**) và dán **UUID hồ sơ**.
 3. Bấm **Gắn tệp**. Thành công: "Đã gắn tệp vào hồ sơ".
 
 ## 4. Trạng thái và thông báo thường gặp
@@ -59,7 +59,7 @@ Tải tệp lên theo công ty, mở lại tệp bằng liên kết có chữ k�
 ## 6. Giới hạn đã biết
 - Không có danh sách tệp, tìm kiếm, xem trước hay xóa tệp trên page (API xóa `DELETE /api/storage/files/{fileId}` có nhưng page không dùng); chỉ thao tác theo mã UUID. Giao diện tự ghi: "Kho tệp hiện tra cứu theo mã; API chưa cung cấp danh sách tệp."
 - Danh mục **ID_CARD** (CCCD) có ở backend nhưng không có trong lựa chọn **Danh mục** của page.
-- Thẻ **Gắn tệp vào hồ sơ** có khả năng không dùng được như hiện tại: giao diện gửi loại hồ sơ viết thường (employee, contract, leave, attendance), trong khi backend yêu cầu mã module viết hoa (`[A-Z_]{2,80}`) và theo README/code mới chỉ có chính sách tệp cho hồ sơ hợp đồng (module `CONTRACT`). Theo đọc mã, mọi lần gắn từ page này sẽ bị từ chối 400 hoặc 403. Chưa chạy thử trên môi trường thật.
+- Thẻ **Gắn tệp vào hồ sơ** hiện chỉ có lựa chọn **Hợp đồng** (mã `CONTRACT`), vì backend nhận mã module viết hoa và mới chỉ có chính sách tệp cho hợp đồng. Các loại hồ sơ khác (nhân viên, phép, chấm công) chưa gắn tệp được cho tới khi module đó đăng ký chính sách tệp.
 - Ô "Mở tệp" luôn xin liên kết có chữ ký (kể cả với tệp công khai/đã đăng nhập) và TTL cố định 5 phút, không chọn được.
 - Chưa có chỉ báo giới hạn dung lượng hoặc loại tệp cho phép trên giao diện (chưa xác minh giới hạn ở backend).
 - Trình duyệt có thể chặn cửa sổ bật lên khi mở tệp (thao tác mở diễn ra sau khi gọi API).
@@ -68,3 +68,4 @@ Tải tệp lên theo công ty, mở lại tệp bằng liên kết có chữ k�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Sửa thẻ "Gắn tệp vào hồ sơ": gửi mã module viết hoa, chỉ còn lựa chọn Hợp đồng | — |

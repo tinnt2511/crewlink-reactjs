@@ -266,20 +266,22 @@ export function LoginPage() {
 					{ssoConfig.data?.enabled && <Button block style={{ marginTop: 12 }}
 						onClick={() => window.location.assign(ssoConfig.data.authorizationUrl)}>Đăng nhập bằng SSO</Button>}
 
-					{/* Helper Dev credentials */}
-					<div
-						style={{
-							marginTop: 16,
-							padding: '10px 14px',
-							borderRadius: 8,
-							background: '#ecfdf5',
-							border: '1px solid #a7f3d0',
-							fontSize: 12,
-							color: '#065f46',
-						}}
-					>
-						<strong>Tài khoản mẫu:</strong> <code>0900000001</code> / <code>Admin@123456</code>
-					</div>
+					{/* Tài khoản mẫu chỉ có ở bản dev; bản build production không được lộ mật khẩu seed. */}
+					{import.meta.env.DEV && (
+						<div
+							style={{
+								marginTop: 16,
+								padding: '10px 14px',
+								borderRadius: 8,
+								background: '#ecfdf5',
+								border: '1px solid #a7f3d0',
+								fontSize: 12,
+								color: '#065f46',
+							}}
+						>
+							<strong>Tài khoản mẫu:</strong> <code>0900000001</code> / <code>Admin@123456</code>
+						</div>
+					)}
 				</Card>
 			</Flex>
 		</Flex>

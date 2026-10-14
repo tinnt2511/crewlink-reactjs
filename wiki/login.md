@@ -65,7 +65,7 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 ## 6. Giới hạn đã biết
 - Không có chức năng quên/đổi mật khẩu và tự đăng ký trên giao diện web.
 - Sau khi thất bại 2FA đủ số lần, giao diện chỉ hiện thông báo lỗi chung của server; không có đếm số lần còn lại.
-- Hộp "Tài khoản mẫu" (`0900000001` / `Admin@123456`) đang được hiển thị cứng trên màn hình đăng nhập, dùng cho môi trường dev; chưa xác minh có bị ẩn ở môi trường production hay không.
+- Hộp "Tài khoản mẫu" (`0900000001` / `Admin@123456`) chỉ hiện khi chạy bản dev (`npm run dev`); bản build production không có hộp này. Dữ liệu seed vẫn chứa tài khoản đó, nên môi trường thật cần đổi mật khẩu hoặc vô hiệu hóa tài khoản seed.
 - Đăng nhập SSO luôn về `/` (không nhớ route trước đó). Vòng OIDC thực tế với IdP bên ngoài không được kiểm chứng trong phạm vi tài liệu này.
 - Chưa xác minh cơ chế khóa tài khoản sau nhiều lần nhập sai mật khẩu (không thấy trong luồng đăng nhập backend đã đọc).
 
@@ -73,3 +73,4 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-14 | Ẩn hộp "Tài khoản mẫu" khỏi bản production (chỉ hiện khi chạy dev) | — |
