@@ -25,7 +25,6 @@ import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
-import { permissionLabel } from '../auth/permissionLabels';
 import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
 
@@ -33,7 +32,7 @@ const { Header, Sider, Content } = Layout;
 
 
 export function AppLayout() {
-	const { user, logout, hasPermission } = useAuth();
+	const { user, logout, hasPermission, permissionLabel } = useAuth();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const [collapsed, setCollapsed] = useState(false);

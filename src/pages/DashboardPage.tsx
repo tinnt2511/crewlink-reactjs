@@ -18,7 +18,6 @@ import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
-import { permissionLabel } from '../auth/permissionLabels';
 import { COLORS } from '../theme/colors';
 
 export function DashboardPage() {
@@ -492,19 +491,6 @@ export function DashboardPage() {
 										</div>
 									</div>
 								</Flex>
-							</div>
-
-							<div>
-								<Typography.Text strong style={{ fontSize: 13, color: COLORS.text.secondary, display: 'block', marginBottom: 8 }}>
-									QUYỀN HẠN TRUY CẬP ({user?.permissions.length || 0})
-								</Typography.Text>
-								<Space size={[0, 6]} wrap>
-									{user?.permissions.map((perm) => (
-										<Tag color="success" key={perm} style={{ borderRadius: 4, padding: '2px 8px', fontSize: 12, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
-											{permissionLabel(perm)}
-										</Tag>
-									))}
-								</Space>
 							</div>
 
 							<div style={{ borderTop: `1px solid ${COLORS.border.subtle}`, paddingTop: 16 }}>

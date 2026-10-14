@@ -1,16 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { authApi } from '../api/authApi';
+import { sessionApi } from '../api/sessionApi';
 import { getTokens, setTokens, subscribeTokens, type StoredTokens } from '../api/tokenStore';
 import { decodeJwtPayload } from '../lib/jwt';
-import type { AuthLoginResponse, JwtClaims } from '../types/api';
+import type { AuthLoginResponse, JwtClaims, SessionResponse } from '../types/api';
 
 export interface AuthUser {
 	id: string;
 	phone: string;
 	permissions: string[];
+	roles: string[];
 	employeeId?: string;
 }
 
@@ -18,6 +20,10 @@ interface AuthContextValue {
 	isAuthenticated: boolean;
 	user: AuthUser | null;
 	hasPermission: (code: string) => boolean;
+	/** Nhãn hiển thị của permission lấy từ backend; chưa có dữ liệu thì trả về chính mã. */
+	permissionLabel: (code: string) => string;
+	/** Settings đã phân giải USER → TENANT → SYSTEM; rỗng cho tới khi session tải xong. */
+	settings: SessionResponse['settings'];
 	login: (phone: string, password: string) => Promise<AuthLoginResponse>;
 	verifyMfa: (challengeToken: string, code: string) => Promise<void>;
 	exchangeSso: (code: string) => Promise<AuthLoginResponse>;
@@ -38,6 +44,7 @@ function toUser(tokens: StoredTokens | null): AuthUser | null {
 		id: claims.sub,
 		phone: claims.phone,
 		permissions: claims.permissions ?? [],
+		roles: [],
 		employeeId: claims.employeeId,
 	};
 }
@@ -49,10 +56,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	useEffect(() => subscribeTokens((next) => {
 		// Xóa dữ liệu phiên cũ trước khi render tài khoản khác.
 		if (toUser(tokens)?.id !== toUser(next)?.id) queryClient.clear();
+		// Token mới (refresh) có thể mang quyền mới: tải lại session để UI và JWT cùng cập nhật.
+		else if (next && tokens?.accessToken !== next.accessToken) void queryClient.invalidateQueries({ queryKey: ['session'] });
 		setTokensState(next);
 	}), [tokens, queryClient]);
 
-	const user = useMemo(() => toUser(tokens), [tokens]);
+	const jwtUser = useMemo(() => toUser(tokens), [tokens]);
+
+	// Quyền/role/settings lấy từ DB nên phản ánh ngay thay đổi quyền; JWT chỉ là giá trị tạm trong lúc tải.
+	const { data: session } = useQuery({
+		queryKey: ['session', jwtUser?.id],
+		queryFn: () => sessionApi.get(),
+		enabled: jwtUser !== null,
+		staleTime: 60_000,
+	});
+
+	const user = useMemo<AuthUser | null>(() => {
+		if (!jwtUser) return null;
+		if (!session) return jwtUser;
+		return { ...jwtUser, permissions: session.permissions.map((p) => p.code), roles: session.roles };
+	}, [jwtUser, session]);
+
+	const labels = useMemo(() => new Map((session?.permissions ?? []).map((p) => [p.code, p.label])), [session]);
+	const permissionLabel = useCallback((code: string) => labels.get(code) ?? code, [labels]);
+	const settings = useMemo(() => session?.settings ?? [], [session]);
 
 	const login = useCallback(async (phone: string, password: string) => {
 		const data = await authApi.login({ phone, password });
@@ -86,8 +113,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const hasPermission = useCallback((code: string) => user?.permissions.includes(code) ?? false, [user]);
 
 	const value = useMemo<AuthContextValue>(
-		() => ({ isAuthenticated: user !== null, user, hasPermission, login, verifyMfa, exchangeSso, logout }),
-		[user, hasPermission, login, verifyMfa, exchangeSso, logout],
+		() => ({ isAuthenticated: user !== null, user, hasPermission, permissionLabel, settings, login, verifyMfa, exchangeSso, logout }),
+		[user, hasPermission, permissionLabel, settings, login, verifyMfa, exchangeSso, logout],
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

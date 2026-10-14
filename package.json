@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "check:permissions": "node scripts/check-permissions.mjs",
     "wiki:check": "node scripts/wiki-check.mjs"
   },
   "dependencies": {

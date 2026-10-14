@@ -1,5 +1,6 @@
 /** Mã permission, đồng bộ với các hằng số trong `*Permissions.java` ở backend. */
 export const PERMISSIONS = {
+	API_TRACE_READ: 'API_TRACE_READ',
 	ATTENDANCE_ADJUST: 'ATTENDANCE_ADJUST',
 	ATTENDANCE_CLOSE: 'ATTENDANCE_CLOSE',
 	ATTENDANCE_CONFIGURE: 'ATTENDANCE_CONFIGURE',

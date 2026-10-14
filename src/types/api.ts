@@ -1,3 +1,5 @@
+import type { SettingResponse } from '../api/settingsApi';
+
 export interface LoginRequest {
 	phone: string;
 	password: string;
@@ -37,6 +39,20 @@ export interface JwtClaims {
 	iat: number;
 	exp: number;
 	iss: string;
+}
+
+// Phản hồi GET /api/me/session — nguồn duy nhất cho quyền (kèm nhãn/module), role và settings của phiên hiện tại
+export interface SessionPermission {
+	code: string;
+	label: string;
+	module: string | null;
+}
+
+export interface SessionResponse {
+	user: { id: string; employeeId: string | null; phone: string };
+	roles: string[];
+	permissions: SessionPermission[];
+	settings: SettingResponse[];
 }
 
 // ================= Organization Module Types =================
