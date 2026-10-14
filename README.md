@@ -275,7 +275,6 @@ scope công ty, nhân viên và từng thao tác:
 | `/workflow` | Danh sách yêu cầu, lịch sử quyết định, duyệt/từ chối và cấu hình/kích hoạt luồng duyệt. |
 | `/integrations` | Nhập sự kiện chấm công chuẩn hóa, nhập/xuất XLSX, đăng ký/tắt webhook và xem lịch sử gửi. Secret webhook chỉ hiển thị một lần sau đăng ký. Tab **Máy chấm công ZKTeco**: đăng ký máy theo số serial (công trình, cách tính chiều vào/ra, IP cho phép, bật/tắt, trạng thái kết nối), gắn PIN với nhân viên và xem/xử lý lại log nhận từ máy (đã nhận / chưa gắn PIN / bị từ chối). |
 | `/payroll` | Hai tab. **Kỳ lương**: chạy/tính lại bảng lương nháp theo tháng (chỉ khi bảng công đã chốt), xem tổng, phiếu từng nhân viên với cờ lệch so kỳ trước và phiếu lỗi, bấm dòng để xem công thức + giá trị đầu vào từng thành phần, khóa kỳ (cần `PAYROLL_LOCK`). **Thành phần & công thức**: tạo thành phần bằng DSL biểu thức, thêm phiên bản theo ngày hiệu lực, áp bộ mẫu chuẩn khi chưa có thành phần. API: `payrollApi` trong `operationsApi.ts`. |
-| `/notifications` | Hộp thư thông báo của chính mình (duyệt công, khiếu nại, kết quả đơn, phiếu lương) và bật/tắt kênh email/Zalo/push; kênh công ty chưa cấu hình hiển thị "chưa cấu hình". Chuông ở header đếm chưa đọc (làm mới 60 giây) và mở nhanh 8 thông báo gần nhất. |
 | `/payslips` | Phiếu lương của chính mình theo năm (`PAYSLIP_VIEW`), chỉ các kỳ đã khóa. |
 | `/audit` | Tra cứu nhật ký theo loại hồ sơ và UUID. Không có API tìm kiếm nhật ký toàn cục. |
 

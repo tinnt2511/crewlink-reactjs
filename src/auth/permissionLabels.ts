@@ -38,7 +38,6 @@ const PERMISSION_LABELS: Record<string, string> = {
 	LEGAL_PARAMETER_WRITE: 'Quản lý tham số pháp lý',
 	SALARY_READ: 'Xem lịch sử lương và phụ cấp',
 	SALARY_WRITE: 'Quản lý lịch sử lương và phụ cấp',
-	NOTIFICATION_READ: 'Xem thông báo và cấu hình kênh nhận của chính mình',
 	ATTENDANCE_ADJUST: 'Nhập, sửa và hủy log chấm công thủ công (có lý do, có audit)',
 	ATTENDANCE_CONFIRM: 'Xác nhận bảng công đơn vị (tổ trưởng/quản lý)',
 	PAYROLL_READ: 'Xem bảng lương và phiếu lương toàn công ty',
