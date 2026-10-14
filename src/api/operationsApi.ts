@@ -32,7 +32,7 @@ export const contractApi = {
 };
 
 export interface Shift {
-	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string;
+	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string; breakMinutes: number; toleranceMinutes: number;
 }
 export interface Schedule {
 	id: string; tenantId: string; employeeId: string; workSiteId: string; shiftPatternId: string; workDate: string;
@@ -47,9 +47,15 @@ export interface Explanation {
 export interface MonthLine {
 	id: string; closureId: string; employeeId: string; workedMinutes: number; daysPresent: number; explanationDays: number;
 }
+export interface DailyAttendance {
+	employeeId: string; employeeCode: string | null; employeeName: string | null; workDate: string; shiftPatternId: string | null;
+	dayType: 'WORKDAY' | 'REST' | 'HOLIDAY'; status: string; workCode: string; firstIn: string | null; lastOut: string | null;
+	workedMinutes: number; lateMinutes: number; earlyMinutes: number; nightMinutes: number; otWeekdayMinutes: number;
+	otRestMinutes: number; otHolidayMinutes: number; paidUnits: number; anomalies: string[];
+}
 export const attendanceApi = {
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
-	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string }) =>
+	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
 		(await httpClient.post<Shift>(`/attendance/tenants/${tenantId}/shifts`, body)).data,
 	schedules: async (tenantId: string, employeeId: string, from: string, to: string) =>
 		(await httpClient.get<Schedule[]>(`/attendance/tenants/${tenantId}/schedules`, { params: { employeeId, from, to } })).data,
@@ -65,6 +71,12 @@ export const attendanceApi = {
 		(await httpClient.post<Explanation>(`/attendance/tenants/${tenantId}/explanations`, body)).data,
 	closeMonth: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.post(`/attendance/tenants/${tenantId}/month-closures`, { year, month })).data,
+	daily: async (tenantId: string, employeeId: string, from: string, to: string) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/daily`, { params: { employeeId, from, to } })).data,
+	anomalies: async (tenantId: string, from: string, to: string) =>
+		(await httpClient.get<DailyAttendance[]>(`/attendance/tenants/${tenantId}/anomalies`, { params: { from, to } })).data,
+	recalculate: async (tenantId: string, body: { from: string; to: string; employeeId?: string }) =>
+		(await httpClient.post<{ days: number; skippedClosedDays: number }>(`/attendance/tenants/${tenantId}/daily/recalculate`, body)).data,
 	monthLines: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.get<MonthLine[]>(`/attendance/tenants/${tenantId}/month-closures/${year}/${month}/lines`)).data,
 };

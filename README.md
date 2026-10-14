@@ -270,7 +270,7 @@ scope công ty, nhân viên và từng thao tác:
 | --- | --- |
 | `/files` | Tải tệp lên theo danh mục/quyền truy cập hợp lệ, mở tệp bằng signed URL 5 phút theo ID. Backend chưa có API liệt kê toàn bộ tệp. |
 | `/contracts` | Quản lý mẫu hợp đồng, tạo hợp đồng/phụ lục theo nhân viên, xem cảnh báo hết hạn, tải bản tạo/bản ký, gửi và đồng bộ yêu cầu ký số. Chưa có nhà cung cấp CA nên ký số pháp lý chưa hoạt động. |
-| `/attendance` | Mẫu ca, phân ca, chấm công GPS sau khi người dùng cấp quyền định vị, lượt chấm công, giải trình và chốt bảng công tháng. |
+| `/attendance` | Mẫu ca (kèm nghỉ giữa ca, ngưỡng cho phép muộn/sớm), phân ca, chấm công GPS sau khi người dùng cấp quyền định vị, lượt chấm công, giải trình và chốt bảng công tháng. Tab **Công ngày**: công từng ngày do engine tự tính (ký hiệu công, giờ làm, muộn/sớm, OT theo loại ngày, làm đêm), danh sách bất thường toàn công ty và nút tính lại khoảng ngày (`ATTENDANCE_CONFIGURE`). |
 | `/leave` | Xem quỹ phép theo năm, gửi đơn phép/tăng ca/công tác/đi muộn/về sớm và xem trạng thái. Phép cơ bản, thâm niên và chuyển kỳ lấy từ chính sách tenant. |
 | `/workflow` | Danh sách yêu cầu, lịch sử quyết định, duyệt/từ chối và cấu hình/kích hoạt luồng duyệt. |
 | `/integrations` | Nhập sự kiện chấm công chuẩn hóa, nhập/xuất XLSX, đăng ký/tắt webhook và xem lịch sử gửi. Secret webhook chỉ hiển thị một lần sau đăng ký. |
