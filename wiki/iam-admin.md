@@ -5,11 +5,11 @@
 | **Đường dẫn** | `/iam/admin` |
 | **Menu** | Hệ thống › Quản trị IAM |
 | **Quyền cần có** | `IAM_ADMIN` (mặc định: chỉ ADMIN) |
-| **Mã nguồn** | `src/pages/IamAdminPage.tsx` |
+| **Mã nguồn** | `src/pages/IamAdminPage.tsx`, `src/pages/IamPermissionTabs.tsx` (quyền theo vai trò và gán vai trò) |
 | **Backend** | Module `iam` — mục "Quản trị IAM" và "DataScopeService" trong `src/main/java/vn/crewlink/iam/README.md`; `docs/api-reference.md` |
 
 ## 1. Mục đích
-Cho quản trị viên nhìn tổng quan tài khoản đăng nhập, vai trò, quyền và phạm vi dữ liệu đang cấp, khóa/mở tài khoản và tạo vai trò mới.
+Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quyền trên **hai tab**: **Tài khoản & vai trò** (danh sách tài khoản, khóa/mở tài khoản, tạo vai trò, gán/thu hồi vai trò của từng người theo phạm vi và ngày hiệu lực) và **Quyền theo vai trò** (xem và sửa quyền của từng vai trò).
 
 ## 2. Nghiệp vụ và quy tắc
 - Mô hình phân quyền: **User** (đăng nhập bằng số điện thoại) được **gán Role**; mỗi Role chứa nhiều **Permission** (mã quyền như `EMPLOYEE_READ`). Role hệ thống: ADMIN, HR, MANAGER, EMPLOYEE.
@@ -17,51 +17,89 @@ Cho quản trị viên nhìn tổng quan tài khoản đăng nhập, vai trò, q
 - Việc gán role có **ngày hiệu lực** (`validFrom`/`validTo`, khoảng `[từ, đến)`): role chưa đến ngày hoặc đã hết hạn không cấp quyền. Thu hồi có hiệu lực ngay với các API có kiểm tra phạm vi dù token cũ chưa hết hạn (access token sống tối đa 15 phút).
 - **Trạng thái tài khoản** chỉ có `ACTIVE` và `DISABLED`. Tài khoản không `ACTIVE` không có phạm vi dữ liệu nào. Giá trị khác bị máy chủ từ chối ("Trạng thái user không hợp lệ").
 - **Mã vai trò** phải viết hoa, bắt đầu bằng chữ cái, gồm chữ hoa, số, dấu gạch dưới, dài 2–50 ký tự (ví dụ `HR_PAYROLL`); sai định dạng thì form không cho gửi. Mã đã tồn tại thì bị từ chối ("Role code đã tồn tại").
-- **Vai trò mới không tự có quyền nào.** Quyền gắn vào role được khai báo ở backend (class `*Permissions` của từng module rồi chạy `./crew upgrade`), không chỉnh được trên page này.
+- **Vai trò mới không tự có quyền nào**; gắn quyền ở tab **Quyền theo vai trò**. Quyền mặc định của role vẫn được khai báo ở backend (class `*Permissions` rồi chạy `./crew upgrade`).
+- Tab **Quyền theo vai trò** chọn một vai trò ở danh sách bên trái (mỗi vai trò hiện tên và số quyền đã có trên tổng số quyền), phần bên phải liệt kê **toàn bộ quyền trong hệ thống** (kể cả quyền chưa gắn cho vai trò nào), nhóm theo tiền tố mã quyền (ví dụ `EMPLOYEE_READ` thuộc nhóm **Nhân viên**). Quyền được gom theo **nhóm** (tên nhóm, kèm số quyền đã có/tổng số của nhóm); mỗi quyền chỉ hiện tên (rê chuột để xem mã quyền); quyền chưa có hiện mờ. Tên nhóm khai báo ở `PERMISSION_GROUP_LABELS` (`src/constants/permissions.ts`); tiền tố chưa khai báo hiện nguyên mã.
+- Lưu **thay toàn bộ** tập quyền của từng vai trò đã đổi; vai trò không đổi không bị gửi lên.
+- Không thể gỡ `IAM_ADMIN` khỏi vai trò ADMIN (checkbox bị khóa; backend cũng từ chối) để quản trị viên không tự khóa mình.
+- Gán vai trò: phạm vi `COMPANY` không cần Scope ID; `SELF` (bản thân) cũng không cần chọn gì; `ORG_UNIT` bắt buộc chọn **Đơn vị** và `WORK_SITE` bắt buộc chọn **Địa điểm** theo tên (thiếu thì backend từ chối "Phạm vi này cần chọn đơn vị hoặc địa điểm").
+- Thu hồi vai trò đặt ngày hết hiệu lực (không xóa bản ghi); dòng đã hết hạn hiện thẻ **Đã thu hồi**.
+- Quyền mới của vai trò có hiệu lực với token mới: người dùng đang đăng nhập nhận quyền khi token được làm mới hoặc đăng nhập lại.
 - Mật khẩu không bao giờ được trả về; tạo user yêu cầu mật khẩu tối thiểu 12 ký tự (API).
-- Số "Grant EMPLOYEE_READ" là số lượt gán quyền xem nhân viên đang hiệu lực của **chính tài khoản đang đăng nhập** (API `/scopes`), không phải của toàn hệ thống.
 
 ## 3. Hướng dẫn sử dụng
-### 3.1. Xem tổng quan
-1. Mở **Quản trị IAM**. Ba thẻ hiện: **Vai trò** (số role khả dụng), **Permission** (số quyền khả dụng), **Grant EMPLOYEE_READ** (số scope đang hiệu lực của bạn).
-2. Bảng bên dưới liệt kê tài khoản: **Số điện thoại**, **Employee ID**, **Trạng thái**, **Thao tác**.
+### 3.1. Xem danh sách tài khoản
+1. Mở **Quản trị IAM**, tab **Tài khoản & vai trò**. Bảng liệt kê tài khoản với các cột **Số điện thoại**, **Mã nhân viên**, **Trạng thái**, **Thao tác**.
 
 ### 3.2. Khóa hoặc mở lại tài khoản
-1. Ở dòng tài khoản, chọn giá trị ở cột **Thao tác**: `ACTIVE` hoặc `DISABLED`.
+1. Ở dòng tài khoản, chọn giá trị ở cột **Thao tác**: **Đang hoạt động** hoặc **Đã khóa**.
 2. Thành công: "Đã cập nhật trạng thái"; thẻ trạng thái đổi màu (xanh/đỏ). Tài khoản không `ACTIVE` bị từ chối khi đăng nhập (backend kiểm tra trạng thái ở bước đăng nhập).
 
 ### 3.3. Tạo vai trò
-1. Bấm **Tạo vai trò**.
+1. Ở tab **Tài khoản & vai trò**, bấm **Tạo vai trò** (nút nằm cùng hàng với tiêu đề **Quản trị IAM**, bên phải; chỉ hiện ở tab này).
 2. Nhập **Mã vai trò** (ví dụ `HR_PAYROLL`) và **Tên vai trò**, bấm **Tạo**.
-3. Thành công: "Đã tạo vai trò". Muốn role có quyền, cần khai báo ở backend.
+3. Thành công: "Đã tạo vai trò". Muốn role có quyền, sửa ở tab **Quyền theo vai trò**.
+
+### 3.4. Xem quyền của vai trò
+1. Mở tab **Quyền theo vai trò**, chọn vai trò ở danh sách bên trái (hiện tên vai trò và `số quyền đã có/tổng`).
+2. Dùng ô **Tất cả nhóm** để chỉ xem một nhóm và ô **Tìm quyền...** để lọc theo mã hoặc tên quyền (kết hợp được). Dấu ✓ là vai trò có quyền, dấu – là không.
+
+### 3.5. Sửa quyền của vai trò
+1. Bấm **Chỉnh sửa**; các quyền chuyển thành checkbox, mỗi nhóm có checkbox chọn/bỏ cả nhóm.
+2. Tick hoặc bỏ tick quyền; có thể chuyển qua lại giữa các vai trò, thay đổi được giữ đến khi lưu hoặc hủy. Vai trò có thay đổi hiện thẻ **Đã sửa**.
+3. Bấm **Lưu (N vai trò)**. Thành công: "Đã cập nhật quyền". Bấm **Hủy** để bỏ thay đổi.
+
+### 3.6. Gán vai trò cho người dùng
+1. Ở tab **Tài khoản & vai trò**, bấm **Vai trò** ở dòng tài khoản; hộp thoại **Vai trò của <số điện thoại>** mở ra: phía trên là biểu mẫu gán, phía dưới liệt kê các vai trò đã gán.
+2. Chọn **Vai trò**, **Phạm vi dữ liệu**, chọn **Đơn vị** hoặc **Địa điểm** nếu phạm vi yêu cầu, chọn **Hiệu lực từ**, bấm **Gán vai trò**. Thành công: "Đã gán vai trò".
+
+### 3.7. Thu hồi vai trò
+1. Trong hộp thoại **Vai trò của ...**, ở dòng vai trò cần thu hồi bấm **Thu hồi** rồi xác nhận. Thành công: "Đã thu hồi vai trò".
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
-| Thẻ **ACTIVE** (xanh) | Tài khoản dùng được | — |
-| Thẻ **DISABLED** (đỏ) | Tài khoản bị khóa | Chọn lại ACTIVE nếu cần |
+| Thẻ **Đang hoạt động** (xanh) | Tài khoản dùng được | — |
+| Thẻ **Đã khóa** (đỏ) | Tài khoản bị khóa | Chọn lại **Đang hoạt động** nếu cần |
 | Thông báo lỗi tạo role (hiện nguyên chuỗi lỗi) | Mã trùng hoặc sai định dạng | Đổi mã |
 | Hộp lỗi trên đầu bảng | Không tải được danh sách user | Bấm thử lại |
+| Lỗi khi lưu quyền (hiện nguyên chuỗi lỗi) | Quyền không tồn tại hoặc cố gỡ `IAM_ADMIN` khỏi ADMIN | Tải lại trang và chọn lại |
+| Nút **Lưu** bị mờ | Chưa có thay đổi nào | Đổi ít nhất một ô |
 | Không thấy menu / 403 | Không có `IAM_ADMIN` | Nhờ ADMIN |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
 |---|---|
 | Danh sách tài khoản | `GET /api/iam/admin/users` |
+| Mã nhân viên của tài khoản | `GET /api/employees` |
 | Đổi trạng thái | `PUT /api/iam/admin/users/{id}/status` |
-| Đếm vai trò | `GET /api/iam/admin/roles` |
-| Đếm quyền | `GET /api/iam/admin/permissions` |
 | Tạo vai trò | `POST /api/iam/admin/roles` |
-| Đếm scope EMPLOYEE_READ | `GET /api/iam/admin/scopes?permission=EMPLOYEE_READ` |
+| Tải vai trò kèm quyền | `GET /api/iam/admin/roles` |
+| Lưu quyền của vai trò | `PUT /api/iam/admin/roles/{id}/permissions` |
+| Xem vai trò đã gán | `GET /api/iam/admin/users/{userId}/assignments` |
+| Gán vai trò | `POST /api/iam/admin/users/{userId}/assignments` |
+| Thu hồi vai trò | `DELETE /api/iam/admin/users/{userId}/assignments/{assignmentId}` |
 
 ## 6. Giới hạn đã biết
-- API đã có tạo user (`POST /users`) và gán/thu hồi role theo phạm vi và ngày hiệu lực (`/users/{userId}/assignments`), nhưng **page này chưa có giao diện** cho các việc đó: chưa tạo user, chưa gán/thu hồi role, chưa chọn COMPANY/ORG_UNIT/WORK_SITE/SELF hay ngày hiệu lực, chưa xem quyền của từng role.
-- Hai thẻ Vai trò và Permission chỉ hiện số lượng, không liệt kê.
+- Quyền thuộc nhóm mới phải thêm tên nhóm vào `PERMISSION_GROUP_LABELS`, nếu không cột **Nhóm** hiện mã tiền tố.
+- Cột **Mã nhân viên** lấy từ danh sách nhân viên (`GET /api/employees`) nên cần quyền `EMPLOYEE_READ` và nhân viên nằm trong phạm vi bạn xem được; ngược lại, hoặc tài khoản chưa gắn nhân viên, cột hiện dấu —.
+- Chưa có giao diện tạo user (API `POST /users` đã có).
+- Các thay đổi mới (lưu quyền của vai trò, danh sách toàn bộ quyền) chưa có test tự động và chưa kiểm chứng với backend thật; giao diện chỉ được xem thử với dữ liệu giả.
+- Lệnh `./crew upgrade` có thể gắn lại quyền mặc định đã gỡ (chưa kiểm chứng cách nó ghi `role_permissions`).
+- Phạm vi `COMPANY` luôn là toàn bộ công ty, chưa có ô chọn một công ty cụ thể khi gán.
 - Đổi trạng thái chưa có xác nhận; lỗi khi đổi trạng thái chưa hiển thị thông báo riêng (chưa kiểm chứng).
-- Đếm permission lấy từ các role hiện có nên quyền chưa gán cho role nào có thể không được đếm (theo cách backend lấy danh sách; chưa kiểm chứng).
 - Không có SSO/2FA trên page này (xem backend README, mục CO-17).
 
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-17 | Trỏ sang page Phân quyền cho việc gán role và sửa quyền role | — |
+| 2026-10-17 | Gộp page Phân quyền vào Quản trị IAM; gán/thu hồi vai trò chuyển thành nút **Vai trò** trên từng tài khoản | — |
+| 2026-10-17 | Ma trận quyền: thêm bộ lọc nhóm, cột Nhóm hiện tên nhóm, cột Quyền hiện tên trước mã | — |
+| 2026-10-17 | Cột Employee ID đổi thành Mã nhân viên (lấy từ `employees.code`) | — |
+| 2026-10-17 | Thẻ "Grant EMPLOYEE_READ" đổi thành "Phạm vi xem nhân viên của bạn", hiện theo loại phạm vi kèm giải thích | — |
+| 2026-10-17 | Thiết kế lại tab quyền: bỏ ma trận ngang, chọn vai trò bên trái và gom quyền theo nhóm bên phải; đổi tên tab thành Quyền theo vai trò | — |
+| 2026-10-17 | Bỏ ba thẻ tổng quan (Vai trò, Permission, Phạm vi xem nhân viên) ở tab Tài khoản & vai trò | — |
+| 2026-10-17 | Nút **Tạo vai trò** chuyển lên hàng tiêu đề page (bên phải), chỉ hiện ở tab Tài khoản & vai trò | — |
+| 2026-10-17 | UI không hiện mã kỹ thuật: trạng thái tài khoản hiện nhãn tiếng Việt; vai trò và quyền hiện tên (mã quyền chỉ xem khi rê chuột) | — |
+| 2026-10-17 | Gán vai trò: chọn đơn vị/địa điểm theo tên, bảng hiện tên phạm vi; SELF không cần Scope ID; thêm endpoint `/iam/directory/employees-of-users` | — |

@@ -3,17 +3,34 @@ import { Collapse, DatePicker, Empty, Flex, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { payrollApi } from '../api/operationsApi';
-import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
+import { useAuth } from '../auth/AuthContext';
+import { EmployeeSelect, OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
+import { PERMISSIONS } from '../constants/permissions';
+import { useCompanyState } from '../hooks/useCompany';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { PayslipLines } from './PayrollPage';
 
+/**
+ * Mặc định tự tải phiếu lương của người đăng nhập, theo công ty của nhân viên đó.
+ * Người có PAYROLL_READ được thêm bộ lọc Công ty và Nhân viên để xem phiếu của người khác.
+ */
 export function MyPayslipsPage() {
-	const options = useOperationOptions(); const [tenantId, setTenantId] = useState<string>(); const [year, setYear] = useState(dayjs().year());
-	const slips = useQuery({ queryKey: ['my-payslips', tenantId, year], queryFn: () => payrollApi.mine(tenantId!, year), enabled: !!tenantId });
-	return <><OperationHeader eyebrow="CỦA TÔI" title="Phiếu lương của tôi" description="Chỉ hiển thị phiếu lương của các kỳ đã được duyệt và khóa." />
+	const { hasPermission } = useAuth(); const options = useOperationOptions();
+	const [tenantId, setTenantId] = useCompanyState();
+	const [year, setYear] = useState(dayjs().year());
+	const [employeeId, setEmployeeId] = useState<string>();
+	const canViewOthers = hasPermission(PERMISSIONS.PAYROLL_READ);
+	const viewingOther = canViewOthers && !!employeeId && employeeId !== options.selfEmployeeId;
+	const slips = useQuery({
+		queryKey: ['my-payslips', tenantId, viewingOther ? employeeId : 'self', year],
+		queryFn: () => viewingOther ? payrollApi.ofEmployee(tenantId!, employeeId!, year) : payrollApi.mine(tenantId!, year),
+		enabled: !!tenantId,
+	});
+	return <><OperationHeader eyebrow="CỦA TÔI" title={viewingOther ? 'Phiếu lương nhân viên' : 'Phiếu lương của tôi'} description="Chỉ hiển thị phiếu lương của các kỳ đã được duyệt và khóa." />
 		<Flex gap={16} wrap align="end" style={{ marginBottom: 20 }}>
-			<TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} />
+			{canViewOthers && <TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployeeId(undefined); }} options={options.tenantOptions} error={options.error} />}
+			{canViewOthers && <div><Typography.Text strong>Nhân viên</Typography.Text><br /><EmployeeSelect tenantId={tenantId} value={employeeId} onChange={setEmployeeId} placeholder="Chính tôi (mặc định)" /></div>}
 			<div><Typography.Text strong>Năm</Typography.Text><br /><DatePicker picker="year" allowClear={false} value={dayjs().year(year)} onChange={d => d && setYear(d.year())} /></div>
 		</Flex>
 		<OperationCard>{slips.error ? <QueryError error={slips.error} /> : !slips.data?.length ? <Empty description="Chưa có phiếu lương đã khóa" /> :

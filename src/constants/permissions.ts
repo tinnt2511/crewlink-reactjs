@@ -64,3 +64,40 @@ export const ROLES = {
 	MANAGER: 'MANAGER',
 	EMPLOYEE: 'EMPLOYEE',
 } as const;
+
+/** Phạm vi dữ liệu của role assignment, trùng với `AssignmentRequest.scopeType` ở backend. */
+export const SCOPE_TYPES = {
+	SELF: 'SELF',
+	ORG_UNIT: 'ORG_UNIT',
+	WORK_SITE: 'WORK_SITE',
+	COMPANY: 'COMPANY',
+} as const;
+
+export const SCOPE_TYPE_LABELS: Record<string, string> = {
+	SELF: 'Bản thân',
+	ORG_UNIT: 'Đơn vị tổ chức',
+	WORK_SITE: 'Điểm làm việc',
+	COMPANY: 'Toàn công ty',
+};
+
+/** Tên nhóm hiển thị theo tiền tố mã quyền (`EMPLOYEE_READ` → `EMPLOYEE`); tiền tố chưa khai báo hiển thị nguyên mã. */
+export const PERMISSION_GROUP_LABELS: Record<string, string> = {
+	API: 'Nhật ký API',
+	ATTENDANCE: 'Chấm công',
+	AUDIT: 'Nhật ký thay đổi',
+	CATALOG: 'Danh mục',
+	CONTRACT: 'Hợp đồng',
+	EMPLOYEE: 'Nhân viên',
+	IAM: 'Quản trị IAM',
+	INTEGRATION: 'Tích hợp',
+	LEAVE: 'Nghỉ phép',
+	LEGAL: 'Tham số pháp lý',
+	ORG: 'Cơ cấu tổ chức',
+	PAYROLL: 'Bảng lương',
+	PAYSLIP: 'Phiếu lương',
+	SALARY: 'Lương & phụ cấp',
+	SIGNATURE: 'Chữ ký',
+	STORAGE: 'Kho tệp',
+	WORKFLOW: 'Phê duyệt',
+	WORKSITE: 'Địa điểm & công trình',
+};

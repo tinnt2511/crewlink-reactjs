@@ -1,0 +1,23 @@
+/** Nhãn tiếng Việt cho các mã trạng thái/loại do backend trả về; UI không hiển thị mã thô cho người dùng. */
+const make = (labels: Record<string, string>) => (value?: string | null) => (value ? labels[value] ?? value : '');
+
+export const statusLabel = make({
+	ACTIVE: 'Đang hoạt động', DISABLED: 'Đã khóa', DRAFT: 'Nháp', RETIRED: 'Ngừng áp dụng',
+	PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Từ chối', CANCELLED: 'Đã hủy', ACCEPTED: 'Đã chấp nhận',
+	PENDING_SIGNATURE: 'Chờ ký', SIGNED: 'Đã ký', COMPLETED: 'Hoàn tất', FAILED: 'Thất bại', SENT: 'Đã gửi', DELIVERED: 'Đã chuyển',
+	OPEN: 'Đang mở', CLOSED: 'Đã đóng', LOCKED: 'Đã khóa', AVAILABLE: 'Sẵn sàng',
+	PENDING_TEAM: 'Chờ tổ trưởng xác nhận', TEAM_CONFIRMED: 'Tổ trưởng đã xác nhận', MANAGER_CONFIRMED: 'Quản lý đã xác nhận',
+});
+
+export const punchDirectionLabel = make({ IN: 'Vào', OUT: 'Ra' });
+export const punchSourceLabel = make({ FACE: 'Khuôn mặt', WIFI: 'Wifi', QR: 'Mã QR', DEVICE: 'Máy chấm công', MANUAL: 'Nhập tay', GPS: 'Định vị GPS', WEB: 'Chấm trên web' });
+export const fileKindLabel = make({ AVATAR: 'Ảnh đại diện', DOCUMENT: 'Tài liệu', CONTRACT: 'Hợp đồng', MEDIA_IMAGE: 'Hình ảnh', MEDIA_VIDEO: 'Video' });
+
+export const auditActionLabel = make({
+	CREATED: 'Tạo mới', UPDATED: 'Cập nhật', DELETED: 'Xóa', SUBMITTED: 'Gửi duyệt', CLOSED: 'Đóng', SIGNATURE_REQUESTED: 'Yêu cầu ký',
+	SIGNED: 'Đã ký', COMPLETED: 'Hoàn tất', DISABLED: 'Khóa', CALCULATED: 'Tính toán', EXPORTED: 'Xuất dữ liệu', KEY_ROTATED: 'Đổi khóa mã hóa',
+	LOCKED: 'Khóa', MANAGER_CONFIRMED: 'Quản lý xác nhận', MANUAL_CREATED: 'Nhập tay', MAPPED: 'Ánh xạ', RECALCULATED: 'Tính lại',
+	RETURNED: 'Trả lại', TEAM_CONFIRMED: 'Tổ trưởng xác nhận', VERSION_ADDED: 'Thêm phiên bản', VOIDED: 'Hủy bỏ',
+});
+
+export const toOptions = (values: string[], label: (value?: string | null) => string) => values.map(value => ({ value, label: label(value) }));

@@ -9,6 +9,7 @@ import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
 import { useCompanyState } from '../hooks/useCompany';
 import { PERMISSIONS } from '../constants/permissions';
+import { statusLabel } from '../constants/labels';
 
 const kinds: { value: LeaveKind; label: string }[] = [
 	{ value: 'ANNUAL', label: 'Phép năm' }, { value: 'UNPAID', label: 'Nghỉ không lương' },
@@ -38,7 +39,7 @@ export function LeavePage() {
 		{!tenantId || !employeeId ? <Alert type="info" showIcon title="Chọn công ty và nhân viên để xem phép." /> : <Space orientation="vertical" size="large" style={{ width: '100%' }}>
 			<OperationCard title={`Quỹ phép ${year}`}><QueryError error={balance.error} retry={() => balance.refetch()} /><Flex gap={32} wrap><Statistic title="Phép cơ bản" value={balance.data?.annualDays ?? 0} suffix="ngày" /><Statistic title="Thâm niên" value={balance.data?.seniorityDays ?? 0} suffix="ngày" /><Statistic title="Chuyển kỳ" value={balance.data?.carriedDays ?? 0} suffix="ngày" /><Statistic title="Đang chờ" value={balance.data?.pendingDays ?? 0} suffix="ngày" /><Statistic title="Còn lại" value={balance.data?.remainingDays ?? 0} suffix="ngày" /></Flex>{balance.data?.annualDays === 0 && <Alert style={{ marginTop: 16 }} type="warning" title="Chính sách phép của công ty chưa được cấu hình hoặc số ngày phép cơ bản bằng 0." />}</OperationCard>
 			{hasPermission(PERMISSIONS.LEAVE_REQUEST) && user?.employeeId === employeeId && <OperationCard title="Gửi đơn mới"><Form layout="vertical" onFinish={submit}><Flex gap={12} wrap><Form.Item name="kind" label="Loại đơn" rules={[{ required: true }]}><Select options={kinds} style={{ minWidth: 210 }} /></Form.Item><Form.Item name="range" label="Khoảng ngày" rules={[{ required: true }]}><DatePicker.RangePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="requestedMinutes" label="Số phút (đi muộn/về sớm)"><InputNumber min={1} /></Form.Item></Flex><Form.Item name="reason" label="Lý do" rules={[{ required: true }]}><Input.TextArea rows={3} /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Gửi duyệt</Button></Form></OperationCard>}
-			<OperationCard title="Lịch sử đơn"><QueryError error={requests.error} retry={() => requests.refetch()} /><Table rowKey="id" dataSource={requests.data ?? []} scroll={{ x: 680 }} columns={[{ title: 'Loại', dataIndex: 'kind', render: (v: LeaveKind) => kinds.find(k => k.value === v)?.label ?? v }, { title: 'Bắt đầu', dataIndex: 'startDate' }, { title: 'Kết thúc', dataIndex: 'endDate' }, { title: 'Lý do', dataIndex: 'reason' }, { title: 'Trạng thái', dataIndex: 'status', render: v => <Tag>{v}</Tag> }]} pagination={{ pageSize: 10 }} /></OperationCard>
+			<OperationCard title="Lịch sử đơn"><QueryError error={requests.error} retry={() => requests.refetch()} /><Table rowKey="id" dataSource={requests.data ?? []} scroll={{ x: 680 }} columns={[{ title: 'Loại', dataIndex: 'kind', render: (v: LeaveKind) => kinds.find(k => k.value === v)?.label ?? v }, { title: 'Bắt đầu', dataIndex: 'startDate' }, { title: 'Kết thúc', dataIndex: 'endDate' }, { title: 'Lý do', dataIndex: 'reason' }, { title: 'Trạng thái', dataIndex: 'status', render: v => <Tag>{statusLabel(v)}</Tag> }]} pagination={{ pageSize: 10 }} /></OperationCard>
 		</Space>}
 	</>;
 }

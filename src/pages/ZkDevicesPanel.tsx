@@ -49,7 +49,7 @@ export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {
 			<Form layout="inline" style={{ marginTop: 16, rowGap: 8 }} onFinish={create.mutate} initialValues={{ directionMode: 'STATUS' }}>
 				<Form.Item name="serialNumber" label="Serial" rules={[{ required: true, pattern: /^[A-Za-z0-9_-]{4,60}$/, message: '4–60 ký tự chữ/số' }]}><Input /></Form.Item>
 				<Form.Item name="name" label="Tên" rules={[{ required: true }]}><Input /></Form.Item>
-				<Form.Item name="workSiteId" label="Công trình" rules={[{ required: true }]}>{sites.data?.length ? <Select style={{ minWidth: 200 }} options={sites.data.map(s => ({ value: s.id, label: s.name }))} /> : <Input placeholder="UUID công trình" />}</Form.Item>
+				<Form.Item name="workSiteId" label="Công trình" rules={[{ required: true }]}><Select style={{ minWidth: 200 }} disabled={!sites.data?.length} placeholder={sites.data?.length ? 'Chọn công trình' : 'Không có công trình khả dụng'} options={(sites.data ?? []).map(s => ({ value: s.id, label: s.name }))} /></Form.Item>
 				<Form.Item name="directionMode" label="Chiều"><Select style={{ width: 170 }} options={[{ value: 'STATUS', label: 'Theo mã máy' }, { value: 'AUTO_TOGGLE', label: 'Tự đảo chiều (máy gửi 0)' }]} /></Form.Item>
 				<Form.Item name="allowedIps" label="IP cho phép"><Input placeholder="10.0.0.5, 192.168.1.0/24" /></Form.Item>
 				<Form.Item name="timezone" label="Múi giờ máy"><Input placeholder="mặc định của công ty" /></Form.Item>

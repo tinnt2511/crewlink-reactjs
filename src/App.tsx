@@ -28,6 +28,7 @@ import { PayrollPage } from './pages/PayrollPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
+import { WikiPage } from './pages/WikiPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { PERMISSIONS } from './constants/permissions';
@@ -62,6 +63,7 @@ export default function App() {
 					<Route path="/reports" element={<RequirePermission permission={[PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT]}><ReportsPage /></RequirePermission>} />
 					<Route path="/payslips" element={<RequirePermission permission={PERMISSIONS.PAYSLIP_VIEW}><MyPayslipsPage /></RequirePermission>} />
 					<Route path="/iam/admin" element={<RequirePermission permission={PERMISSIONS.IAM_ADMIN}><IamAdminPage /></RequirePermission>} />
+					<Route path="/wiki" element={<WikiPage />} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>

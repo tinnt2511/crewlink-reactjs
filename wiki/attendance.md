@@ -11,7 +11,7 @@
 > **Đang tắt tạm thời (chưa có thiết bị đầu vào):** form **Chấm công QR** (quét bằng camera) ở tab Điểm danh và phần **Kiosk QR** ở tab "Wifi chấm công" bị ẩn. Trước mắt chấm công được nhập tay ở tab **Nhập tay chấm công** (HR, quyền `ATTENDANCE_ADJUST`). Bật lại bằng cờ build `VITE_FEATURE_QR_SCAN=true` / `VITE_FEATURE_KIOSK_QR=true` (xem `src/config/features.ts`). Các mục mô tả QR/kiosk bên dưới chỉ áp dụng khi cờ được bật.
 
 ## 1. Mục đích
-Page gom toàn bộ nghiệp vụ thời gian làm việc của một công ty: định nghĩa ca và phân ca, ghi nhận lượt chấm công (GPS, QR kiosk), HR nhập/sửa/hủy log tay, xem công ngày do hệ thống tự tính, xử lý bất thường, giải trình quên chấm, xác nhận bảng công theo đơn vị (tổ trưởng → quản lý), khiếu nại công và cuối cùng là HR chốt bảng công tháng để chuyển sang tính lương. Nhân viên dùng để chấm công, giải trình và khiếu nại; tổ trưởng/quản lý dùng để xác nhận; HR dùng để cấu hình, điều chỉnh và chốt.
+Page gom toàn bộ nghiệp vụ thời gian làm việc của một công ty: định nghĩa ca và phân ca, ghi nhận lượt chấm công (web, QR kiosk), HR nhập/sửa/hủy log tay, xem công ngày do hệ thống tự tính, xử lý bất thường, giải trình quên chấm, xác nhận bảng công theo đơn vị (tổ trưởng → quản lý), khiếu nại công và cuối cùng là HR chốt bảng công tháng để chuyển sang tính lương. Nhân viên dùng để chấm công, giải trình và khiếu nại; tổ trưởng/quản lý dùng để xác nhận; HR dùng để cấu hình, điều chỉnh và chốt.
 
 Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt buộc chọn, chưa chọn thì page chỉ hiện thông báo "Chọn công ty để xem dữ liệu chấm công."), **Nhân viên**, **Từ ngày**, **Đến ngày** (mặc định từ mùng 1 tháng hiện tại đến hôm nay).
 
@@ -24,12 +24,13 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 - Công trình của lịch lấy từ điều động hiệu lực đúng ngày đó, không do người dùng nhập.
 
 ### 2.2. Chấm công (tab "Điểm danh")
-- Nút "Chấm công GPS" và ô "Chấm công bằng mã QR của kiosk" chỉ hiện khi tài khoản có `ATTENDANCE_PUNCH` **và** gắn với một nhân viên (`employeeId`). Thời điểm do server lấy, người chấm là chính chủ tài khoản.
-- GPS: công trình phải là nơi nhân viên đang được điều động, đang ACTIVE, và vị trí phải nằm trong bán kính geofence. Công trình chưa cấu hình geofence → 409; ngoài phạm vi → 403. Trình duyệt không có định vị hoặc người dùng từ chối quyền → báo lỗi ngay trên page. GPS có thể bị giả mạo, đây chỉ là kiểm tra hình học.
+- Nút **Chấm công** (chấm trên web) hiện khi tài khoản có `ATTENDANCE_PUNCH` **và** gắn với một nhân viên, hoặc có `ATTENDANCE_ADJUST` (để chấm hộ). Chấm công trên web **không kiểm tra khoảng cách tới công trình**, không cần cho phép định vị của trình duyệt; công trình tự lấy theo điều động đang hiệu lực của nhân viên. Thời điểm do server lấy; người thao tác luôn được ghi vào cột **Người chấm**. Ô "Chấm công bằng mã QR của kiosk" vẫn chỉ hiện khi bật cờ QR và tài khoản có `ATTENDANCE_PUNCH`.
+- **Chấm hộ**: người có `ATTENDANCE_ADJUST` trong phạm vi công ty chọn nhân viên ở ô **Chấm công cho** (để trống là chấm cho chính mình). Dòng chấm hộ hiện tên người thao tác ở cột **Người chấm**; chấm cho nhân viên thuộc công ty khác hoặc thiếu quyền thì bị từ chối (403).
+- GPS (kênh dành cho ứng dụng di động, không dùng trên web): công trình phải là nơi nhân viên đang được điều động, đang ACTIVE, và vị trí phải nằm trong bán kính geofence. Công trình chưa cấu hình geofence → 409; ngoài phạm vi → 403.
 - QR: dán/quét mã `v1.…` đang hiển thị trên kiosk. Mã đổi mỗi 30 giây, server nhận mã của cửa sổ hiện tại và liền trước (tối đa khoảng 60 giây) — quá hạn thì phải quét lại. Nút "Quét bằng camera" chỉ hiện nếu trình duyệt hỗ trợ Barcode Detection API (Chrome/Android); nếu không thì dán mã. QR không gắn với người quét: ai chụp màn hình gửi người khác trong vòng 60 giây vẫn dùng được, nhưng vẫn phải khớp công trình điều động của người chấm.
 - Chấm bằng Wifi (BSSID) chỉ có ở ứng dụng điện thoại (API có, giao diện web không có vì trình duyệt không đọc được BSSID).
 - Mọi nguồn: mã sự kiện idempotent (gửi lại không tạo log trùng), chỉ nhận log trong 7 ngày quá khứ và tối đa 5 phút tương lai, không ghi vào tháng đã chốt.
-- Bảng "Lượt chấm công" cần chọn **Nhân viên**; hiện thời gian, chiều (IN/OUT), nguồn (GPS, QR, WIFI, DEVICE, MANUAL…) và mã công trình.
+- Bảng "Lượt chấm công" cần chọn **Nhân viên**; hiện thời gian, chiều (Vào/Ra), nguồn (Chấm trên web, Mã QR, Wifi, Máy chấm công, Nhập tay…), tên công trình và **Người chấm** (Tự chấm, tên người chấm hộ, hoặc Thiết bị / hệ thống).
 
 ### 2.3. Công ngày và bất thường (tab "Công ngày")
 - **Công ngày là dữ liệu dẫn xuất**, không có chỗ sửa trực tiếp: tự tính từ ca + log + đơn nghỉ/OT đã duyệt + ngày lễ. Muốn đổi kết quả phải sửa nguyên nhân (log tay, giải trình, lịch ca, đơn) rồi tính lại. Hệ thống tự tính lại ngày D−1..D+1 khi có log mới, khi đơn nghỉ được duyệt/từ chối, khi duyệt giải trình hoặc tạo lịch.
@@ -76,7 +77,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 
 ### 3.1. Nhân viên chấm công
 1. Vào **Chấm công** › chọn **Công ty**, chọn chính mình ở **Nhân viên**.
-2. Tab **Điểm danh**: chọn **Địa điểm**, chọn chiều `Vào`/`Ra`, bấm **Chấm công GPS** và cho phép trình duyệt lấy vị trí.
+2. Tab **Điểm danh**: chọn chiều `Vào`/`Ra`, bấm **Chấm công**. Muốn chấm hộ thì chọn nhân viên ở ô **Chấm công cho** trước (cần `ATTENDANCE_ADJUST`).
 3. Hoặc dán/quét mã ở kiosk vào ô "Quét hoặc dán mã QR (v1.…)", chọn chiều, bấm **Chấm công QR**.
 4. Quên chấm: sang tab **Giải trình** → chọn **Ngày**, nhập **Lý do** → **Gửi duyệt**.
 5. Thấy công sai: tab **Duyệt công** › khối "Khiếu nại công" → **Gửi khiếu nại**.
@@ -99,8 +100,8 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
 | "Chọn công ty để xem dữ liệu chấm công." | Chưa chọn công ty | Chọn ở ô **Công ty** |
-| Không thấy khối chấm công GPS/QR | Thiếu `ATTENDANCE_PUNCH` hoặc tài khoản không gắn nhân viên | Dùng tài khoản nhân viên, nhờ quản trị cấp quyền |
-| Chấm GPS lỗi 403 / 409 | Ngoài geofence / công trình chưa cấu hình geofence hoặc chưa điều động | Đến đúng công trình; HR cấu hình geofence ở page Công trình |
+| Không thấy khối chấm công | Thiếu `ATTENDANCE_PUNCH` (và `ATTENDANCE_ADJUST` để chấm hộ), hoặc tài khoản không gắn nhân viên | Dùng tài khoản nhân viên, nhờ quản trị cấp quyền |
+| Chấm công lỗi "chưa được điều động" / "Không đúng công trình điều động hiệu lực" | Nhân viên chưa có điều động hiệu lực tới công trình | HR điều động nhân viên ở page Điều động Công tác |
 | Mã QR báo hết hạn | Mã đổi mỗi 30 giây | Quét lại mã đang hiển thị |
 | Gửi giải trình lỗi 409 | Công ty chưa có luồng duyệt `ATTENDANCE_EXPLANATION` đang hiệu lực | Cấu hình ở page Phê duyệt |
 | Không xác nhận được bảng công | Còn bất thường hoặc khiếu nại mở; hoặc đang trong hạn khiếu nại (cấp quản lý) | Xử lý bất thường/khiếu nại, chờ hết hạn |
@@ -114,7 +115,8 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 | Danh sách / tạo mẫu ca | `GET/POST /shifts` |
 | Xem / phân ca | `GET/POST /schedules` |
 | Xem lượt chấm công | `GET /punches` |
-| Chấm công GPS | `POST /punches/gps` |
+| Chấm công trên web (tự chấm / chấm hộ) | `POST /punches/web` |
+| Chấm công GPS (ứng dụng di động) | `POST /punches/gps` |
 | Chấm công QR | `POST /punches/qr` |
 | Nhập log tay / Sửa / Hủy / Lịch sử điều chỉnh | `POST /punches/manual`, `POST /punches/{id}/correct`, `POST /punches/{id}/void`, `GET /punch-adjustments` |
 | Wifi công trình | `GET/POST /worksites/{siteId}/wifi`, `DELETE /wifi/{id}` |
@@ -139,3 +141,5 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Tắt hiển thị chấm công QR bằng camera và kiosk QR (cờ tính năng); đổi tên tab "Điều chỉnh log" thành "Nhập tay chấm công", tab "Wifi & Kiosk QR" thành "Wifi chấm công" khi kiosk tắt | — |
+| 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-17 | Chấm công trên web (tự chấm và chấm hộ) không kiểm tra khoảng cách, ghi người thao tác; thêm nguồn `WEB`, endpoint `/punches/web`, cột Người chấm | — |

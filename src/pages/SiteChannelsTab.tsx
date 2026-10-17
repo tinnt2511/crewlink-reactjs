@@ -56,7 +56,7 @@ export function SiteChannelsTab({ tenantId }: { tenantId: string }) {
 					{ title: '', render: (_, k) => <Popconfirm title="Cấp key mới?" description="Key cũ và mọi mã QR đang hiển thị mất hiệu lực ngay; phải nhập key mới trên thiết bị kiosk." onConfirm={() => rotate.mutate(k.id)}><Button size="small">Xoay key</Button></Popconfirm> }]} />
 				<Form layout="inline" style={{ marginTop: 12, rowGap: 8 }} onFinish={create.mutate}>
 					<Form.Item name="name" label="Tên kiosk" rules={[{ required: true }]}><Input placeholder="Kiosk cổng 1" style={{ width: 200 }} /></Form.Item>
-					<Form.Item name="workSiteId" label="Công trình" rules={[{ required: true }]}>{siteOptions?.length ? <Select style={{ minWidth: 220 }} options={siteOptions} /> : <Input placeholder="UUID công trình" />}</Form.Item>
+					<Form.Item name="workSiteId" label="Công trình" rules={[{ required: true }]}><Select style={{ minWidth: 220 }} disabled={!siteOptions?.length} placeholder={siteOptions?.length ? 'Chọn công trình' : 'Không có công trình khả dụng'} options={siteOptions ?? []} /></Form.Item>
 					<Button htmlType="submit" type="primary" loading={create.isPending}>Tạo kiosk</Button>
 				</Form>
 			</OperationCard>

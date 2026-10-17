@@ -1,14 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, DatePicker, Flex, Form, Input, Modal, Select, Space, Table, Tabs, Tag, Typography, message } from 'antd';
 import { useState } from 'react';
-import { contractApi, storageApi, type ContractDocument } from '../api/operationsApi';
+import { contractApi, resolveUserIds, storageApi, type ContractDocument } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
-import { EmployeePicker, OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
+import { EmployeePicker, EmployeeSelect, OperationCard, OperationHeader, TenantPicker, useEmployeeLabel } from '../components/OperationScope';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
 import { useCompanyState } from '../hooks/useCompany';
 import { PERMISSIONS } from '../constants/permissions';
+import { statusLabel } from '../constants/labels';
 
 export function ContractsPage() {
 	const { hasPermission } = useAuth();
@@ -17,6 +18,7 @@ export function ContractsPage() {
 	const [employeeId, setEmployeeId] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const [signerContractId, setSignerContractId] = useState<string>();
+	const employeeLabel = useEmployeeLabel(tenantId);
 	const queryClient = useQueryClient();
 	const templates = useQuery({ queryKey: ['contract-templates', tenantId], queryFn: () => contractApi.templates(tenantId!), enabled: !!tenantId });
 	const documents = useQuery({ queryKey: ['contract-documents', tenantId, employeeId], queryFn: () => contractApi.documents(tenantId!, employeeId!), enabled: !!tenantId && !!employeeId });
@@ -34,7 +36,7 @@ export function ContractsPage() {
 	const columns = [
 		{ title: 'Loại', dataIndex: 'kind', render: (value: string) => value === 'ADDENDUM' ? 'Phụ lục' : 'Hợp đồng' },
 		{ title: 'Hiệu lực', render: (_: unknown, row: ContractDocument) => `${row.effectiveFrom} → ${row.effectiveTo ?? 'Không thời hạn'}` },
-		{ title: 'Trạng thái', dataIndex: 'status', render: (value: string) => <Tag>{value}</Tag> },
+		{ title: 'Trạng thái', dataIndex: 'status', render: (value: string) => <Tag>{statusLabel(value)}</Tag> },
 		{ title: 'Tệp', render: (_: unknown, row: ContractDocument) => <Space><Button type="link" onClick={() => openFile(row.generatedFileId)}>Bản tạo</Button>{row.signedFileId && <Button type="link" onClick={() => openFile(row.signedFileId!)}>Bản ký</Button>}</Space> },
 		{ title: 'Ký số', render: (_: unknown, row: ContractDocument) => row.signatureRequestId ? hasPermission(PERMISSIONS.SIGNATURE_REQUEST) && <Button disabled={busy} onClick={() => run(() => contractApi.pollSignature(tenantId!, row.signatureRequestId!), 'Đã đồng bộ trạng thái ký')}>Đồng bộ</Button> : hasPermission(PERMISSIONS.CONTRACT_WRITE) ? <Button disabled={busy} onClick={() => setSignerContractId(row.id)}>Yêu cầu ký</Button> : null },
 	];
@@ -48,8 +50,8 @@ export function ContractsPage() {
 		]} />}
 		<Typography.Paragraph type="secondary">Ký số chỉ gửi yêu cầu khi nhà cung cấp CA được cấu hình trên hệ thống; chưa có nhà cung cấp thì API trả lỗi và không tạo chữ ký pháp lý.</Typography.Paragraph>
 		<Modal title="Gửi yêu cầu ký số" open={!!signerContractId} onCancel={() => setSignerContractId(undefined)} footer={null} destroyOnHidden>
-			<Form layout="vertical" onFinish={async values => { if (await run(() => contractApi.requestSignature(tenantId!, signerContractId!, values.signerUserId), 'Đã gửi yêu cầu ký')) setSignerContractId(undefined); }}>
-				<Form.Item name="signerUserId" label="UUID tài khoản người ký" rules={[{ required: true, message: 'Nhập tài khoản người ký' }]}><Input placeholder="UUID tài khoản người ký" /></Form.Item>
+			<Form layout="vertical" onFinish={async values => { if (await run(async () => contractApi.requestSignature(tenantId!, signerContractId!, (await resolveUserIds([values.signerEmployeeId], employeeLabel))[0]), 'Đã gửi yêu cầu ký')) setSignerContractId(undefined); }}>
+				<Form.Item name="signerEmployeeId" label="Người ký" rules={[{ required: true, message: 'Chọn người ký' }]}><EmployeeSelect tenantId={tenantId} style={{ width: '100%' }} placeholder="Chọn nhân viên theo mã hoặc tên" /></Form.Item>
 				<Button type="primary" htmlType="submit" loading={busy}>Gửi yêu cầu</Button>
 			</Form>
 		</Modal>

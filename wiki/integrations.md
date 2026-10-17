@@ -36,7 +36,7 @@
 - Hệ thống **bỏ qua** các bảng không phải chấm công (OPERLOG, ảnh chấm công, USERINFO…): không lưu ảnh/sinh trắc.
 
 ### 2.3. Nhập sự kiện (tab "Nhập sự kiện", cần `INTEGRATION_INGEST`)
-- Dành cho adapter/hệ thống ngoài đã xác thực nguồn, hoặc kiểm thử. Điền: **UUID nhân viên**, **UUID địa điểm**, **Nguồn** (`FACE`, `WIFI`, `QR`, `DEVICE`), **Chiều** (`IN`/`OUT`), **Mã sự kiện ngoài**, **Thời gian ISO 8601** (ví dụ `2026-10-01T08:00:00+07:00`) → **Tiếp nhận**. Giữ nguyên mã sự kiện khi gửi lại để không trùng.
+- Dành cho adapter/hệ thống ngoài đã xác thực nguồn, hoặc kiểm thử. Điền: **Nhân viên** (chọn theo mã · họ tên), **Địa điểm** (chọn theo tên), **Nguồn** (Khuôn mặt, Wifi, Mã QR, Máy chấm công), **Chiều** (`IN`/`OUT`), **Mã sự kiện ngoài**, **Thời gian ISO 8601** (ví dụ `2026-10-01T08:00:00+07:00`) → **Tiếp nhận**. Giữ nguyên mã sự kiện khi gửi lại để không trùng.
 
 ### 2.4. Nhập XLSX (tab "Nhập XLSX", cần `INTEGRATION_INGEST`)
 - File `.xlsx` tối đa 5 MB, **một sheet, tối đa 1000 dòng**, tiêu đề cột cố định: `employeeId`, `workSiteId`, `source`, `direction`, `externalEventId`, `occurredAt`. Ô công thức không được thực thi. **Cả file nằm trong một giao dịch**: một dòng lỗi thì toàn bộ file bị từ chối, không dòng nào được nhập.
@@ -100,7 +100,7 @@
 - Tab "Nhập XLSX" không có file mẫu để tải và không báo từng dòng lỗi trên giao diện (chỉ hiện thông báo lỗi từ backend); không xác minh được định dạng từng thông báo.
 - Bảng webhook hiển thị tên sự kiện/URL/trạng thái; bảng "Lịch sử gửi" chỉ có mã sự kiện, trạng thái, lần thử. Webhook chỉ có một loại sự kiện (`attendance.punch.accepted`); không có thử gửi, sửa URL hay đăng ký lại bí mật.
 - Nhập sự kiện qua giao diện không gửi toạ độ GPS (API có nhận trường này).
-- Danh sách máy không hiển thị tên công trình nếu tài khoản thiếu `WORKSITE_READ` (khi đó hiện mã) và ô chọn công trình đổi thành ô nhập UUID.
+- Danh sách máy không hiển thị tên công trình nếu tài khoản thiếu `WORKSITE_READ` (khi đó hiện mã) và ô chọn công trình bị khóa kèm thông báo "Không có công trình khả dụng".
 - Chưa kiểm chứng từng thông báo lỗi chi tiết với backend chạy thật.
 
 ## 7. Nhật ký thay đổi
@@ -108,3 +108,6 @@
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Tắt hiển thị tab Máy chấm công ZKTeco (cờ tính năng `VITE_FEATURE_ZKTECO`) | — |
+| 2026-10-17 | Nhập sự kiện: chọn nhân viên theo mã thay vì nhập UUID | — |
+| 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-17 | Địa điểm chọn theo tên thay vì nhập UUID; ô chọn công ty/công trình không còn ô nhập UUID dự phòng | — |

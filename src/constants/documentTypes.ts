@@ -1,5 +1,6 @@
 const DOCUMENT_TYPE_LABELS: Record<string, string> = {
 	EMPLOYEE: 'Hồ sơ nhân viên',
+	SALARY_RECORD: 'Hồ sơ lương',
 	CONTRACT_TEMPLATE: 'Mẫu hợp đồng',
 	CONTRACT: 'Hợp đồng lao động',
 	SIGNATURE_REQUEST: 'Yêu cầu ký số',

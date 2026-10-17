@@ -3,6 +3,7 @@ import {
 	DashboardOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
+	BookOutlined,
 	SafetyCertificateOutlined,
 	ShopOutlined,
 	SwapOutlined,
@@ -108,6 +109,13 @@ export function AppLayout() {
 					{ key: '/audit/search', icon: <SafetyCertificateOutlined />, label: <Link to="/audit/search">Tìm kiếm audit</Link> },
 				],
 			},
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>TRỢ GIÚP</span>,
+				children: [
+					{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Wiki</Link> },
+				],
+			},
 		].map(item => item.children ? { ...item, children: item.children.filter(child => {
 			const permissions: Record<string, string[]> = {
 				'/organizations/tenants': [PERMISSIONS.ORG_UNIT_READ], '/organizations/structure': [PERMISSIONS.ORG_UNIT_READ],
@@ -121,6 +129,8 @@ export function AppLayout() {
 				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
 				'/audit/search': [PERMISSIONS.AUDIT_READ],
 			};
+			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
+			if (child.key === '/wiki') return true;
 			return permissions[child.key]?.some(hasPermission);
 		}) } : item).filter(item => !item.children || item.children.length > 0),
 		[hasPermission],

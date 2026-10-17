@@ -6,6 +6,7 @@ import { attendanceApi, type Punch, type PunchAdjustment } from '../api/operatio
 import { getApiErrorMessage } from '../api/errors';
 import { OperationCard } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
+import { punchSourceLabel } from '../constants/labels';
 
 const DIRECTION = { IN: 'Vào', OUT: 'Ra' } as const;
 
@@ -45,7 +46,7 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 			<Table<Punch> rowKey="id" size="small" dataSource={punches.data ?? []} pagination={{ pageSize: 10 }} columns={[
 				{ title: 'Thời điểm', render: (_, p) => new Date(p.occurredAt).toLocaleString('vi-VN') },
 				{ title: 'Chiều', render: (_, p) => <Tag>{DIRECTION[p.direction]}</Tag> },
-				{ title: 'Nguồn', render: (_, p) => <Tag color={p.source === 'MANUAL' ? 'orange' : undefined}>{p.source}</Tag> },
+				{ title: 'Nguồn', render: (_, p) => <Tag color={p.source === 'MANUAL' ? 'orange' : undefined}>{punchSourceLabel(p.source)}</Tag> },
 				{ title: '', render: (_, p) => <Flex gap={8}><Button size="small" onClick={() => { setEditing({ punch: p, kind: 'correct' }); editForm.setFieldsValue({ direction: p.direction, occurredAt: dayjs(p.occurredAt) }); }}>Sửa</Button><Button size="small" danger onClick={() => setEditing({ punch: p, kind: 'void' })}>Hủy</Button></Flex> },
 			]} />
 		</OperationCard>}

@@ -37,12 +37,12 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 - Chỉ hợp đồng `DRAFT` mới gửi yêu cầu ký được; trạng thái khác: 409 "Hợp đồng không ở trạng thái bản nháp". Một tài liệu chỉ có một yêu cầu ký `PENDING` tại một thời điểm.
 - Sau khi gửi thành công, hợp đồng chuyển `PENDING_SIGNATURE`. Nhà cung cấp ký xong thì bấm **Đồng bộ** để hệ thống hỏi kết quả; adapter phải xác minh chữ ký, kết quả phải là PDF hợp lệ (tối đa 20 MB), rồi hợp đồng sang `SIGNED` và xuất hiện **Bản ký**. **Đồng bộ** an toàn khi bấm nhiều lần (yêu cầu đã hoàn tất thì chỉ trả lại kết quả). Chưa xong thì không đổi gì.
 - **Không có nút đánh dấu "đã ký" thủ công** — cố ý, vì giá trị pháp lý.
-- Người ký nhập bằng **UUID tài khoản người ký** (không chọn từ danh sách).
+- Người ký chọn từ danh sách nhân viên theo **mã · họ tên** (gõ để tìm); hệ thống tự đổi sang tài khoản đăng nhập của nhân viên đó. Nhân viên chưa có tài khoản đang hoạt động thì báo "Chưa có tài khoản đăng nhập: <mã · họ tên>" và không gửi yêu cầu.
 
 ## 3. Hướng dẫn sử dụng
 
 ### 3.1. Chọn phạm vi làm việc
-1. Ở **Công ty đang thao tác** chọn công ty (nếu chỉ có một công ty sẽ tự chọn; nếu tài khoản không xem được danh sách công ty, nhập UUID công ty được cấp).
+1. Ở **Công ty đang thao tác** chọn công ty (nếu chỉ có một công ty sẽ tự chọn; nếu tài khoản chưa có công ty khả dụng thì ô chọn bị khóa và hiện thông báo, cần liên hệ quản trị viên).
 2. Ở **Nhân viên** chọn nhân viên (tài khoản của nhân viên thường tự chọn chính họ). Chưa chọn công ty: hiện "Chọn công ty để xem hợp đồng." Chưa chọn nhân viên: tab **Hợp đồng** hiện "Chọn nhân viên để xem hồ sơ."
 
 ### 3.2. Tạo mẫu hợp đồng
@@ -57,7 +57,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 4. Bấm **Tạo hồ sơ** ("Đã tạo hợp đồng"). Dòng mới xuất hiện với trạng thái `DRAFT`; bấm **Bản tạo** để tải DOCX kiểm tra nội dung.
 
 ### 3.4. Yêu cầu ký và đồng bộ kết quả
-1. Ở dòng hợp đồng `DRAFT` bấm **Yêu cầu ký**, dán **UUID tài khoản người ký** rồi bấm **Gửi yêu cầu** ("Đã gửi yêu cầu ký"). Nếu báo 503 nghĩa là chưa cấu hình nhà cung cấp ký số (xem mục 2): liên hệ quản trị hệ thống; hợp đồng vẫn là `DRAFT`.
+1. Ở dòng hợp đồng `DRAFT` bấm **Yêu cầu ký**, chọn **Người ký** (nhân viên theo mã hoặc tên) rồi bấm **Gửi yêu cầu** ("Đã gửi yêu cầu ký"). Nếu báo 503 nghĩa là chưa cấu hình nhà cung cấp ký số (xem mục 2): liên hệ quản trị hệ thống; hợp đồng vẫn là `DRAFT`.
 2. Khi đã có yêu cầu ký, cột **Ký số** đổi thành nút **Đồng bộ**. Bấm để lấy kết quả mới nhất ("Đã đồng bộ trạng thái ký"); nếu ký xong sẽ có thêm nút **Bản ký**.
 
 ### 3.5. Theo dõi hợp đồng sắp hết hạn
@@ -93,7 +93,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 - Ký số chưa dùng được trên môi trường chưa cài adapter CA; không có thao tác ký thủ công hay hủy yêu cầu ký.
 - Page không có thao tác sửa, hủy (`CANCELLED`), xóa hợp đồng hay xem chi tiết một hợp đồng; hợp đồng sai chỉ có thể được thay bằng hợp đồng mới.
 - Tab **Sắp hết hạn** chỉ hiện mã hợp đồng (UUID) và ngày đến hạn, chưa có tên nhân viên hay liên kết nhảy tới hợp đồng; không có email nhắc tự động.
-- Cột **Trạng thái** hiện mã thô (`DRAFT`, `PENDING_SIGNATURE`, `SIGNED`), chưa Việt hóa; ô **Hợp đồng gốc** hiện ngày hiệu lực và 8 ký tự đầu mã.
+- Ô **Hợp đồng gốc** hiện ngày hiệu lực và 8 ký tự đầu mã.
 - Thời hạn cảnh báo (`contract.expiry.warning_days`) là cài đặt công ty; chưa xác minh nó có chỉnh được từ page Cài đặt hay chỉ qua API cài đặt.
 - Không hỗ trợ mẫu có định dạng Word phức tạp: mẫu chỉ là văn bản nhiều dòng với các biến liệt kê.
 - Chưa xác minh trường hợp nhân viên thường (chỉ `CONTRACT_READ`) mở tab **Sắp hết hạn**: backend yêu cầu phạm vi COMPANY nên có thể báo 403.
@@ -102,3 +102,6 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-17 | Yêu cầu ký: chọn người ký theo mã nhân viên thay vì nhập UUID tài khoản | — |
+| 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-17 | Ô chọn công ty không còn ô nhập UUID dự phòng; Trạng thái hiện nhãn tiếng Việt | — |

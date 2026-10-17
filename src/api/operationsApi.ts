@@ -40,7 +40,7 @@ export interface Schedule {
 }
 export interface Punch {
 	id: string; employeeId: string; workSiteId: string; source: string; direction: 'IN' | 'OUT';
-	externalEventId: string; occurredAt: string;
+	externalEventId: string; occurredAt: string; actorUserId: string | null;
 }
 export interface Explanation {
 	id: string; employeeId: string; workDate: string; reason: string; status: string; approvalRequestId: string;
@@ -77,6 +77,9 @@ export const attendanceApi = {
 		(await httpClient.post<Schedule[]>(`/attendance/tenants/${tenantId}/schedules`, body)).data,
 	punches: async (tenantId: string, employeeId: string, from: string, to: string) =>
 		(await httpClient.get<Punch[]>(`/attendance/tenants/${tenantId}/punches`, { params: { employeeId, from, to } })).data,
+	/** Chấm công trên web, không kiểm tra khoảng cách; employeeId khác bản thân là chấm hộ. */
+	webPunch: async (tenantId: string, body: { employeeId?: string; workSiteId?: string; eventId: string; direction: 'IN' | 'OUT' }) =>
+		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/web`, body)).data,
 	gpsPunch: async (tenantId: string, body: { workSiteId: string; eventId: string; direction: 'IN' | 'OUT'; latitude: number; longitude: number }) =>
 		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/gps`, body)).data,
 	explanations: async (tenantId: string, from: string, to: string) =>
@@ -255,7 +258,22 @@ export const storageApi = {
 		(await httpClient.post<StoredFile>(`/storage/files/${fileId}/binding`, body)).data,
 };
 
+export const iamDirectoryApi = {
+	/** Nhân viên → tài khoản đăng nhập ACTIVE; nhân viên không có tài khoản vắng mặt trong kết quả. */
+	employeesOfUsers: async (userIds: string[]) => (await httpClient.post<Record<string, string>>('/iam/directory/employees-of-users', { userIds })).data,
+	usersOfEmployees: async (employeeIds: string[]) => (await httpClient.post<Record<string, string>>('/iam/directory/users-of-employees', { employeeIds })).data,
+};
+
+/** Đổi danh sách nhân viên đã chọn thành userId, báo rõ nhân viên nào chưa có tài khoản. */
+export async function resolveUserIds(employeeIds: string[], employeeLabel: (id: string) => string): Promise<string[]> {
+	const map = await iamDirectoryApi.usersOfEmployees(employeeIds);
+	const missing = employeeIds.filter(id => !map[id]);
+	if (missing.length) throw new Error(`Chưa có tài khoản đăng nhập: ${missing.map(employeeLabel).join(', ')}`);
+	return employeeIds.map(id => map[id]);
+}
+
 export const salaryApi = {
+	current: async (tenantId: string) => (await httpClient.get<import('../types/api').SalaryRecordView[]>(`/salary/tenants/${tenantId}/current`)).data,
 	history: async (tenantId: string, employeeId: string) =>
 		(await httpClient.get<import('../types/api').SalaryRecordView[]>(`/salary/tenants/${tenantId}/employees/${employeeId}/history`)).data,
 	add: async (tenantId: string, employeeId: string, body: { baseSalary: number; allowance: number; currency: string; effectiveFrom: string; reason?: string }) =>
@@ -263,6 +281,9 @@ export const salaryApi = {
 };
 
 export interface AdminUser { id: string; employeeId: string | null; phone: string; status: string }
+export interface PermissionItem { id: string; code: string; name: string }
+export interface RoleWithPermissions { id: string; code: string; name: string; permissions: PermissionItem[] }
+export interface RoleAssignmentView { id: string; userId: string; roleId: string; scopeType: string; scopeId: string | null; validFrom: string; validTo: string | null }
 export interface ScopeGrant { type: string; scopeId: string | null; employeeId: string | null }
 export const iamAdminApi = {
 	users: async () => (await httpClient.get<AdminUser[]>('/iam/admin/users')).data,
@@ -270,6 +291,11 @@ export const iamAdminApi = {
 	roles: async () => (await httpClient.get<{ id: string; code: string; name: string }[]>('/iam/admin/roles')).data,
 	permissions: async () => (await httpClient.get<{ id: string; code: string; name: string }[]>('/iam/admin/permissions')).data,
 	createRole: async (body: { code: string; name: string }) => (await httpClient.post('/iam/admin/roles', body)).data,
+	rolesWithPermissions: async () => (await httpClient.get<RoleWithPermissions[]>('/iam/admin/roles')).data,
+	setRolePermissions: async (roleId: string, permissionCodes: string[]) => (await httpClient.put<RoleWithPermissions>(`/iam/admin/roles/${roleId}/permissions`, { permissionCodes })).data,
+	assignments: async (userId: string) => (await httpClient.get<RoleAssignmentView[]>(`/iam/admin/users/${userId}/assignments`)).data,
+	assign: async (userId: string, body: { roleId: string; scopeType: string; scopeId?: string; validFrom: string }) => (await httpClient.post<RoleAssignmentView>(`/iam/admin/users/${userId}/assignments`, body)).data,
+	revoke: async (userId: string, assignmentId: string) => { await httpClient.delete(`/iam/admin/users/${userId}/assignments/${assignmentId}`); },
 	scopes: async (permission: string) => (await httpClient.get<ScopeGrant[]>('/iam/admin/scopes', { params: { permission } })).data,
 };
 
@@ -289,6 +315,7 @@ export const payrollApi = {
 	payslips: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').PayslipRow[]>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips`)).data,
 	payslip: async (tenantId: string, runId: string, employeeId: string) =>
 		(await httpClient.get<import('../types/api').PayslipDetail>(`/payroll/tenants/${tenantId}/runs/${runId}/payslips/${employeeId}`)).data,
+	ofEmployee: async (tenantId: string, employeeId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/employees/${employeeId}/payslips`, { params: { year } })).data,
 	mine: async (tenantId: string, year: number) => (await httpClient.get<import('../types/api').PayslipDetail[]>(`/payroll/tenants/${tenantId}/me/payslips`, { params: { year } })).data,
 	costReport: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').PayrollCostReport>(`/payroll/tenants/${tenantId}/runs/${runId}/reports/cost`)).data,
 	bhxhReport: async (tenantId: string, runId: string) => (await httpClient.get<import('../types/api').BhxhReport>(`/payroll/tenants/${tenantId}/runs/${runId}/reports/bhxh`)).data,

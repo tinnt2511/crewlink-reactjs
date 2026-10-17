@@ -39,6 +39,7 @@ Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn kh�
 | Lương & phụ cấp | `/salary` | [salary.md](./salary.md) |
 | Danh mục & pháp lý | `/catalog` | [catalog.md](./catalog.md) |
 | Quản trị IAM | `/iam/admin` | [iam-admin.md](./iam-admin.md) |
+| Wiki | `/wiki` | [wiki.md](./wiki.md) |
 | Nhật ký thay đổi | `/audit` | [audit.md](./audit.md) |
 | Tìm kiếm audit | `/audit/search` | [audit-search.md](./audit-search.md) |
 | Kho tệp | `/files` | [files.md](./files.md) |

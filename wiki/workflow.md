@@ -26,15 +26,15 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 
 ### 3.1. Tạo và kích hoạt luồng (HR)
 1. Chọn **Công ty** → tab **Cấu hình luồng**.
-2. Chọn **Loại hồ sơ** (`Đơn nghỉ phép` hoặc `Giải trình công`), nhập **UUID người duyệt (ngăn bằng dấu phẩy)** theo thứ tự cấp 1 → cấp N → **Tạo luồng**.
-3. Ở bảng "Luồng duyệt", dòng có Trạng thái `DRAFT` bấm **Kích hoạt**. Cột "Người duyệt" hiển thị 8 ký tự đầu mỗi UUID nối bằng "→".
+2. Chọn **Loại hồ sơ** (`Đơn nghỉ phép` hoặc `Giải trình công`), chọn **Người duyệt (theo thứ tự chọn)** là các nhân viên theo mã hoặc tên, theo thứ tự cấp 1 → cấp N (nhân viên phải có tài khoản đăng nhập đang hoạt động) → **Tạo luồng**.
+3. Ở bảng "Luồng duyệt", dòng có Trạng thái `DRAFT` bấm **Kích hoạt**. Cột "Người duyệt" hiển thị **mã · họ tên** nhân viên của từng người duyệt, nối bằng "→" (tài khoản chưa gắn nhân viên hiện "Tài khoản chưa gắn nhân viên").
 
 ### 3.2. Duyệt một yêu cầu
 1. Tab **Yêu cầu**: tìm yêu cầu cần duyệt (cột Loại, Hồ sơ, Bước, Trạng thái, Tạo lúc) → bấm **Xem**.
 2. Hộp "Lịch sử phê duyệt" hiện lịch sử các bước. Nếu yêu cầu `PENDING` và bạn có `WORKFLOW_APPROVE`: chọn **Quyết định** (`Duyệt`/`Từ chối`), nhập **Ý kiến** (tùy chọn) → **Xác nhận**.
 
 ### 3.3. Ủy quyền
-1. Tab **Ủy quyền**: nhập **UUID người được ủy quyền**, **Từ ngày** (không được ở quá khứ), **Đến ngày** (tùy chọn), **Lý do** → **Ủy quyền**.
+1. Tab **Ủy quyền**: chọn **Người được ủy quyền** (nhân viên theo mã hoặc tên), **Từ ngày** (không được ở quá khứ), **Đến ngày** (tùy chọn), **Lý do** → **Ủy quyền**.
 2. Muốn dừng sớm: bấm **Thu hồi** ở dòng tương ứng.
 
 ## 4. Trạng thái và thông báo thường gặp
@@ -59,7 +59,7 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 | Thu hồi ủy quyền | `DELETE /delegations/{id}` |
 
 ## 6. Giới hạn đã biết
-- Người duyệt và người được ủy quyền nhập bằng **UUID tài khoản** (chưa có chọn theo tên); bảng hiển thị UUID/8 ký tự đầu, cột "Hồ sơ" chỉ hiện 8 ký tự đầu mã chứng từ.
+- Người duyệt và người được ủy quyền chọn theo mã nhân viên (hệ thống tự đổi sang tài khoản; nhân viên chưa có tài khoản bị từ chối kèm thông báo); bảng hiển thị UUID/8 ký tự đầu, cột "Hồ sơ" chỉ hiện 8 ký tự đầu mã chứng từ.
 - Hộp tạo luồng chỉ cho hai loại hồ sơ (Đơn nghỉ phép, Giải trình công) dù bảng nhãn có thêm loại khác. Backend chưa có module nào khác nghe sự kiện kết quả (không xác minh được ở thời điểm viết).
 - Page không có nút gửi yêu cầu duyệt thủ công (`WORKFLOW_SUBMIT`) — yêu cầu được sinh từ page Phép & đơn từ và Chấm công.
 - Tab "Yêu cầu" liệt kê toàn bộ yêu cầu của công ty trả về cho tài khoản, chưa có lọc "chờ tôi duyệt"; ủy quyền chỉ hiển thị ủy quyền của chính mình. Chưa có thông báo đẩy cho người duyệt.
@@ -70,3 +70,6 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-17 | Chọn người duyệt và người được ủy quyền theo mã nhân viên thay vì nhập UUID tài khoản | — |
+| 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-17 | Cột "Người duyệt" hiện mã · họ tên nhân viên thay vì UUID tài khoản | — |
