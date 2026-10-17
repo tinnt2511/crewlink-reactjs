@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Drawer, Space, Flex, Form, Input, Modal, Table, Typography } from 'antd';
+import { App, Button, Card, Col, Drawer, Space, Flex, Form, Input, Modal, Row, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { organizationApi } from '../api/organizationApi';
 import { getApiErrorMessage } from '../api/errors';
@@ -9,6 +9,7 @@ import { TenantSettings } from '../components/TenantSettings';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { CreateTenantRequest, TenantResponse } from '../types/api';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
 
 export function TenantsPage() {
@@ -17,6 +18,7 @@ export function TenantsPage() {
 	const client = useQueryClient();
 	const query = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants });
 	const [settingsTenant, setSettingsTenant] = useState<TenantResponse | null>(null);
+	const drawerSize = useResponsiveDrawerSize('standard');
 	const [editing, setEditing] = useState<TenantResponse | null>(null);
 	const [open, setOpen] = useState(false);
 	const [form] = Form.useForm<CreateTenantRequest>();
@@ -40,14 +42,16 @@ export function TenantsPage() {
 			{ title: 'Người đại diện', dataIndex: 'legalRepresentative' },
 			{ title: 'Thao tác', render: (_, row) => <Space><Button onClick={() => setSettingsTenant(row)}>Cấu hình</Button>{hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button onClick={() => show(row)}>Chỉnh sửa</Button>}</Space> },
 		]} />
-		<Drawer title={`Cấu hình: ${settingsTenant?.name ?? ''}`} open={!!settingsTenant} onClose={() => setSettingsTenant(null)} destroyOnHidden>{settingsTenant && <TenantSettings key={settingsTenant.id} tenantId={settingsTenant.id} />}</Drawer>
-		<Modal title={editing ? 'Chỉnh sửa công ty' : 'Thêm công ty'} open={open} onCancel={() => { if (!save.isPending) setOpen(false); }} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }} destroyOnHidden>
+		<Drawer title={`Cấu hình: ${settingsTenant?.name ?? ''}`} open={!!settingsTenant} onClose={() => setSettingsTenant(null)} destroyOnHidden size={drawerSize}>{settingsTenant && <TenantSettings key={settingsTenant.id} tenantId={settingsTenant.id} />}</Drawer>
+		<Modal centered width={720} title={editing ? 'Chỉnh sửa công ty' : 'Thêm công ty'} open={open} onCancel={() => { if (!save.isPending) setOpen(false); }} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }} destroyOnHidden>
 			<Form form={form} layout="vertical" onFinish={(values) => save.mutate(values)} disabled={save.isPending}>
-				<Form.Item name="code" label="Mã công ty" rules={[{ required: true, whitespace: true }]}><Input maxLength={50} disabled={!!editing} /></Form.Item>
-				<Form.Item name="name" label="Tên công ty" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-				<Form.Item name="taxCode" label="Mã số thuế"><Input maxLength={30} /></Form.Item>
-				<Form.Item name="address" label="Địa chỉ"><Input.TextArea maxLength={500} rows={3} /></Form.Item>
-				<Form.Item name="legalRepresentative" label="Người đại diện pháp luật"><Input maxLength={255} /></Form.Item>
+				<Row gutter={[16, 0]}>
+					<Col xs={24} sm={12}><Form.Item name="code" label="Mã công ty" rules={[{ required: true, whitespace: true }]} style={{ marginBottom: 8 }}><Input maxLength={50} disabled={!!editing} /></Form.Item></Col>
+					<Col xs={24} sm={12}><Form.Item name="name" label="Tên công ty" rules={[{ required: true, whitespace: true }]} style={{ marginBottom: 8 }}><Input maxLength={255} /></Form.Item></Col>
+					<Col xs={24} sm={12}><Form.Item name="taxCode" label="Mã số thuế" style={{ marginBottom: 8 }}><Input maxLength={30} /></Form.Item></Col>
+					<Col xs={24} sm={12}><Form.Item name="legalRepresentative" label="Người đại diện pháp luật" style={{ marginBottom: 8 }}><Input maxLength={255} /></Form.Item></Col>
+					<Col span={24}><Form.Item name="address" label="Địa chỉ" style={{ marginBottom: 0 }}><Input maxLength={500} /></Form.Item></Col>
+				</Row>
 			</Form>
 		</Modal>
 	</Card>;

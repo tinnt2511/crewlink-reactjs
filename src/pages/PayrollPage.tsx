@@ -9,6 +9,7 @@ import { PERMISSIONS } from '../constants/permissions';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import { useOperationOptions } from '../hooks/useOperationOptions';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { COLORS } from '../theme/colors';
 import type { PayrollComponent, PayrollRun, PayslipLine, PayslipRow } from '../types/api';
 
@@ -53,6 +54,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
 	const [runId, setRunId] = useState<string>(); const [employeeId, setEmployeeId] = useState<string>();
 	const [warnings, setWarnings] = useState<string[]>([]); const [bankRun, setBankRun] = useState<PayrollRun>();
+	const drawerSize = useResponsiveDrawerSize('wide');
 	const runs = useQuery({ queryKey: ['payroll-runs', tenantId], queryFn: () => payrollApi.runs(tenantId) });
 	const slips = useQuery({ queryKey: ['payroll-slips', tenantId, runId], queryFn: () => payrollApi.payslips(tenantId, runId!), enabled: !!runId });
 	const detail = useQuery({ queryKey: ['payroll-slip', tenantId, runId, employeeId], queryFn: () => payrollApi.payslip(tenantId, runId!, employeeId!), enabled: !!runId && !!employeeId });
@@ -106,7 +108,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ title: 'Ghi chú', render: (_, r) => r.status === 'ERROR' ? <Tag color="red">{r.errorMessage}</Tag> : r.note },
 				]} />}
 		</OperationCard>}
-		<Drawer open={!!employeeId} onClose={() => setEmployeeId(undefined)} size={760} title="Giải thích phiếu lương">
+		<Drawer open={!!employeeId} onClose={() => setEmployeeId(undefined)} size={drawerSize} title="Giải thích phiếu lương">
 			{detail.error ? <QueryError error={detail.error} /> : detail.data && <>
 				<Descriptions size="small" column={2} style={{ marginBottom: 16 }} items={[
 					{ label: 'Nhân viên', children: `${detail.data.summary.employeeCode} — ${detail.data.summary.employeeName}` },

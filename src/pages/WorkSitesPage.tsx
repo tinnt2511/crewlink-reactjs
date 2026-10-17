@@ -270,40 +270,44 @@ export function WorkSitesPage() {
 				onOk={() => form.submit()}
 				confirmLoading={createMutation.isPending || updateMutation.isPending}
 				destroyOnClose
-				width={560}
+				centered
+				width={720}
 			>
-				<Form form={form} layout="vertical" onFinish={handleSubmit} style={{ marginTop: 16 }}>
-					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Tên địa điểm / Công trình</span>}
-						name="name"
-						rules={[{ required: true, message: 'Vui lòng nhập tên công trình' }]}
-					>
-						<Input placeholder="VD: Công trường Dự án Cầu Thủ Thiêm 2" />
-					</Form.Item>
-					<Form.Item label={<span style={{ fontWeight: 600 }}>Địa chỉ cụ thể</span>} name="address">
-						<Input placeholder="VD: Đường Nguyễn Cơ Thạch, TP. Thủ Đức, TP.HCM" />
-					</Form.Item>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Vĩ độ (Latitude)</span>} name="lat" rules={[{ type: 'number', min: -90, max: 90, message: 'Vĩ độ từ -90 đến 90' }]}>
+				<Form form={form} layout="vertical" onFinish={handleSubmit} style={{ marginTop: 8 }}>
+					<Row gutter={[16, 0]}>
+						<Col xs={24} sm={12}>
+							<Form.Item
+								label={<span style={{ fontWeight: 600 }}>Tên địa điểm / Công trình</span>}
+								name="name"
+								rules={[{ required: true, message: 'Vui lòng nhập tên công trình' }]}
+								style={{ marginBottom: 8 }}
+							>
+								<Input placeholder="VD: Công trường Dự án Cầu Thủ Thiêm 2" />
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Địa chỉ cụ thể</span>} name="address" style={{ marginBottom: 8 }}>
+								<Input placeholder="VD: Đường Nguyễn Cơ Thạch, TP. Thủ Đức, TP.HCM" />
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Vĩ độ (Latitude)</span>} name="lat" rules={[{ type: 'number', min: -90, max: 90, message: 'Vĩ độ từ -90 đến 90' }]} style={{ marginBottom: 8 }}>
 								<InputNumber style={{ width: '100%' }} step="0.000001" placeholder="VD: 10.776889" />
 							</Form.Item>
 						</Col>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Kinh độ (Longitude)</span>} name="lng" rules={[{ type: 'number', min: -180, max: 180, message: 'Kinh độ từ -180 đến 180' }]}>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Kinh độ (Longitude)</span>} name="lng" rules={[{ type: 'number', min: -180, max: 180, message: 'Kinh độ từ -180 đến 180' }]} style={{ marginBottom: 8 }}>
 								<InputNumber style={{ width: '100%' }} step="0.000001" placeholder="VD: 106.700806" />
 							</Form.Item>
 						</Col>
-					</Row>
-					<Row gutter={16}>
-						<Col span={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM" rules={[{ type: 'integer', min: 1, message: 'Bán kính là số nguyên từ 1 mét' }]}>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM" rules={[{ type: 'integer', min: 1, message: 'Bán kính là số nguyên từ 1 mét' }]} style={{ marginBottom: editingSite ? 8 : 0 }}>
 								<InputNumber style={{ width: '100%' }} min={1} precision={0} placeholder="100" />
 							</Form.Item>
 						</Col>
 						{editingSite && (
-							<Col span={12}>
-								<Form.Item label={<span style={{ fontWeight: 600 }}>Trạng thái hoạt động</span>} name="status">
+							<Col xs={24} sm={12}>
+								<Form.Item label={<span style={{ fontWeight: 600 }}>Trạng thái hoạt động</span>} name="status" style={{ marginBottom: 0 }}>
 									<Select
 										options={[
 											{ label: '🟢 Đang hoạt động (ACTIVE)', value: 'ACTIVE' },

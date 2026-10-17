@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Checkbox, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Select, Space, Table, Typography } from 'antd';
+import { App, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Row, Select, Space, Table, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { EmployeeResponse, TenantResponse } from '../types/api';
 import { useCompanyState } from '../hooks/useCompany';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
 
 const statuses = [{ value: 'ACTIVE', label: 'Đang làm việc' }, { value: 'INACTIVE', label: 'Ngừng hoạt động' }, { value: 'TERMINATED', label: 'Đã thôi việc' }];
@@ -43,7 +44,7 @@ function EmployeeDetail({ id }: { id: string }) {
 		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_EMERGENCY_CONTACT_READ) && <EmergencyContactsPanel employeeId={id} />}
 		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_BANK_ACCOUNT_READ) && <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} />}
 	{query.data && hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <SocialVisibilityPanel employeeId={id} />}
-	{query.data && <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType' }, { title: 'Đơn vị', dataIndex: 'orgUnitId' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card>}
+	{query.data && <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} scroll={{ x: 'max-content' }} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType' }, { title: 'Đơn vị', dataIndex: 'orgUnitId' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card>}
 	</Card></>;
 }
 
@@ -63,18 +64,37 @@ function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: Em
 		onSuccess: () => { client.invalidateQueries({ queryKey: ['employees'] }); client.removeQueries({ queryKey: ['employee-detail'] }); message.success('Đã lưu hồ sơ nhân viên'); onClose(); },
 		onError: (error) => message.error(getApiErrorMessage(error)),
 	});
-	return <Modal open title={employee ? `Chỉnh sửa: ${employee.fullName}` : 'Thêm nhân viên'} onCancel={() => !save.isPending && onClose()} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }}>
+	const itemStyle = { marginBottom: 8 };
+	return <Modal
+		open
+		centered
+		width={800}
+		title={employee ? `Chỉnh sửa: ${employee.fullName}` : 'Thêm nhân viên'}
+		onCancel={() => !save.isPending && onClose()}
+		onOk={() => form.submit()}
+		confirmLoading={save.isPending}
+		cancelButtonProps={{ disabled: save.isPending }}
+	>
 		<Form form={form} layout="vertical" disabled={save.isPending} onFinish={values => save.mutate(values)} initialValues={employee ? { ...employee, nationalId: undefined, birthDate: employee.birthDate ? dayjs(employee.birthDate) : undefined } : { tenantId, hiredAt: dayjs() }}>
-			{!employee && <><Form.Item name="tenantId" label="Công ty" rules={[{ required: true }]}><Select options={tenants.map(t => ({ label: t.name, value: t.id }))} /></Form.Item><Form.Item name="code" label="Mã nhân viên" rules={[{ required: true, whitespace: true }]}><Input maxLength={50} /></Form.Item></>}
-			<Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-			<Form.Item name="birthDate" label="Ngày sinh"><DatePicker format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} /></Form.Item>
-			<Form.Item name="phone" label="Số điện thoại"><Input maxLength={30} /></Form.Item>
-			<Form.Item name="email" label="Email" rules={[{ type: 'email' }]}><Input maxLength={255} /></Form.Item>
-			<Form.Item name="address" label="Địa chỉ"><Input.TextArea maxLength={500} rows={2} /></Form.Item>
-			<Form.Item name="avatarUrl" label="Đường dẫn ảnh đại diện" rules={[{ type: 'url' }]}><Input maxLength={500} /></Form.Item>
-			<Form.Item name="nationalId" label="CCCD / CMND" extra={employee ? 'Để trống để giữ nguyên số hiện tại.' : undefined} rules={[{ pattern: /^(?:\d{9}|\d{12})?$/, message: 'Nhập 9 hoặc 12 chữ số' }]}><Input.Password disabled={clear || save.isPending} autoComplete="new-password" maxLength={12} /></Form.Item>
-			{employee && <Form.Item name="clearNationalId" valuePropName="checked"><Checkbox>Xóa CCCD / CMND đã lưu</Checkbox></Form.Item>}
-			{employee ? <Form.Item name="status" label="Trạng thái"><Select options={statuses} /></Form.Item> : <Form.Item name="hiredAt" label="Ngày vào làm" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item>}
+			<Row gutter={[16, 0]}>
+				{!employee && <>
+					<Col xs={24} sm={12}><Form.Item name="tenantId" label="Công ty" rules={[{ required: true }]} style={itemStyle}><Select options={tenants.map(t => ({ label: t.name, value: t.id }))} /></Form.Item></Col>
+					<Col xs={24} sm={12}><Form.Item name="code" label="Mã nhân viên" rules={[{ required: true, whitespace: true }]} style={itemStyle}><Input maxLength={50} /></Form.Item></Col>
+				</>}
+				<Col xs={24} sm={12}><Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]} style={itemStyle}><Input maxLength={255} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="birthDate" label="Ngày sinh" style={itemStyle}><DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="phone" label="Số điện thoại" style={itemStyle}><Input maxLength={30} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="email" label="Email" rules={[{ type: 'email' }]} style={itemStyle}><Input maxLength={255} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="address" label="Địa chỉ" style={itemStyle}><Input maxLength={500} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="avatarUrl" label="Đường dẫn ảnh đại diện" rules={[{ type: 'url' }]} style={itemStyle}><Input maxLength={500} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="nationalId" label="CCCD / CMND" extra={employee ? 'Để trống để giữ nguyên số hiện tại.' : undefined} rules={[{ pattern: /^(?:\d{9}|\d{12})?$/, message: 'Nhập 9 hoặc 12 chữ số' }]} style={itemStyle}><Input.Password disabled={clear || save.isPending} autoComplete="new-password" maxLength={12} /></Form.Item></Col>
+				{employee
+					? <>
+						<Col xs={24} sm={12}><Form.Item name="status" label="Trạng thái" style={{ ...itemStyle, marginBottom: 0 }}><Select options={statuses} /></Form.Item></Col>
+						<Col xs={24} sm={12}><Form.Item name="clearNationalId" valuePropName="checked" style={{ ...itemStyle, marginBottom: 0 }}><Checkbox>Xóa CCCD / CMND đã lưu</Checkbox></Form.Item></Col>
+					</>
+					: <Col xs={24} sm={12}><Form.Item name="hiredAt" label="Ngày vào làm" rules={[{ required: true }]} style={{ ...itemStyle, marginBottom: 0 }}><DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" /></Form.Item></Col>}
+			</Row>
 		</Form>
 	</Modal>;
 }
@@ -88,6 +108,7 @@ export function EmployeesPage() {
 	const [editing, setEditing] = useState<EmployeeResponse | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [detailId, setDetailId] = useState<string>();
+	const detailDrawerSize = useResponsiveDrawerSize('wide');
 	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	const employees = useQuery({ queryKey: ['employees', tenantId, keyword, status], queryFn: () => employeeApi.listEmployees({ tenantId, keyword: keyword || undefined, status }) });
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
@@ -111,6 +132,6 @@ export function EmployeesPage() {
 			</Space> },
 		]} />
 		{editorOpen && <EmployeeEditor employee={editing} tenants={tenants.data ?? []} tenantId={tenantId} onClose={() => { setEditorOpen(false); setEditing(null); }} />}
-		<Drawer title="Hồ sơ nhân viên" open={!!detailId} onClose={() => setDetailId(undefined)} destroyOnHidden>{detailId && <EmployeeDetail key={detailId} id={detailId} />}</Drawer>
+		<Drawer title="Hồ sơ nhân viên" open={!!detailId} onClose={() => setDetailId(undefined)} destroyOnHidden size={detailDrawerSize}>{detailId && <EmployeeDetail key={detailId} id={detailId} />}</Drawer>
 	</Card>;
 }

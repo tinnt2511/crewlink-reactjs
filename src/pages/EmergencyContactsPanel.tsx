@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Checkbox, Flex, Form, Input, Modal, Popconfirm, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import { App, Button, Checkbox, Col, Flex, Form, Input, Modal, Popconfirm, Row, Space, Table, Tag, Tooltip, Typography } from 'antd';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { getApiErrorMessage } from '../api/errors';
@@ -31,27 +31,29 @@ function ContactEditor({ employeeId, editing, onClose }: {
 		},
 		onError: error => message.error(getApiErrorMessage(error)),
 	});
-	return <Modal open title={editing ? 'Sửa liên hệ khẩn cấp' : 'Thêm liên hệ khẩn cấp'}
+	return <Modal open centered width={720} title={editing ? 'Sửa liên hệ khẩn cấp' : 'Thêm liên hệ khẩn cấp'}
 		onCancel={() => !save.isPending && onClose()} onOk={() => form.submit()}
 		confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }}>
 		<Form form={form} layout="vertical" disabled={save.isPending} initialValues={editing ?? {}}
 			onFinish={values => save.mutate(values)}>
-			<Form.Item name="fullName" label="Họ tên người liên hệ" rules={[{ required: true, whitespace: true }]}>
-				<Input maxLength={255} />
-			</Form.Item>
-			<Form.Item name="relationship" label="Quan hệ" rules={[{ required: true, whitespace: true }]}>
-				<Input maxLength={100} placeholder="Ví dụ: vợ/chồng, cha/mẹ, anh/chị" />
-			</Form.Item>
-			<Form.Item name="phone" label="Số điện thoại" rules={[{ required: true }, { pattern: /^[+0-9 ()-]{6,30}$/, message: 'Nhập số điện thoại hợp lệ' }]}>
-				<Input maxLength={30} inputMode="tel" />
-			</Form.Item>
-			<Form.Item name="alternatePhone" label="Số điện thoại khác" rules={[{ pattern: /^[+0-9 ()-]{6,30}$/, message: 'Nhập số điện thoại hợp lệ' }]}>
-				<Input maxLength={30} inputMode="tel" />
-			</Form.Item>
-			<Form.Item name="notes" label="Ghi chú"><Input.TextArea maxLength={500} rows={2} /></Form.Item>
-			{!editing && <Form.Item name="primary" valuePropName="checked">
-				<Checkbox>Đặt làm liên hệ chính</Checkbox>
-			</Form.Item>}
+			<Row gutter={16}>
+				<Col xs={24} sm={12}><Form.Item name="fullName" label="Họ tên người liên hệ" rules={[{ required: true, whitespace: true }]}>
+					<Input maxLength={255} />
+				</Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="relationship" label="Quan hệ" rules={[{ required: true, whitespace: true }]}>
+					<Input maxLength={100} placeholder="Ví dụ: vợ/chồng, cha/mẹ, anh/chị" />
+				</Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="phone" label="Số điện thoại" rules={[{ required: true }, { pattern: /^[+0-9 ()-]{6,30}$/, message: 'Nhập số điện thoại hợp lệ' }]}>
+					<Input maxLength={30} inputMode="tel" />
+				</Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="alternatePhone" label="Số điện thoại khác" rules={[{ pattern: /^[+0-9 ()-]{6,30}$/, message: 'Nhập số điện thoại hợp lệ' }]}>
+					<Input maxLength={30} inputMode="tel" />
+				</Form.Item></Col>
+				<Col span={24}><Form.Item name="notes" label="Ghi chú"><Input.TextArea maxLength={500} rows={2} /></Form.Item></Col>
+				{!editing && <Col span={24}><Form.Item name="primary" valuePropName="checked">
+					<Checkbox>Đặt làm liên hệ chính</Checkbox>
+				</Form.Item></Col>}
+			</Row>
 		</Form>
 	</Modal>;
 }
@@ -81,7 +83,7 @@ export function EmergencyContactsPanel({ employeeId }: { employeeId: string }) {
 		</Flex>
 		<QueryError error={query.error} retry={() => query.refetch()} />
 		<Table<EmergencyContactResponse> rowKey="id" size="small" dataSource={contacts} loading={query.isPending}
-			scroll={{ x: 700 }} pagination={false} columns={[
+			scroll={{ x: 'max-content' }} pagination={false} columns={[
 				{ title: 'Người liên hệ', dataIndex: 'fullName' },
 				{ title: 'Quan hệ', dataIndex: 'relationship' },
 				{ title: 'Điện thoại', dataIndex: 'phone' },

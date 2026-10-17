@@ -14,6 +14,7 @@ import { SiteChannelsTab } from './SiteChannelsTab';
 import { QrPunchForm } from './QrPunchForm';
 import { FEATURES } from '../config/features';
 import { useCompanyState } from '../hooks/useCompany';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -117,6 +118,7 @@ function ReviewTab({ tenantId }: { tenantId: string }) {
 	const [action, setAction] = useState<{ review: TimesheetReview; kind: 'team-confirm' | 'manager-confirm' | 'return' }>();
 	const [resolving, setResolving] = useState<TimesheetDispute>();
 	const [form] = Form.useForm(); const [resolveForm] = Form.useForm(); const [disputeForm] = Form.useForm();
+	const drawerSize = useResponsiveDrawerSize('wide');
 	const reviews = useQuery({ queryKey: ['attendance-reviews', tenantId, year, month], queryFn: () => attendanceApi.reviews(tenantId, year, month) });
 	const disputes = useQuery({ queryKey: ['attendance-disputes', tenantId, year, month], queryFn: () => attendanceApi.disputes(tenantId, year, month) });
 	const sheet = useQuery({ queryKey: ['attendance-review-sheet', tenantId, unit?.orgUnitId, year, month], queryFn: () => attendanceApi.reviewTimesheet(tenantId, unit!.orgUnitId, year, month), enabled: !!unit });
@@ -173,9 +175,9 @@ function ReviewTab({ tenantId }: { tenantId: string }) {
 				{ title: '', render: (_, d) => d.status === 'OPEN' && (hasPermission(PERMISSIONS.ATTENDANCE_CONFIRM) || hr) && <Button size="small" onClick={() => setResolving(d)}>Xử lý</Button> },
 			]} />
 		</OperationCard>
-		<Drawer open={!!unit} onClose={() => setUnit(undefined)} size={900} title={`Bảng công ${unit?.orgUnitName ?? ''} — ${String(month).padStart(2, '0')}/${year}`}>
+		<Drawer open={!!unit} onClose={() => setUnit(undefined)} size={drawerSize} title={`Bảng công ${unit?.orgUnitName ?? ''} — ${String(month).padStart(2, '0')}/${year}`}>
 			<QueryError error={sheet.error} retry={() => sheet.refetch()} />
-			<Table<DailyAttendance> rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={sheet.isLoading} dataSource={sheet.data ?? []} pagination={{ pageSize: 31 }} scroll={{ x: 800 }} columns={[
+			<Table<DailyAttendance> rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={sheet.isLoading} dataSource={sheet.data ?? []} pagination={{ pageSize: 31 }} scroll={{ x: 'max-content' }} columns={[
 				{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Nhân viên', render: (_, r) => `${r.employeeCode ?? ''} ${r.employeeName ?? ''}` },
 				{ title: 'Công', render: (_, r) => <Tag>{r.workCode || r.status}</Tag> }, { title: 'Giờ làm', render: (_, r) => hours(r.workedMinutes) },
 				{ title: 'Muộn / Sớm', render: (_, r) => `${r.lateMinutes}′ / ${r.earlyMinutes}′` },

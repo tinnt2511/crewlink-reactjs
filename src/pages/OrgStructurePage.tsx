@@ -39,6 +39,7 @@ import { flattenOrgTree, headLabel } from './orgStructureModel';
 import { employeeApi } from '../api/employeeApi';
 import { organizationApi } from '../api/organizationApi';
 import { useAuth } from '../auth/AuthContext';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
 import type {
@@ -50,6 +51,7 @@ import type {
 export function OrgStructurePage() {
 	const queryClient = useQueryClient();
 	const screens = Grid.useBreakpoint();
+	const historyDrawerSize = useResponsiveDrawerSize('wide');
 	const { hasPermission } = useAuth();
 	const canWrite = hasPermission(PERMISSIONS.ORG_UNIT_WRITE);
 	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
@@ -375,48 +377,64 @@ export function OrgStructurePage() {
 				onOk={() => createForm.submit()}
 				confirmLoading={createMutation.isPending}
 				destroyOnClose
-				width={540}
+				centered
+				width={720}
 			>
-				<Form form={createForm} layout="vertical" onFinish={handleCreateSubmit} style={{ marginTop: 16 }}>
-					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Mã đơn vị (Code)</span>}
-						name="code"
-						rules={[{ required: true, message: 'Vui lòng nhập mã đơn vị' }]}
-					>
-						<Input placeholder="VD: DEP-TECH, HR-DEPT" />
-					</Form.Item>
-					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Tên đơn vị</span>}
-						name="name"
-						rules={[{ required: true, message: 'Vui lòng nhập tên đơn vị' }]}
-					>
-						<Input placeholder="VD: Ban Công nghệ & Kỹ thuật" />
-					</Form.Item>
-					<Form.Item label={<span style={{ fontWeight: 600 }}>Đơn vị cấp trên (Parent)</span>} name="parentId">
-						<Select
-							allowClear
-							showSearch
-							optionFilterProp="label"
-							placeholder="Chọn đơn vị cha (để trống nếu là Root)"
-							options={flatUnits.map((u) => ({ label: `${u.name} (${u.code})`, value: u.id }))}
-						/>
-					</Form.Item>
-					<Form.Item label={<span style={{ fontWeight: 600 }}>Trưởng đơn vị (Head)</span>} name="headEmployeeId">
-						<Select
-							allowClear
-							showSearch
-							optionFilterProp="label"
-							placeholder="Chọn người đứng đầu"
-							options={employees.map((e) => ({ label: `${e.fullName} (${e.code})`, value: e.id }))}
-						/>
-					</Form.Item>
-					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Ngày bắt đầu hiệu lực</span>}
-						name="effectiveFrom"
-						rules={[{ required: true, message: 'Vui lòng chọn ngày hiệu lực' }]}
-					>
-						<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-					</Form.Item>
+				<Form form={createForm} layout="vertical" onFinish={handleCreateSubmit} style={{ marginTop: 8 }}>
+					<Row gutter={[16, 0]}>
+						<Col xs={24} sm={12}>
+							<Form.Item
+								label={<span style={{ fontWeight: 600 }}>Mã đơn vị (Code)</span>}
+								name="code"
+								rules={[{ required: true, message: 'Vui lòng nhập mã đơn vị' }]}
+								style={{ marginBottom: 8 }}
+							>
+								<Input placeholder="VD: DEP-TECH, HR-DEPT" />
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item
+								label={<span style={{ fontWeight: 600 }}>Tên đơn vị</span>}
+								name="name"
+								rules={[{ required: true, message: 'Vui lòng nhập tên đơn vị' }]}
+								style={{ marginBottom: 8 }}
+							>
+								<Input placeholder="VD: Ban Công nghệ & Kỹ thuật" />
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Đơn vị cấp trên (Parent)</span>} name="parentId" style={{ marginBottom: 8 }}>
+								<Select
+									allowClear
+									showSearch
+									optionFilterProp="label"
+									placeholder="Chọn đơn vị cha (để trống nếu là Root)"
+									options={flatUnits.map((u) => ({ label: `${u.name} (${u.code})`, value: u.id }))}
+								/>
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Trưởng đơn vị (Head)</span>} name="headEmployeeId" style={{ marginBottom: 8 }}>
+								<Select
+									allowClear
+									showSearch
+									optionFilterProp="label"
+									placeholder="Chọn người đứng đầu"
+									options={employees.map((e) => ({ label: `${e.fullName} (${e.code})`, value: e.id }))}
+								/>
+							</Form.Item>
+						</Col>
+						<Col xs={24} sm={12}>
+							<Form.Item
+								label={<span style={{ fontWeight: 600 }}>Ngày bắt đầu hiệu lực</span>}
+								name="effectiveFrom"
+								rules={[{ required: true, message: 'Vui lòng chọn ngày hiệu lực' }]}
+								style={{ marginBottom: 0 }}
+							>
+								<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
+							</Form.Item>
+						</Col>
+					</Row>
 				</Form>
 			</Modal>
 
@@ -480,12 +498,12 @@ export function OrgStructurePage() {
 				title={<span style={{ fontWeight: 700, fontSize: 16 }}>Lịch sử Phiên bản: {selectedUnit?.name}</span>}
 				open={isHistoryDrawerOpen}
 				onClose={() => setIsHistoryDrawerOpen(false)}
-				width={900}
+				size={historyDrawerSize}
 			>
 				{historyError && <Alert type="error" title="Không tải được lịch sử" action={<Button onClick={() => retryHistory()}>Thử lại</Button>} />}
 				<Typography.Paragraph type="secondary">Ngày kết thúc không thuộc khoảng hiệu lực. Chọn “Xem sơ đồ” để xem cơ cấu tại ngày bắt đầu phiên bản.</Typography.Paragraph>
 				<Table
-					scroll={{ x: 780 }}
+					scroll={{ x: 'max-content' }}
 					dataSource={versionHistory}
 					rowKey="id"
 					loading={isLoadingHistory}

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Checkbox, Descriptions, Flex, Form, Input, Modal, Popconfirm, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import { App, Button, Checkbox, Col, Descriptions, Flex, Form, Input, Modal, Popconfirm, Row, Space, Table, Tag, Tooltip, Typography } from 'antd';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { getApiErrorMessage } from '../api/errors';
@@ -46,20 +46,22 @@ function BankAccountEditor({ employeeId, employeeName, editing, onClose }: {
 		},
 		onError: error => message.error(getApiErrorMessage(error)),
 	});
-	return <Modal open title={editing ? 'Sửa tài khoản ngân hàng' : 'Thêm tài khoản ngân hàng'}
+	return <Modal open centered width={720} title={editing ? 'Sửa tài khoản ngân hàng' : 'Thêm tài khoản ngân hàng'}
 		onCancel={() => !save.isPending && onClose()} onOk={() => form.submit()}
 		confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }}>
 		<Form form={form} layout="vertical" disabled={save.isPending} onFinish={values => save.mutate(values)}
 			initialValues={editing ? { ...editing, accountNumber: undefined } : { accountHolderName: employeeName }}>
-			<Form.Item name="bankName" label="Tên ngân hàng" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-			<Form.Item name="bankCode" label="Mã ngân hàng"><Input maxLength={20} /></Form.Item>
-			<Form.Item name="branchName" label="Chi nhánh"><Input maxLength={255} /></Form.Item>
-			<Form.Item name="accountHolderName" label="Tên chủ tài khoản" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-			<Form.Item name="accountNumber" label="Số tài khoản" extra={editing ? 'Để trống để giữ số đã lưu.' : '4–34 ký tự chữ hoặc số; giữ nguyên số 0 ở đầu.'}
-				rules={[{ required: !editing, message: 'Vui lòng nhập số tài khoản' }, { pattern: /^[A-Za-z0-9]{4,34}$/, message: 'Nhập 4–34 ký tự chữ hoặc số' }]}>
-				<Input.Password autoComplete="new-password" maxLength={34} />
-			</Form.Item>
-			{!editing && <Form.Item name="primary" valuePropName="checked"><Checkbox>Đặt làm tài khoản nhận lương chính</Checkbox></Form.Item>}
+			<Row gutter={16}>
+				<Col xs={24} sm={12}><Form.Item name="bankName" label="Tên ngân hàng" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="bankCode" label="Mã ngân hàng"><Input maxLength={20} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="branchName" label="Chi nhánh"><Input maxLength={255} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="accountHolderName" label="Tên chủ tài khoản" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item></Col>
+				<Col span={24}><Form.Item name="accountNumber" label="Số tài khoản" extra={editing ? 'Để trống để giữ số đã lưu.' : '4–34 ký tự chữ hoặc số; giữ nguyên số 0 ở đầu.'}
+					rules={[{ required: !editing, message: 'Vui lòng nhập số tài khoản' }, { pattern: /^[A-Za-z0-9]{4,34}$/, message: 'Nhập 4–34 ký tự chữ hoặc số' }]}>
+					<Input.Password autoComplete="new-password" maxLength={34} />
+				</Form.Item></Col>
+				{!editing && <Col span={24}><Form.Item name="primary" valuePropName="checked"><Checkbox>Đặt làm tài khoản nhận lương chính</Checkbox></Form.Item></Col>}
+			</Row>
 		</Form>
 	</Modal>;
 }
@@ -105,7 +107,7 @@ export function BankAccountsPanel({ employeeId, employeeName }: { employeeId: st
 		</Flex>
 		<QueryError error={query.error} retry={() => query.refetch()} />
 		<Table<BankAccountResponse> rowKey="id" size="small" dataSource={accounts} loading={query.isPending}
-			scroll={{ x: 690 }} pagination={false} columns={[
+			scroll={{ x: 'max-content' }} pagination={false} columns={[
 				{ title: 'Ngân hàng', dataIndex: 'bankName' },
 				{ title: 'Số tài khoản', dataIndex: 'accountNumber' },
 				{ title: 'Nhận lương', render: (_, row) => row.primary ? <Tag color="success">Chính</Tag> : '—' },

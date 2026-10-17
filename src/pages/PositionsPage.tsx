@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
 import type { CreatePositionRequest, JobLevelRequest, JobLevelResponse, PositionResponse } from '../types/api';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
 
 type PositionValues = CreatePositionRequest & { headcount: number };
@@ -42,6 +43,7 @@ export function PositionsPage() {
 	const [editing, setEditing] = useState<PositionResponse | null>(null);
 	const [editingLevel, setEditingLevel] = useState<JobLevelResponse | null>(null);
 	const [staffing, setStaffing] = useState<PositionResponse | null>(null);
+	const drawerSize = useResponsiveDrawerSize('standard');
 	const [form] = Form.useForm<PositionValues>();
 	const [levelForm] = Form.useForm<JobLevelRequest>();
 	const positions = useQuery({ queryKey: ['positions', unit], queryFn: () => employeeApi.listPositions(unit) });
@@ -107,6 +109,6 @@ export function PositionsPage() {
 				<Form.Item name="rank" label="Thứ bậc" rules={[{ required: true }, { type: 'integer', min: 0 }]}><InputNumber min={0} precision={0} /></Form.Item>
 			</Form>
 		</Modal>
-		<Drawer title={staffing?.title} open={!!staffing} onClose={() => setStaffing(null)} destroyOnHidden>{staffing && <Staffing key={staffing.id} position={staffing} />}</Drawer>
+		<Drawer title={staffing?.title} open={!!staffing} onClose={() => setStaffing(null)} destroyOnHidden size={drawerSize}>{staffing && <Staffing key={staffing.id} position={staffing} />}</Drawer>
 	</Card>;
 }

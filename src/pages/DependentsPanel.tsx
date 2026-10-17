@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Checkbox, DatePicker, Descriptions, Flex, Form, Input, Modal, Popconfirm, Select, Space, Table, Typography } from 'antd';
+import { App, Button, Checkbox, Col, DatePicker, Descriptions, Flex, Form, Input, Modal, Popconfirm, Row, Select, Space, Table, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
@@ -55,7 +55,7 @@ function DependentEditor({ employeeId, editing, onClose }: {
 	});
 	const clearIdentity = Form.useWatch('clearIdentity', form);
 	const clearTaxCode = Form.useWatch('clearTaxCode', form);
-	return <Modal open title={editing ? 'Sửa người phụ thuộc' : 'Thêm người phụ thuộc'}
+	return <Modal open centered width={720} title={editing ? 'Sửa người phụ thuộc' : 'Thêm người phụ thuộc'}
 		onCancel={() => !save.isPending && onClose()} onOk={() => form.submit()}
 		confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }}>
 		<Form form={form} layout="vertical" disabled={save.isPending} onFinish={values => save.mutate(values)}
@@ -64,19 +64,21 @@ function DependentEditor({ employeeId, editing, onClose }: {
 				birthDate: dayjs(editing.birthDate), deductionFrom: dayjs(editing.deductionFrom),
 				deductionTo: editing.deductionTo ? dayjs(editing.deductionTo) : undefined,
 			} : { deductionFrom: dayjs().startOf('month') }}>
-			<Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-			<Form.Item name="relationship" label="Quan hệ" rules={[{ required: true }]}><Select options={relationships} /></Form.Item>
-			<Form.Item name="birthDate" label="Ngày sinh" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} style={{ width: '100%' }} /></Form.Item>
-			<Form.Item name="identityNumber" label="Số giấy tờ định danh" extra={editing ? 'Để trống để giữ số đã lưu.' : undefined}><Input.Password autoComplete="new-password" maxLength={30} disabled={clearIdentity} /></Form.Item>
-			{editing && <Form.Item name="clearIdentity" valuePropName="checked"><Checkbox>Xóa số giấy tờ đã lưu</Checkbox></Form.Item>}
-			<Form.Item name="taxCode" label="Mã số thuế người phụ thuộc" extra={editing ? 'Để trống để giữ mã đã lưu.' : undefined}><Input.Password autoComplete="new-password" maxLength={20} disabled={clearTaxCode} /></Form.Item>
-			{editing && <Form.Item name="clearTaxCode" valuePropName="checked"><Checkbox>Xóa mã số thuế đã lưu</Checkbox></Form.Item>}
-			<Form.Item name="deductionFrom" label="Đăng ký giảm trừ từ ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
-			<Form.Item name="deductionTo" label="Đến ngày (không tính ngày này)"
-				dependencies={['deductionFrom']} rules={[({ getFieldValue }) => ({ validator(_, value) {
-					const from = getFieldValue('deductionFrom') as dayjs.Dayjs | undefined;
-					return !value || !from || value.isAfter(from, 'day') ? Promise.resolve() : Promise.reject(new Error('Ngày kết thúc phải sau ngày bắt đầu'));
-				} })]}><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
+			<Row gutter={16}>
+				<Col xs={24} sm={12}><Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="relationship" label="Quan hệ" rules={[{ required: true }]}><Select options={relationships} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="birthDate" label="Ngày sinh" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} style={{ width: '100%' }} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="identityNumber" label="Số giấy tờ định danh" extra={editing ? 'Để trống để giữ số đã lưu.' : undefined}><Input.Password autoComplete="new-password" maxLength={30} disabled={clearIdentity} /></Form.Item></Col>
+				{editing && <Col span={24}><Form.Item name="clearIdentity" valuePropName="checked"><Checkbox>Xóa số giấy tờ đã lưu</Checkbox></Form.Item></Col>}
+				<Col xs={24} sm={12}><Form.Item name="taxCode" label="Mã số thuế người phụ thuộc" extra={editing ? 'Để trống để giữ mã đã lưu.' : undefined}><Input.Password autoComplete="new-password" maxLength={20} disabled={clearTaxCode} /></Form.Item></Col>
+				{editing && <Col span={24}><Form.Item name="clearTaxCode" valuePropName="checked"><Checkbox>Xóa mã số thuế đã lưu</Checkbox></Form.Item></Col>}
+				<Col xs={24} sm={12}><Form.Item name="deductionFrom" label="Đăng ký giảm trừ từ ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="deductionTo" label="Đến ngày (không tính ngày này)"
+					dependencies={['deductionFrom']} rules={[({ getFieldValue }) => ({ validator(_, value) {
+						const from = getFieldValue('deductionFrom') as dayjs.Dayjs | undefined;
+						return !value || !from || value.isAfter(from, 'day') ? Promise.resolve() : Promise.reject(new Error('Ngày kết thúc phải sau ngày bắt đầu'));
+					} })]}><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item></Col>
+			</Row>
 		</Form>
 	</Modal>;
 }
@@ -119,7 +121,7 @@ export function DependentsPanel({ employeeId }: { employeeId: string }) {
 			placeholder="Tất cả thời gian" format="DD/MM/YYYY" style={{ marginBottom: 12, width: '100%' }} />
 		<QueryError error={query.error} retry={() => query.refetch()} />
 		<Table<DependentResponse> rowKey="id" size="small" dataSource={query.data ?? []} loading={query.isPending}
-			scroll={{ x: 650 }} pagination={false} columns={[
+			scroll={{ x: 'max-content' }} pagination={false} columns={[
 				{ title: 'Họ tên', dataIndex: 'fullName' },
 				{ title: 'Quan hệ', render: (_, row) => relationships.find(r => r.value === row.relationship)?.label },
 				{ title: 'Từ ngày', render: (_, row) => dayjs(row.deductionFrom).format('DD/MM/YYYY') },
