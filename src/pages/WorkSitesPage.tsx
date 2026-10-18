@@ -1,7 +1,6 @@
 import {
 	EnvironmentOutlined,
 	PlusOutlined,
-	ShopOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -9,7 +8,6 @@ import {
 	Button,
 	Card,
 	Col,
-	Flex,
 	Form,
 	Input,
 	InputNumber,
@@ -28,13 +26,13 @@ import { useState } from 'react';
 import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
-import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
 import type {
 	CreateWorkSiteRequest,
 	UpdateWorkSiteRequest,
 	WorkSiteResponse,
 } from '../types/api';
+import { PageHeader } from '../layout/PageHeader';
 
 export function WorkSitesPage() {
 	const queryClient = useQueryClient();
@@ -211,19 +209,8 @@ export function WorkSitesPage() {
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-			{/* Page Header */}
-			<Card style={{ borderRadius: 12 }}>
-				<Flex justify="space-between" align="center" wrap gap={16}>
-					<div>
-						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<ShopOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
-							Địa điểm & Công trình (Work Sites)
-						</Typography.Title>
-						<Typography.Text type="secondary">
-							Thiết lập tọa độ và bán kính Geofence phục vụ điểm danh, chấm công và điều động nhân sự.
-						</Typography.Text>
-					</div>
-					<Space wrap>
+			<PageHeader title="Địa điểm & Công trình" description="Thiết lập tọa độ và bán kính Geofence phục vụ điểm danh, chấm công và điều động nhân sự."
+				actions={<Space>
 						{tenants.length > 1 && (
 							<Select
 								style={{ width: 220 }}
@@ -241,9 +228,7 @@ export function WorkSitesPage() {
 						>
 							Thêm Địa điểm Mới
 						</Button>
-					</Space>
-				</Flex>
-			</Card>
+					</Space>} />
 
 			<Card style={{ borderRadius: 14 }}>
 				<Table

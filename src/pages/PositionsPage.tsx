@@ -11,6 +11,7 @@ import { COLORS } from '../theme/colors';
 import type { CreatePositionRequest, JobLevelRequest, JobLevelResponse, PositionResponse } from '../types/api';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
+import { PageHeader } from '../layout/PageHeader';
 
 type PositionValues = CreatePositionRequest & { headcount: number };
 
@@ -65,8 +66,7 @@ export function PositionsPage() {
 	function editPosition(row: PositionResponse | null) { setEditing(row); form.resetFields(); form.setFieldsValue(row ?? { headcount: 1, orgUnitId: unit }); setPositionOpen(true); }
 	function editLevel(row: JobLevelResponse | null) { setEditingLevel(row); levelForm.resetFields(); levelForm.setFieldsValue(row ?? { rank: 0 }); setLevelOpen(true); }
 	return <Card style={{ borderRadius: 12, background: COLORS.bg.card, borderColor: COLORS.border.default }}>
-		<Typography.Title level={4} style={{ color: COLORS.text.main }}>Vị trí, Cấp bậc & Định biên</Typography.Title>
-		<Typography.Paragraph type="secondary">Quản lý vị trí theo đơn vị và theo dõi nhu cầu nhân sự.</Typography.Paragraph>
+		<PageHeader title="Vị trí, Cấp bậc & Định biên" description="Quản lý vị trí theo đơn vị và theo dõi nhu cầu nhân sự." />
 		<QueryError error={units.error} retry={() => units.refetch()} />
 		<QueryError error={levels.error} retry={() => levels.refetch()} />
 		<Tabs items={[

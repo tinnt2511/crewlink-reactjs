@@ -16,7 +16,6 @@ import {
 	Layout,
 	Menu,
 	Space,
-	Tag,
 	Tooltip,
 	Typography,
 } from 'antd';
@@ -29,11 +28,17 @@ import { useAuth } from '../auth/AuthContext';
 import { NotificationBell } from '../components/NotificationBell';
 import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
+import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
 
 const { Header, Sider, Content } = Layout;
 
 
 export function AppLayout() {
+	return <PageHeaderProvider><AppLayoutInner /></PageHeaderProvider>;
+}
+
+function AppLayoutInner() {
+	const { meta, setSlot } = usePageHeaderState();
 	const { user, logout, hasPermission, permissionLabel } = useAuth();
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -325,18 +330,18 @@ export function AppLayout() {
 						height: 64,
 					}}
 				>
-					{/* Left Page Indicator / Breadcrumb */}
-					<Flex align="center" gap={12}>
-						<Tag color="success" style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px', color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
-							LIVE WORKSPACE
-						</Tag>
-						<Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>
-							Hệ thống Điều phối Doanh nghiệp
-						</Typography.Text>
-					</Flex>
+					{/* Tiêu đề và mô tả của page đang mở */}
+					<div style={{ minWidth: 0, lineHeight: 1.25 }}>
+						{meta ? <>
+							<Typography.Text strong ellipsis style={{ display: 'block', fontSize: 17, fontWeight: 800, color: COLORS.text.main }}>{meta.title}</Typography.Text>
+							{meta.description && <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12.5 }}>{meta.description}</Typography.Text>}
+						</> : <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>CrewLink</Typography.Text>}
+					</div>
 
 					{/* Right User Actions */}
 					<Space size={16} align="center">
+						{/* Nút hành động do page đặt vào qua PageHeader */}
+						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<div

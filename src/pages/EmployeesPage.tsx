@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Row, Select, Space, Table, Typography } from 'antd';
+import { App, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Row, Select, Space, Table } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +18,7 @@ import type { EmployeeResponse, TenantResponse } from '../types/api';
 import { useCompanyState } from '../hooks/useCompany';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
+import { PageHeader } from '../layout/PageHeader';
 
 const statuses = [{ value: 'ACTIVE', label: 'Đang làm việc' }, { value: 'INACTIVE', label: 'Ngừng hoạt động' }, { value: 'TERMINATED', label: 'Đã thôi việc' }];
 interface ProfileValues {
@@ -112,10 +113,8 @@ export function EmployeesPage() {
 	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	const employees = useQuery({ queryKey: ['employees', tenantId, keyword, status], queryFn: () => employeeApi.listEmployees({ tenantId, keyword: keyword || undefined, status }) });
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
-		<Flex justify="space-between" wrap gap={16} style={{ marginBottom: 24 }}>
-			<div><Typography.Title level={4} style={{ margin: 0, color: COLORS.text.main }}>Hồ sơ Nhân viên</Typography.Title><Typography.Text type="secondary">Danh sách nhân viên trong phạm vi được cấp quyền.</Typography.Text></div>
-			{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>}
-		</Flex>
+		<PageHeader title="Hồ sơ Nhân viên" description="Danh sách nhân viên trong phạm vi được cấp quyền."
+			actions={hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>} />
 		<QueryError error={tenants.error} retry={() => tenants.refetch()} />
 		<QueryError error={employees.error} retry={() => employees.refetch()} />
 		<Flex wrap gap={12} style={{ marginBottom: 20 }}>

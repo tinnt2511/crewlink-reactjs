@@ -19,6 +19,7 @@ import { organizationApi } from '../api/organizationApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
+import { PageHeader } from '../layout/PageHeader';
 
 export function DashboardPage() {
 	const { user } = useAuth();
@@ -45,6 +46,7 @@ export function DashboardPage() {
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+			<PageHeader title="Tổng quan" description="Giám sát cơ cấu tổ chức, công trình và nhân lực của doanh nghiệp." />
 			{/* Light Swiss Minimalist Welcome Hero Card */}
 			<div
 				style={{

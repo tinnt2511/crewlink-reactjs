@@ -9,6 +9,7 @@ import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
 import { RolePermissionEditor, UserRolesModal } from './IamPermissionTabs';
 import { statusLabel, toOptions } from '../constants/labels';
+import { PageHeader } from '../layout/PageHeader';
 
 function AccountsTab({ allRoles }: { allRoles: RoleWithPermissions[] }) {
 	const client = useQueryClient(); const { message } = App.useApp();
@@ -32,10 +33,8 @@ export function IamAdminPage() {
 	const roles = useQuery({ queryKey: ['iam-admin-roles-permissions'], queryFn: iamAdminApi.rolesWithPermissions });
 	const [tab, setTab] = useState('accounts'); const [roleOpen, setRoleOpen] = useState(false);
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
-		<Flex justify="space-between" align="center" gap={12} wrap style={{ marginBottom: 12 }}>
-			<Typography.Title level={4} style={{ color: COLORS.text.main, fontWeight: 800, margin: 0 }}>Quản trị IAM</Typography.Title>
-			{tab === 'accounts' && <Button type="primary" onClick={() => setRoleOpen(true)}>Tạo vai trò</Button>}
-		</Flex>
+		<PageHeader title="Quản trị IAM" description="Quản lý tài khoản, vai trò và quyền truy cập."
+			actions={tab === 'accounts' && <Button type="primary" onClick={() => setRoleOpen(true)}>Tạo vai trò</Button>} />
 		<QueryError error={roles.error} retry={() => roles.refetch()} />
 		<Tabs activeKey={tab} onChange={setTab} items={[
 			{ key: 'accounts', label: 'Tài khoản & vai trò', children: <AccountsTab allRoles={roles.data ?? []} /> },

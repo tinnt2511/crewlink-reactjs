@@ -47,6 +47,7 @@ import type {
 	OrgUnitTreeNode,
 	UpdateOrgUnitVersionRequest,
 } from '../types/api';
+import { PageHeader } from '../layout/PageHeader';
 
 export function OrgStructurePage() {
 	const queryClient = useQueryClient();
@@ -206,19 +207,8 @@ export function OrgStructurePage() {
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-			{/* Header Bar */}
-			<Card style={{ borderRadius: 12 }}>
-				<Flex justify="space-between" align="center" wrap gap={16}>
-					<div>
-						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<ApartmentOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
-							Cơ cấu Tổ chức & Sơ đồ Cây Phân cấp
-						</Typography.Title>
-						<Typography.Text type="secondary">
-							Xem cơ cấu, trưởng đơn vị và lịch sử thay đổi theo ngày hiệu lực.
-						</Typography.Text>
-					</div>
-					<Space wrap>
+			<PageHeader title="Cơ cấu Tổ chức" description="Xem cơ cấu, trưởng đơn vị và lịch sử thay đổi theo ngày hiệu lực."
+				actions={<Space>
 						{tenants.length > 1 && (
 							<Select
 								style={{ width: 220 }}
@@ -248,9 +238,7 @@ export function OrgStructurePage() {
 						>
 							Thêm Đơn vị
 						</Button>
-					</Space>
-				</Flex>
-			</Card>
+					</Space>} />
 
 			{tenantsError && <Alert type="error" title="Không tải được công ty" action={<Button onClick={() => retryTenants()}>Thử lại</Button>} />}
 			{treeError && <Alert type="error" title="Không tải được sơ đồ tổ chức" action={<Button onClick={() => retryTree()}>Thử lại</Button>} />}

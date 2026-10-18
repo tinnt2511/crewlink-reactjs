@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { authApi } from '../api/authApi';
 import { getApiErrorMessage } from '../api/errors';
 import type { MfaSetupResponse } from '../types/api';
+import { PageHeader } from '../layout/PageHeader';
 
 export function AccountSecurityPage() {
 	const { message } = App.useApp();
@@ -24,7 +25,7 @@ export function AccountSecurityPage() {
 		} finally { setBusy(false); }
 	}
 
-	return <Card title="Bảo mật tài khoản" style={{ maxWidth: 680 }}>
+	return <><PageHeader title="Bảo mật tài khoản" description="Bật xác thực hai lớp để bảo vệ tài khoản đăng nhập." /><Card style={{ maxWidth: 680 }}>
 		<Typography.Paragraph>Trạng thái xác thực hai lớp: <strong>{status.data?.enabled ? 'Đã bật' : 'Chưa bật'}</strong></Typography.Paragraph>
 		{status.data?.enabled ? <Form layout="vertical" onFinish={(values: { password: string; code: string }) =>
 			run(async () => { await authApi.disableMfa(values.password, values.code); setSetup(undefined); }, 'Đã tắt xác thực hai lớp')}>
@@ -49,5 +50,5 @@ export function AccountSecurityPage() {
 				</Form>
 			</>}
 		</Space>}
-	</Card>;
+	</Card></>;
 }

@@ -12,7 +12,6 @@ import {
 	Col,
 	DatePicker,
 	Descriptions,
-	Flex,
 	Form,
 	Input,
 	Row,
@@ -34,6 +33,7 @@ import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 import type { AssignmentType, EmployeeAssignmentResponse } from '../types/api';
 import { PERMISSIONS } from '../constants/permissions';
+import { PageHeader } from '../layout/PageHeader';
 
 const ASSIGNMENT_TYPE_OPTIONS: { label: string; value: AssignmentType; desc: string }[] = [
 	{
@@ -126,23 +126,7 @@ export function EmployeeReassignPage() {
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-			{/* Page Header */}
-			<Card style={{ borderRadius: 12 }}>
-				<Flex justify="space-between" align="center" wrap gap={16}>
-					<div>
-						<Typography.Title level={4} style={{ margin: 0, fontWeight: 700 }}>
-							<SwapOutlined style={{ marginRight: 8, color: COLORS.primary.main }} />
-							Quy trình Điều động Nhân sự & Phân công Công tác
-						</Typography.Title>
-						<Typography.Text type="secondary">
-							Luân chuyển vị trí, đơn vị trực thuộc, địa bàn công trình và quản lý trực tiếp.
-						</Typography.Text>
-					</div>
-					<Tag color="success" style={{ borderRadius: 6, padding: '4px 10px', fontWeight: 600, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
-						Modulith Event-Driven
-					</Tag>
-				</Flex>
-			</Card>
+			<PageHeader title="Điều động Công tác" description="Luân chuyển vị trí, đơn vị trực thuộc, địa bàn công trình và quản lý trực tiếp." />
 
 			<Row gutter={[20, 20]}>
 				{/* Left Form */}

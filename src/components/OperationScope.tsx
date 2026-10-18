@@ -1,24 +1,20 @@
-import { Alert, Card, Flex, Select, Space, Tag, Typography } from 'antd';
+import { Alert, Card, Select, Space, Typography } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { workSiteApi } from '../api/workSiteApi';
+import { PageHeader } from '../layout/PageHeader';
 import { COLORS } from '../theme/colors';
 import { QueryError } from './QueryError';
 
-export function OperationHeader({ eyebrow, title, description, children }: {
-	eyebrow: string; title: string; description: string; children?: React.ReactNode;
+/** Tiêu đề và mô tả hiển thị ở thanh trên cùng của layout; `eyebrow` giữ lại để tương thích, không còn hiển thị. */
+export function OperationHeader({ title, description, children, actions }: {
+	eyebrow?: string; title: string; description: string; children?: React.ReactNode; actions?: React.ReactNode;
 }) {
-	return <div style={{ marginBottom: 24 }}>
-		<Flex align="center" gap={10} wrap style={{ marginBottom: 8 }}>
-			<Tag style={{ background: COLORS.primary.light, color: COLORS.emerald.dark,
-				borderColor: COLORS.emerald.border, borderRadius: 6, fontWeight: 700 }}>{eyebrow}</Tag>
-			<Typography.Text style={{ color: COLORS.text.muted, fontSize: 12 }}>CREWLINK OPERATIONS</Typography.Text>
-		</Flex>
-		<Typography.Title level={2} style={{ margin: '0 0 6px', color: COLORS.text.main, letterSpacing: '-0.03em' }}>{title}</Typography.Title>
-		<Typography.Paragraph style={{ margin: 0, color: COLORS.text.secondary, maxWidth: 680 }}>{description}</Typography.Paragraph>
-		{children && <div style={{ marginTop: 18 }}>{children}</div>}
-	</div>;
+	return <>
+		<PageHeader title={title} description={description} actions={actions} />
+		{children && <div style={{ marginBottom: 20 }}>{children}</div>}
+	</>;
 }
 
 export function OperationCard({ children, title }: { children: React.ReactNode; title?: string }) {

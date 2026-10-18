@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, Empty, Flex, Input, Menu, Spin, Typography } from 'antd';
+import { Card, Empty, Flex, Input, Menu, Spin } from 'antd';
 import { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
 import { QueryError } from '../components/QueryError';
 import { COLORS } from '../theme/colors';
+import { PageHeader } from '../layout/PageHeader';
 
 /** File wiki nằm ở `wiki/*.md` (ngoài `src`), nạp thô theo yêu cầu; `_template.md` là mẫu nên bỏ qua. */
 const FILES = import.meta.glob('../../wiki/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
@@ -51,11 +52,10 @@ export function WikiPage() {
 		return (docs.data ?? []).filter(d => !kw || d.title.toLowerCase().includes(kw) || d.text.toLowerCase().includes(kw));
 	}, [docs.data, keyword]);
 	const open = (next: string) => navigate(next === INDEX_SLUG ? '/wiki' : `/wiki?page=${encodeURIComponent(next)}`);
-	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12, boxShadow: 'var(--shadow-xs)' }} styles={{ body: { padding: 0 } }}>
+	return <><PageHeader title="Wiki" description="Mô tả nghiệp vụ, quy tắc và hướng dẫn sử dụng từng trang." /><Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12, boxShadow: 'var(--shadow-xs)' }} styles={{ body: { padding: 0 } }}>
 		<style>{css}</style>
 		<Flex wrap>
 			<div style={{ width: 280, flex: '0 0 280px', borderRight: `1px solid ${COLORS.border.default}`, background: COLORS.bg.sidebar, padding: 12 }}>
-				<Typography.Title level={5} style={{ color: COLORS.text.main, fontWeight: 800, margin: '4px 4px 12px' }}>Wiki</Typography.Title>
 				<Input.Search allowClear placeholder="Tìm trong wiki..." onChange={e => setKeyword(e.target.value)} style={{ marginBottom: 8 }} />
 				<Menu mode="inline" selectedKeys={[slug]} onClick={e => open(e.key)} style={{ background: 'transparent', borderInlineEnd: 'none' }}
 					items={filtered.map(d => ({ key: d.slug, label: d.slug === INDEX_SLUG ? 'Mục lục' : d.title }))} />
@@ -73,5 +73,5 @@ export function WikiPage() {
 					: <Empty description="Không tìm thấy trang wiki" />}
 			</div>
 		</Flex>
-	</Card>;
+	</Card></>;
 }

@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Col, Drawer, Space, Flex, Form, Input, Modal, Row, Table, Typography } from 'antd';
+import { App, Button, Card, Col, Drawer, Space, Form, Input, Modal, Row, Table } from 'antd';
 import { useState } from 'react';
 import { organizationApi } from '../api/organizationApi';
 import { getApiErrorMessage } from '../api/errors';
@@ -11,6 +11,7 @@ import { COLORS } from '../theme/colors';
 import type { CreateTenantRequest, TenantResponse } from '../types/api';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
+import { PageHeader } from '../layout/PageHeader';
 
 export function TenantsPage() {
 	const { hasPermission } = useAuth();
@@ -31,10 +32,8 @@ export function TenantsPage() {
 	});
 	function show(tenant: TenantResponse | null) { setEditing(tenant); form.resetFields(); if (tenant) form.setFieldsValue(tenant); setOpen(true); }
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
-		<Flex justify="space-between" wrap gap={16} style={{ marginBottom: 24 }}>
-			<div><Typography.Title level={4} style={{ margin: 0, color: COLORS.text.main }}>Công ty & Pháp nhân</Typography.Title><Typography.Text type="secondary">Thông tin pháp lý và địa chỉ doanh nghiệp.</Typography.Text></div>
-			{hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button type="primary" icon={<PlusOutlined />} onClick={() => show(null)}>Thêm công ty</Button>}
-		</Flex>
+		<PageHeader title="Công ty & Pháp nhân" description="Thông tin pháp lý và địa chỉ doanh nghiệp."
+			actions={hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button type="primary" icon={<PlusOutlined />} onClick={() => show(null)}>Thêm công ty</Button>} />
 		<QueryError error={query.error} retry={() => query.refetch()} />
 		<Table<TenantResponse> rowKey="id" loading={query.isPending} dataSource={query.data ?? []} scroll={{ x: 800 }} columns={[
 			{ title: 'Mã', dataIndex: 'code' }, { title: 'Tên công ty', dataIndex: 'name' },

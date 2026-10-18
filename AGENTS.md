@@ -10,7 +10,7 @@ Please refer to the comprehensive design rules in [.agents/rules/ui-design-rules
    - Cards: `COLORS.bg.card` (`#FFFFFF`) + `1px solid ${COLORS.border.default}`.
    - Primary Accent: Mint Green `COLORS.primary.main` (`#059669`), gradient `COLORS.primary.gradient`, soft tint `COLORS.primary.light` (`#DEF8ED`).
 3. **Card & Metric Patterns**: Rounded 12-14px, thin 1px borders, bold metric numbers (28-32px), icon pills with `#DEF8ED` background.
-4. **Page header**: tiêu đề page và nút tạo mới (Primary) cùng một hàng, hai đầu đối nghịch (tiêu đề trái, nút phải, `justify="space-between"`); nút của tab chỉ hiện khi tab đó mở.
+4. **Page header**: tiêu đề và mô tả page hiển thị ở thanh trên cùng của layout, nút tạo mới (Primary) ở bên phải thanh đó; khai báo bằng `<PageHeader title description actions />` (`src/layout/PageHeader.tsx`) hoặc `OperationHeader`, không tự vẽ tiêu đề trong nội dung.
 5. **Không nhập UUID**: chọn nhân viên theo "mã · họ tên" bằng `EmployeeSelect`; API cần `userId` thì dùng `resolveUserIds`.
 6. **Hạn chế mã/key trên UI**: hiển thị nhãn tiếng Việt (`src/constants/labels.ts`), không hiện mã thô như `ACTIVE`, `IN`, mã quyền, UUID.
 7. **Validation**: Always run `npm run build` to ensure type-safety and 0 compile errors.
