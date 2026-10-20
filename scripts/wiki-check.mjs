@@ -1,8 +1,10 @@
 // Kiểm tra wiki khớp với route: mỗi route trong App.tsx có đúng một file wiki, mỗi file đủ mục bắt buộc.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+// fileURLToPath giải mã %xx: thư mục có ký tự không phải ASCII (ví dụ "SĐH") vẫn đọc được.
+const root = fileURLToPath(new URL('..', import.meta.url));
 const app = readFileSync(join(root, 'src/App.tsx'), 'utf8');
 const routes = new Set([...app.matchAll(/<Route\s+path="([^"]+)"/g)].map(m => m[1]).filter(p => p !== '*'));
 const dir = join(root, 'wiki');

@@ -227,3 +227,10 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   content-visibility: auto;
   contain-intrinsic-size: 0 72px;
 }
+
+/* Chat: nút thao tác tin nhắn chỉ hiện khi rê chuột (luôn hiện trên màn hình cảm ứng) */
+.chat-msg-row .chat-msg-actions { opacity: 0; transition: opacity 0.15s ease; }
+.chat-msg-row:hover .chat-msg-actions,
+.chat-msg-row .chat-msg-actions.ant-dropdown-open { opacity: 1; }
+@media (hover: none) { .chat-msg-row .chat-msg-actions { opacity: 1; } }
+.chat-search-hit:hover { background: var(--color-bg-sidebar-hover); }

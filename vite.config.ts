@@ -13,6 +13,12 @@ export default defineConfig({
         target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
         changeOrigin: true,
       },
+      // STOMP của module chat (WebSocket thuần, không SockJS).
+      '/ws': {
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
+        changeOrigin: true,
+        ws: true,
+      },
       '/oauth2': {
         target: process.env.API_PROXY_TARGET || 'http://localhost:8088',
         changeOrigin: true,

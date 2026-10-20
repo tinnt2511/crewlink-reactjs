@@ -31,6 +31,8 @@ import { IamAdminPage } from './pages/IamAdminPage';
 import { WikiPage } from './pages/WikiPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ChatPage } from './pages/ChatPage';
+import { ChatRealtimeProvider } from './components/chat/ChatRealtimeProvider';
 import { PERMISSIONS } from './constants/permissions';
 
 export default function App() {
@@ -40,9 +42,11 @@ export default function App() {
 			{FEATURES.kioskQr && <Route path="/kiosk" element={<KioskPage />} />}
 			<Route path="/login/sso" element={<LoginPage />} />
 			<Route element={<RequireAuth />}>
-				<Route element={<AppLayout />}>
+				<Route element={<ChatRealtimeProvider><AppLayout /></ChatRealtimeProvider>}>
 					<Route path="/" element={<DashboardPage />} />
 					<Route path="/account/security" element={<AccountSecurityPage />} />
+					<Route path="/chat" element={<ChatPage />} />
+					<Route path="/chat/:conversationId" element={<ChatPage />} />
 					<Route path="/organizations/structure" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><OrgStructurePage /></RequirePermission>} />
 					<Route path="/organizations/worksites" element={<RequirePermission permission={PERMISSIONS.WORKSITE_READ}><WorkSitesPage /></RequirePermission>} />
 					<Route path="/organizations/tenants" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><TenantsPage /></RequirePermission>} />

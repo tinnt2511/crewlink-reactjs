@@ -1,8 +1,10 @@
 import {
 	ApartmentOutlined,
+	BellOutlined,
 	DashboardOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
+	MessageOutlined,
 	BookOutlined,
 	SafetyCertificateOutlined,
 	ShopOutlined,
@@ -11,6 +13,8 @@ import {
 } from '@ant-design/icons';
 import {
 	Avatar,
+	Badge,
+	Button,
 	Dropdown,
 	Flex,
 	Layout,
@@ -26,6 +30,8 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
 import { NotificationBell } from '../components/NotificationBell';
+import { useChatConversations } from '../hooks/useChatConversations';
+import { usePushNotifications } from '../hooks/usePushNotifications';
 import { COLORS } from '../theme/colors';
 import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
@@ -43,6 +49,9 @@ function AppLayoutInner() {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const [collapsed, setCollapsed] = useState(false);
+	const chatConversations = useChatConversations();
+	const push = usePushNotifications();
+	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
 	const menuItems = useMemo(
 		() => [
@@ -50,6 +59,16 @@ function AppLayoutInner() {
 				key: '/',
 				icon: <DashboardOutlined style={{ fontSize: 16 }} />,
 				label: <Link to="/">Tổng quan</Link>,
+			},
+			{
+				key: '/chat',
+				icon: <MessageOutlined style={{ fontSize: 16 }} />,
+				label: (
+					<Link to="/chat" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+						Tin nhắn
+						{chatUnread > 0 && <Badge count={chatUnread} overflowCount={99} size="small" color={COLORS.primary.main} />}
+					</Link>
+				),
 			},
 			{
 				type: 'group' as const,
@@ -138,10 +157,12 @@ function AppLayoutInner() {
 			if (child.key === '/wiki') return true;
 			return permissions[child.key]?.some(hasPermission);
 		}) } : item).filter(item => !item.children || item.children.length > 0),
-		[hasPermission],
+		[hasPermission, chatUnread],
 	);
 
 	async function handleLogout() {
+		// Gỡ token trước khi xoá phiên: tài khoản vừa thoát không còn nhận thông báo trên trình duyệt này.
+		await push.unregister().catch(() => undefined);
 		await logout();
 		navigate('/login', { replace: true });
 	}
@@ -340,6 +361,13 @@ function AppLayoutInner() {
 
 					{/* Right User Actions */}
 					<Space size={16} align="center">
+						{push.available && push.permission === 'default' && (
+							<Tooltip title="Nhận thông báo đẩy (tin nhắn, phê duyệt...) cả khi đang ở tab khác hoặc đã đóng tab">
+								<Button icon={<BellOutlined />} onClick={() => void push.enable()}>
+									Bật thông báo
+								</Button>
+							</Tooltip>
+						)}
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 						<NotificationBell />
