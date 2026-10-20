@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { TenantsPage } from './pages/TenantsPage';
@@ -28,12 +29,14 @@ import { PayrollPage } from './pages/PayrollPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
-import { WikiPage } from './pages/WikiPage';
 import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChatPage } from './pages/ChatPage';
 import { ChatRealtimeProvider } from './components/chat/ChatRealtimeProvider';
 import { PERMISSIONS } from './constants/permissions';
+
+// Lazy: tránh thiếu deps wiki làm crash toàn bộ app sau login
+const WikiPage = lazy(() => import('./pages/WikiPage').then((m) => ({ default: m.WikiPage })));
 
 export default function App() {
 	return (
@@ -67,7 +70,7 @@ export default function App() {
 					<Route path="/reports" element={<RequirePermission permission={[PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT]}><ReportsPage /></RequirePermission>} />
 					<Route path="/payslips" element={<RequirePermission permission={PERMISSIONS.PAYSLIP_VIEW}><MyPayslipsPage /></RequirePermission>} />
 					<Route path="/iam/admin" element={<RequirePermission permission={PERMISSIONS.IAM_ADMIN}><IamAdminPage /></RequirePermission>} />
-					<Route path="/wiki" element={<WikiPage />} />
+					<Route path="/wiki" element={<Suspense fallback={null}><WikiPage /></Suspense>} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>

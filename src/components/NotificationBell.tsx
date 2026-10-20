@@ -1,5 +1,5 @@
 import { BellOutlined } from '@ant-design/icons';
-import { Badge, Button, Flex, Popover, Segmented, Typography } from 'antd';
+import { Badge, Button, Flex, Popover, Segmented, Switch, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import type { InboxStatus, NotificationView } from '../api/notificationApi';
@@ -33,6 +33,10 @@ export function NotificationBell() {
 		markRead,
 		markAllRead,
 		markAllPending,
+		mailEnabled,
+		setMailEnabled,
+		prefsLoading,
+		prefsSaving,
 	} = useNotifications();
 
 	if (!tenantId) return null;
@@ -61,7 +65,7 @@ export function NotificationBell() {
 					<Typography.Text strong style={{ fontSize: 14 }}>
 						Thông báo
 					</Typography.Text>
-					<div style={{ fontSize: 11, color: COLORS.text.muted, marginTop: 2 }}>{tenantName}</div>
+					{tenantName && <div style={{ fontSize: 11, color: COLORS.text.muted, marginTop: 2 }}>{tenantName}</div>}
 				</div>
 				<Button
 					type="link"
@@ -93,6 +97,28 @@ export function NotificationBell() {
 				onLoadMore={loadMore}
 				onSelect={handleSelect}
 			/>
+			<Flex
+				justify="space-between"
+				align="center"
+				gap={12}
+				style={{
+					padding: '10px 14px',
+					borderTop: `1px solid ${COLORS.border.subtle}`,
+					background: COLORS.bg.card,
+				}}
+			>
+				<Typography.Text style={{ fontSize: 13, color: COLORS.text.secondary }}>
+					Nhận email thông báo
+				</Typography.Text>
+				<Switch
+					size="small"
+					checked={mailEnabled}
+					loading={prefsLoading || prefsSaving}
+					disabled={prefsLoading || prefsSaving}
+					onChange={setMailEnabled}
+					aria-label="Nhận email thông báo"
+				/>
+			</Flex>
 		</div>
 	);
 

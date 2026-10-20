@@ -23,6 +23,12 @@ export interface UnreadCount {
 	count: number;
 }
 
+export interface NotificationPreference {
+	inAppEnabled: boolean;
+	mailEnabled: boolean;
+	pushEnabled: boolean;
+}
+
 export const PAGE_SIZE = 10;
 
 export const notificationApi = {
@@ -62,4 +68,14 @@ export const notificationApi = {
 
 	markAllRead: (tenantId: string) =>
 		httpClient.post('/notifications/me/read-all', null, { params: { tenantId } }),
+
+	getPreferences: (tenantId: string) =>
+		httpClient
+			.get<NotificationPreference>('/notifications/me/preferences', { params: { tenantId } })
+			.then((r) => r.data),
+
+	savePreferences: (tenantId: string, body: NotificationPreference) =>
+		httpClient
+			.put<NotificationPreference>('/notifications/me/preferences', body, { params: { tenantId } })
+			.then((r) => r.data),
 };

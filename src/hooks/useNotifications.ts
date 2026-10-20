@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { App } from 'antd';
 import { useCallback, useState } from 'react';
 import type { InfiniteData } from '@tanstack/react-query';
 
@@ -7,11 +8,12 @@ import {
 	PAGE_SIZE,
 	type InboxStatus,
 	type NotificationPage,
+	type NotificationPreference,
 	type NotificationView,
 	type UnreadCount,
 } from '../api/notificationApi';
-import { organizationApi } from '../api/organizationApi';
-import { useAuth } from '../auth/AuthContext';
+import { getApiErrorMessage } from '../api/errors';
+import { useCompanyContext, useCompanyState } from './useCompany';
 
 function flattenPages(data: InfiniteData<NotificationPage> | undefined): NotificationView[] {
 	if (!data?.pages?.length) return [];
@@ -34,21 +36,18 @@ function patchInfiniteList(
 }
 
 export function useNotifications() {
-	const { hasPermission } = useAuth();
+	const { message } = App.useApp();
 	const queryClient = useQueryClient();
 	const [open, setOpen] = useState(false);
 	const [status, setStatus] = useState<InboxStatus>('ALL');
-	const canReadTenants = hasPermission('ORG_UNIT_READ');
-
-	const tenants = useQuery({
-		queryKey: ['tenants'],
-		queryFn: organizationApi.listTenants,
-		enabled: canReadTenants,
-	});
-
-	const tenantId = tenants.data?.[0]?.id;
-	const tenantName = tenants.data?.[0]?.name;
+	const [tenantId] = useCompanyState();
+	const companyContext = useCompanyContext().data;
+	const tenantName =
+		companyContext != null && companyContext.companyId === tenantId
+			? (companyContext.companyName ?? undefined)
+			: undefined;
 	const listKey = ['notifications', 'list', tenantId, status] as const;
+	const prefsKey = ['notifications', 'preferences', tenantId] as const;
 
 	const unread = useQuery({
 		queryKey: ['notifications', 'unread', tenantId],
@@ -68,6 +67,12 @@ export function useNotifications() {
 		refetchOnWindowFocus: true,
 	});
 
+	const prefs = useQuery({
+		queryKey: prefsKey,
+		queryFn: () => notificationApi.getPreferences(tenantId!),
+		enabled: open && !!tenantId,
+	});
+
 	const invalidateInbox = useCallback(() => {
 		if (!tenantId) return;
 		void queryClient.invalidateQueries({ queryKey: ['notifications', 'unread', tenantId] });
@@ -77,6 +82,33 @@ export function useNotifications() {
 	const changeStatus = useCallback((next: InboxStatus) => {
 		setStatus(next);
 	}, []);
+
+	const savePrefs = useMutation({
+		mutationFn: (body: NotificationPreference) => notificationApi.savePreferences(tenantId!, body),
+		onMutate: async (body) => {
+			if (!tenantId) return;
+			await queryClient.cancelQueries({ queryKey: prefsKey });
+			const prev = queryClient.getQueryData<NotificationPreference>(prefsKey);
+			queryClient.setQueryData(prefsKey, body);
+			return { prev };
+		},
+		onError: (error, _body, ctx) => {
+			if (ctx?.prev !== undefined) queryClient.setQueryData(prefsKey, ctx.prev);
+			message.error(getApiErrorMessage(error));
+		},
+		onSuccess: (data) => {
+			queryClient.setQueryData(prefsKey, data);
+			message.success(data.mailEnabled ? 'Đã bật nhận email thông báo' : 'Đã tắt nhận email thông báo');
+		},
+	});
+
+	const setMailEnabled = useCallback(
+		(mailEnabled: boolean) => {
+			const current = prefs.data ?? { inAppEnabled: true, mailEnabled: true, pushEnabled: true };
+			savePrefs.mutate({ ...current, mailEnabled });
+		},
+		[prefs.data, savePrefs],
+	);
 
 	const markRead = useMutation({
 		mutationFn: (historyId: string) => notificationApi.markRead(tenantId!, historyId),
@@ -185,5 +217,9 @@ export function useNotifications() {
 		markRead: markRead.mutate,
 		markAllRead: markAllRead.mutate,
 		markAllPending: markAllRead.isPending,
+		mailEnabled: prefs.data?.mailEnabled ?? true,
+		setMailEnabled,
+		prefsLoading: prefs.isLoading,
+		prefsSaving: savePrefs.isPending,
 	};
 }
