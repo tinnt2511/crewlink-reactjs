@@ -357,6 +357,11 @@ export interface StaffingResponse {
 export interface PayrollVersion { version: number; formula: string; effectiveFrom: string; effectiveTo: string | null }
 export interface PayrollComponent { id: string; code: string; name: string; kind: 'EARNING' | 'DEDUCTION' | 'INFO'; sortOrder: number; versions: PayrollVersion[] }
 export interface PayrollVariable { name: string; description: string }
+export interface FormulaStep { code: string; name: string | null; kind: 'EARNING' | 'DEDUCTION' | 'INFO' | null; sortOrder: number; dependsOn: string[] }
+export interface FormulaOrder { date: string; order: FormulaStep[]; unresolvedReferences: string[] }
+export interface FormulaCycle { path: string[] }
+export interface ImpactedComponent { code: string; name: string | null; kind: 'EARNING' | 'DEDUCTION' | 'INFO' | null; depth: number }
+export interface FormulaImpact { code: string; kind: 'PayComponent' | 'Variable'; components: ImpactedComponent[]; employeesAffected: number; scope: 'TENANT' }
 export interface PayrollRun {
 	id: string; year: number; month: number; status: 'DRAFT' | 'LOCKED'; standardDays: number; varianceThreshold: number;
 	employeeCount: number; errorCount: number; flaggedCount: number; totalGross: number; totalDeductions: number; totalNet: number;

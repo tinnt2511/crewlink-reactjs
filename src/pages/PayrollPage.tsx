@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { payrollApi, saveBlob } from '../api/operationsApi';
+import { formulaGraphApi, payrollApi, saveBlob } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { PERMISSIONS } from '../constants/permissions';
@@ -176,9 +176,58 @@ function ComponentsTab({ tenantId }: { tenantId: string }) {
 	</Flex>;
 }
 
+/**
+ * Phân tích tác động: chọn một biến hoặc thành phần để xem thay đổi nó ảnh hưởng thành phần nào (theo cấp phụ thuộc) và bao nhiêu nhân viên;
+ * kèm thứ tự tính hiện hành và cảnh báo nếu đồ thị phụ thuộc có vòng. Dữ liệu từ đồ thị nên có thể trễ vài giây sau khi sửa công thức.
+ */
+function ImpactTab({ tenantId }: { tenantId: string }) {
+	const [code, setCode] = useState<string>();
+	const components = useQuery({ queryKey: ['payroll-components', tenantId], queryFn: () => payrollApi.components(tenantId) });
+	const variables = useQuery({ queryKey: ['payroll-variables', tenantId], queryFn: () => payrollApi.variables(tenantId) });
+	const impact = useQuery({ queryKey: ['formula-impact', tenantId, code], queryFn: () => formulaGraphApi.impact(tenantId, code!), enabled: !!code });
+	const order = useQuery({ queryKey: ['formula-order', tenantId], queryFn: () => formulaGraphApi.order(tenantId), retry: false });
+	const cycles = useQuery({ queryKey: ['formula-cycles', tenantId], queryFn: () => formulaGraphApi.cycles(tenantId) });
+	const nameOf = (c: string) => components.data?.find(x => x.code === c)?.name ?? variables.data?.find(v => v.name === c)?.description ?? c;
+	const options = [
+		{ label: 'Thành phần lương', options: (components.data ?? []).map(c => ({ value: c.code, label: c.name })) },
+		{ label: 'Biến đầu vào', options: (variables.data ?? []).map(v => ({ value: v.name, label: v.description })) },
+	];
+	return <Flex vertical gap={16}>
+		{cycles.error ? <QueryError error={cycles.error} /> : (cycles.data?.length ?? 0) > 0
+			? <Alert type="error" showIcon title="Công thức đang tham chiếu vòng"
+				description={cycles.data!.map(c => <div key={c.path.join('>')}>{c.path.map(nameOf).join(' → ')}</div>)} />
+			: cycles.data && <Alert type="success" showIcon title="Không có vòng phụ thuộc giữa các thành phần lương" />}
+		<OperationCard title="Đổi gì thì ảnh hưởng gì">
+			<Flex vertical gap={12}>
+				<Select showSearch optionFilterProp="label" placeholder="Chọn thành phần hoặc biến đầu vào" style={{ maxWidth: 480 }} options={options}
+					loading={components.isLoading || variables.isLoading} value={code} onChange={setCode} />
+				{impact.error && <QueryError error={impact.error} />}
+				{impact.data && <>
+					<Descriptions size="small" bordered column={1} items={[
+						{ key: 'n', label: 'Thành phần bị ảnh hưởng', children: impact.data.components.length },
+						{ key: 'e', label: 'Nhân viên bị ảnh hưởng', children: `${impact.data.employeesAffected} (toàn bộ nhân viên đang làm việc của công ty)` }]} />
+					<Table size="small" rowKey="code" pagination={false} loading={impact.isFetching} dataSource={impact.data.components}
+						locale={{ emptyText: 'Không có thành phần nào phụ thuộc vào mục này' }}
+						columns={[{ title: 'Cấp phụ thuộc', dataIndex: 'depth', width: 140, render: d => d === 1 ? 'Trực tiếp' : `Gián tiếp (cấp ${d})` },
+							{ title: 'Thành phần', render: (_, c) => c.name ?? nameOf(c.code) },
+							{ title: 'Loại', render: (_, c) => c.kind ? <Tag>{KIND_LABEL[c.kind]}</Tag> : '—' }]} />
+				</>}
+			</Flex>
+		</OperationCard>
+		<OperationCard title="Thứ tự tính hiện hành">
+			{order.error ? <QueryError error={order.error} /> : <Table size="small" rowKey="code" pagination={false} loading={order.isLoading} dataSource={order.data?.order ?? []}
+				columns={[{ title: '#', width: 56, render: (_, __, i) => i + 1 }, { title: 'Thành phần', dataIndex: 'name' },
+					{ title: 'Loại', render: (_, s) => s.kind ? <Tag>{KIND_LABEL[s.kind]}</Tag> : '—' },
+					{ title: 'Dùng kết quả của', render: (_, s) => s.dependsOn.filter(d => components.data?.some(c => c.code === d)).map(nameOf).join(', ') || '—' }]} />}
+			{order.data && order.data.unresolvedReferences.length > 0 && <Alert style={{ marginTop: 12 }} type="warning" showIcon title="Có biến chưa xác định được nguồn" description={order.data.unresolvedReferences.join('; ')} />}
+		</OperationCard>
+	</Flex>;
+}
+
 export function PayrollPage() {
-	const options = useOperationOptions(); const [tenantId, setTenantId] = useState<string>();
+	const options = useOperationOptions(); const [tenantId, setTenantId] = useState<string>(); const { hasPermission } = useAuth();
 	return <><OperationHeader eyebrow="LƯƠNG" title="Bảng lương" description="Chạy lương từ bảng công đã chốt, cấu hình công thức theo phiên bản và giải thích từng dòng phiếu lương." />
 		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>
-		{tenantId && <Tabs items={[{ key: 'runs', label: 'Kỳ lương', children: <RunsTab tenantId={tenantId} /> }, { key: 'components', label: 'Thành phần & công thức', children: <ComponentsTab tenantId={tenantId} /> }]} />}</>;
+		{tenantId && <Tabs items={[{ key: 'runs', label: 'Kỳ lương', children: <RunsTab tenantId={tenantId} /> }, { key: 'components', label: 'Thành phần & công thức', children: <ComponentsTab tenantId={tenantId} /> },
+			...(hasPermission(PERMISSIONS.GRAPH_PAYROLL_QUERY) ? [{ key: 'impact', label: 'Phân tích tác động', children: <ImpactTab tenantId={tenantId} /> }] : [])]} />}</>;
 }
