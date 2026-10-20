@@ -1,0 +1,45 @@
+import { useQuery } from '@tanstack/react-query';
+import { Alert, Drawer, Skeleton, Tree, Typography } from 'antd';
+import type { DataNode } from 'antd/es/tree';
+import dayjs from 'dayjs';
+import { lineageApi } from '../api/operationsApi';
+import { punchDirectionLabel, punchSourceLabel, requestKindLabel } from '../constants/labels';
+import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
+import type { LineageNode, PayslipLine } from '../types/api';
+import { QueryError } from './QueryError';
+
+const text = (value: unknown) => (value == null ? '' : String(value));
+const day = (iso: unknown) => dayjs(text(iso)).format('DD/MM/YYYY');
+
+/** Mô tả một nút nguồn gốc bằng tiếng Việt; không hiển thị mã kỹ thuật. */
+function titleOf(node: LineageNode, line: PayslipLine): string {
+	const d = node.detail;
+	switch (node.kind) {
+		case 'PayslipLine': return `Dòng lương: ${line.componentName}`;
+		case 'FormulaVersion': return `Công thức (phiên bản ${text(d.version)}): ${text(d.formula)}`;
+		case 'TimesheetSnapshot': return `Bảng công tháng ${text(d.month)}/${text(d.year)} đã chốt`;
+		case 'DailyAttendance': return `Công ngày ${day(d.workDate)}`;
+		case 'PunchLog': return `Log chấm công ${punchDirectionLabel(text(d.direction)).toLowerCase()} lúc ${dayjs(text(d.occurredAt)).format('HH:mm DD/MM')} · ${punchSourceLabel(text(d.source))}`;
+		case 'Request': return `Đơn đã duyệt: ${requestKindLabel(text(d.kind))}`;
+		case 'Roster': return `Lịch phân ca ngày ${day(d.workDate)}`;
+		default: return node.kind;
+	}
+}
+
+const toTree = (node: LineageNode, line: PayslipLine): DataNode => ({ key: `${node.kind}:${node.id}`, title: titleOf(node, line), children: node.children.map(c => toTree(c, line)) });
+
+/**
+ * "Vì sao?": dòng lương này đến từ công thức nào, bảng công đã chốt nào, ngày công nào và log chấm công/đơn nào.
+ * Chỉ hiển thị nguồn gốc (khóa tham chiếu); số tiền của từng dòng lấy từ phiếu lương, không lưu trong đồ thị truy vết.
+ */
+export function PayslipLineageDrawer({ tenantId, line, mine, onClose }: { tenantId: string; line: PayslipLine; mine: boolean; onClose: () => void }) {
+	const size = useResponsiveDrawerSize('wide');
+	const lineage = useQuery({ queryKey: ['payslip-lineage', tenantId, line.id, mine], queryFn: () => lineageApi.ofLine(tenantId, line.id, mine), retry: false });
+	return <Drawer open title={`Vì sao: ${line.componentName}`} onClose={onClose} size={size}>
+		{lineage.isLoading ? <Skeleton active /> : lineage.error ? <QueryError error={lineage.error} /> : lineage.data && <>
+			<Typography.Paragraph type="secondary">Nguồn gốc của dòng lương này: công thức đã dùng, bảng công đã chốt và các ngày công, log chấm công, đơn đã duyệt tạo nên các giá trị đầu vào.</Typography.Paragraph>
+			{lineage.data.tree.children.length === 0 && <Alert type="info" showIcon title="Chưa có dữ liệu truy vết cho dòng này" />}
+			<Tree defaultExpandedKeys={[`PayslipLine:${lineage.data.tree.id}`]} treeData={[toTree(lineage.data.tree, line)]} selectable={false} />
+		</>}
+	</Drawer>;
+}

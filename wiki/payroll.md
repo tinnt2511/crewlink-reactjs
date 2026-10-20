@@ -4,14 +4,14 @@
 |---|---|
 | **Đường dẫn** | `/payroll` |
 | **Menu** | Hồ sơ & chấm công › Bảng lương |
-| **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR), `PAYROLL_EXPORT` (chỉ ADMIN, cho nút **Xuất chuyển khoản**) |
-| **Mã nguồn** | `src/pages/PayrollPage.tsx` (component con `RunsTab`, `ComponentsTab`, `PayslipLines` nằm cùng file) |
+| **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR), `PAYROLL_EXPORT` (chỉ ADMIN, cho nút **Xuất chuyển khoản**). Tab **Phân tích tác động** cần thêm `GRAPH_PAYROLL_QUERY` (ADMIN, HR); nút **Vì sao?** ở phiếu cần `GRAPH_LINEAGE_QUERY` (ADMIN, HR) |
+| **Mã nguồn** | `src/pages/PayrollPage.tsx` (component con `RunsTab`, `ComponentsTab`, `ImpactTab`, `PayslipLines` nằm cùng file; ngăn "Vì sao?" ở `src/components/PayslipLineageDrawer.tsx`) |
 | **Backend** | Module `payroll` — `src/main/java/vn/crewlink/payroll/README.md`, `docs/api-reference.md` |
 
 ## 1. Mục đích
-Page cho HR/kế toán chạy lương hằng tháng từ bảng công đã chốt, xem và giải thích từng phiếu lương, rồi khóa kỳ khi đã duyệt. Page cũng là nơi cấu hình các thành phần lương (lương theo công, phụ cấp, BHXH...) bằng công thức có phiên bản theo ngày hiệu lực. Có hai tab: **Kỳ lương** và **Thành phần & công thức**. Phiếu lương cá nhân của nhân viên xem ở page [my-payslips](./my-payslips.md).
+Page cho HR/kế toán chạy lương hằng tháng từ bảng công đã chốt, xem và giải thích từng phiếu lương, rồi khóa kỳ khi đã duyệt. Page cũng là nơi cấu hình các thành phần lương (lương theo công, phụ cấp, BHXH...) bằng công thức có phiên bản theo ngày hiệu lực. Có ba tab: **Kỳ lương**, **Thành phần & công thức** và **Phân tích tác động** (tab thứ ba chỉ hiện khi có quyền `GRAPH_PAYROLL_QUERY`). Phiếu lương cá nhân của nhân viên xem ở page [my-payslips](./my-payslips.md).
 
-Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
+Chọn **Công ty đang thao tác** ở đầu page trước; các tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
 
 ## 2. Nghiệp vụ và quy tắc
 **Chạy lương và kỳ lương**
@@ -35,6 +35,13 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 - **Biến hệ thống** hiển thị ở thẻ "Biến dùng được trong công thức" (lấy từ máy chủ). Theo README backend gồm: `luong_cb`, `phu_cap`, `cong_chuan`, `cong_thuc_te`, `gio_lam`, `ngay_giai_trinh`, `ngay_nghi_huong_luong`, `ngay_vang`, `gio_ot_thuong`, `gio_ot_nghi`, `gio_ot_le`, `gio_dem`, `phut_di_muon`, `phut_ve_som`, và `tl_bhxh_nv`, `tl_bhxh_dn` (hai biến sau chỉ có khi công ty đã nhập tham số pháp lý BHXH tương ứng; thiếu thì phiếu liên quan thành `ERROR`).
 - **Phiên bản có ngày hiệu lực**: sửa công thức = thêm phiên bản mới, không ghi đè. Ngày hiệu lực phải sau phiên bản hiện tại (409 "Ngày hiệu lực phải sau phiên bản hiện tại"), phiên bản cũ được đóng lại và vẫn giữ để tính lại kỳ lịch sử.
 - **Bộ mẫu chuẩn** (lương theo công, phụ cấp, OT 150/200/300%, phụ cấp đêm, BHXH) chỉ áp được khi công ty chưa có thành phần nào (409 "Công ty đã có thành phần lương; không áp bộ mẫu").
+
+**Phân tích tác động và thứ tự tính (đồ thị)**
+- Dữ liệu lấy từ đồ thị Neo4j, được cập nhật từ các thay đổi công thức qua sự kiện; sau khi sửa công thức có thể trễ vài giây mới thấy.
+- Chọn một **thành phần lương** hoặc một **biến đầu vào** để xem những thành phần nào phụ thuộc vào nó, trực tiếp hay gián tiếp (bảng **Cấp phụ thuộc**), và số nhân viên bị ảnh hưởng. Hiện thành phần áp cho cả công ty nên số nhân viên là toàn bộ nhân viên đang làm việc.
+- **Thứ tự tính hiện hành** là thứ tự engine lương sẽ tính các thành phần (thành phần được dùng đến luôn tính trước), theo phiên bản công thức đang hiệu lực hôm nay.
+- Thẻ đỏ/xanh ở đầu tab cho biết đồ thị phụ thuộc có **vòng** hay không. Khi lưu công thức, hệ thống đã chặn vòng lặp (400), nên thẻ đỏ chỉ xuất hiện nếu dữ liệu đồ thị bị lệch.
+- **Vì sao?** (ngăn chi tiết phiếu, cần `GRAPH_LINEAGE_QUERY`): với mỗi dòng lương cho biết công thức và phiên bản đã dùng, bảng công tháng đã chốt, các ngày công, log chấm công và đơn đã duyệt tạo nên giá trị đầu vào. Chỉ hiển thị nguồn gốc, số tiền vẫn lấy từ phiếu. Chỉ có với kỳ **đã khóa** (đồ thị truy vết được dựng lúc khóa kỳ).
 
 ### File chuyển khoản lương
 - Chỉ xuất cho kỳ **đã khóa**; kỳ nháp bị máy chủ từ chối (409) vì còn đổi được.
@@ -76,6 +83,16 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 3. Nếu có cảnh báo "N người bị loại khỏi file", xem bảng lý do: "Chưa có tài khoản nhận lương chính" (bổ sung ở trang Hồ sơ Nhân viên rồi xuất lại) hoặc "Thực lĩnh không dương".
 4. Bấm **Tải Excel** hoặc **Tải CSV** (đều bị tắt khi không có ai được chi). File đặt tên `chuyen-khoan-luong-<MM-YYYY>.xlsx|csv`.
 
+### 3.7. Xem tác động của một thay đổi và thứ tự tính
+1. Mở tab **Phân tích tác động** (cần `GRAPH_PAYROLL_QUERY`).
+2. Chọn **thành phần hoặc biến đầu vào** ở ô "Chọn thành phần hoặc biến đầu vào" (gõ tên để tìm). Bảng hiện các thành phần bị ảnh hưởng theo cấp phụ thuộc ("Trực tiếp" hoặc "Gián tiếp (cấp N)") và số nhân viên bị ảnh hưởng.
+3. Xem **Thứ tự tính hiện hành** để biết thành phần nào được tính trước/sau và nó dùng kết quả của thành phần nào.
+
+### 3.8. Hỏi "Vì sao?" cho một dòng lương
+1. Ở tab **Kỳ lương**, chọn kỳ **đã khóa**, mở phiếu của một nhân viên (khung **Giải thích phiếu lương**).
+2. Bấm **Vì sao?** ở dòng cần hỏi. Ngăn bên phải hiển thị cây nguồn gốc: công thức (phiên bản), bảng công tháng, các ngày công, log chấm công (Vào/Ra, giờ, nguồn), đơn đã duyệt và lịch phân ca.
+3. Dòng chỉ dùng lương cơ bản, phụ cấp hoặc tham số pháp lý chỉ có nhánh công thức (không có bảng công).
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -89,6 +106,9 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 | 409 "Kỳ lương đã khóa" | Thao tác trên kỳ đã khóa | Không thực hiện được |
 | Nhãn cam **Lệch** | Thực lĩnh chênh quá ngưỡng so với tháng trước | Kiểm tra lương, công; có thể hợp lệ |
 | 403 | Thiếu quyền (ví dụ HR bấm khóa) | Nhờ ADMIN |
+| Thẻ đỏ "Công thức đang tham chiếu vòng" (tab Phân tích tác động) | Đồ thị phụ thuộc có vòng, dữ liệu đồ thị lệch | Báo quản trị kiểm tra công thức và đối soát đồ thị |
+| "Không tìm thấy dòng lương trong đồ thị truy vết" (Vì sao?) | Kỳ chưa khóa, hoặc kỳ khóa trước khi có tính năng truy vết, hoặc đồ thị chưa kịp cập nhật | Chờ vài giây; kỳ cũ cần quản trị phát lại sự kiện khóa kỳ |
+| 503 ở tab Phân tích tác động hoặc Vì sao? | Dịch vụ đồ thị tạm thời không khả dụng; chạy lương vẫn bình thường | Thử lại sau |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
@@ -105,6 +125,10 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 | Biến dùng được | `GET /api/payroll/tenants/{tenantId}/variables` |
 | Xem trước file chuyển khoản | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/bank-file/preview` |
 | Tải file chuyển khoản | `GET /api/payroll/tenants/{tenantId}/runs/{runId}/bank-file?format=xlsx\|csv` |
+| Phân tích tác động của biến/thành phần | `GET /api/graph/tenants/{tenantId}/payroll/impact?code=` |
+| Thứ tự tính hiện hành | `GET /api/graph/tenants/{tenantId}/payroll/order` |
+| Kiểm tra vòng phụ thuộc | `GET /api/graph/tenants/{tenantId}/payroll/cycles` |
+| Vì sao? (nguồn gốc một dòng lương) | `GET /api/graph/tenants/{tenantId}/payslip-lines/{lineId}/lineage` |
 
 ## 6. Giới hạn đã biết
 - Chưa hỗ trợ (backend ghi là cố ý chưa làm): lương khoán theo sản phẩm, truy thu/truy lĩnh/tạm ứng/lương tháng 13, gán thành phần theo nhóm hoặc vị trí.
@@ -116,8 +140,13 @@ Chọn **Công ty đang thao tác** ở đầu page trước; hai tab chỉ hi�
 - Chưa kiểm chứng trên môi trường chạy thật: danh sách đầy đủ biến hệ thống hiển thị trên giao diện (lấy động từ máy chủ) và thông điệp lỗi chính xác của từng ca `ERROR`.
 - Nút **Phiên bản mới** và form tạo thành phần chỉ hiện khi có `PAYROLL_CONFIGURE`; ràng buộc 400 cho công thức sai do máy chủ trả, giao diện chỉ hiển thị thông điệp.
 
+- Phân tích tác động: số nhân viên bị ảnh hưởng là toàn công ty (chưa có chính sách gán thành phần theo nhóm); `impact` và vòng chỉ phản ánh phiên bản công thức mới nhất, chỉ thứ tự tính theo ngày (hôm nay). Chưa chọn được ngày trên giao diện.
+- "Vì sao?": kỳ lương khóa trước khi có tính năng chưa có dữ liệu truy vết; liên kết ngày công → log/đơn được dựng lại từ bảng công đã chốt (không phải bản ghi lúc tính công); hồ sơ lương và tham số pháp lý chưa là một nhánh trong cây.
+- Chưa kiểm chứng trên trình duyệt với backend thật: tab Phân tích tác động và ngăn Vì sao?.
+
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Thêm nút **Xuất chuyển khoản** (xem trước người bị loại, tải Excel/CSV, quyền `PAYROLL_EXPORT`); báo cáo chi phí/BHXH chuyển sang trang Báo cáo | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
+| 2026-10-20 | Thêm tab **Phân tích tác động** (tác động của biến/thành phần, thứ tự tính, cảnh báo vòng) và nút **Vì sao?** ở phiếu lương (nguồn gốc dòng lương) | [#19](https://github.com/SiteForceOS/crewlink-reactjs/pull/19), [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |

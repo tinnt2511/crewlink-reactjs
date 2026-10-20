@@ -11,6 +11,12 @@ export const statusLabel = make({
 
 export const punchDirectionLabel = make({ IN: 'Vào', OUT: 'Ra' });
 export const punchSourceLabel = make({ FACE: 'Khuôn mặt', WIFI: 'Wifi', QR: 'Mã QR', DEVICE: 'Máy chấm công', MANUAL: 'Nhập tay', GPS: 'Định vị GPS', WEB: 'Chấm trên web' });
+/** Loại đơn nghỉ/đơn từ (kèm giải trình quên chấm công) trong cây nguồn gốc dòng lương. */
+export const requestKindLabel = make({
+	ANNUAL: 'Phép năm', UNPAID: 'Nghỉ không lương', STATUTORY: 'Nghỉ chế độ', BUSINESS_TRIP: 'Công tác', OVERTIME: 'Làm thêm', LATE: 'Đi muộn có đơn',
+	EARLY: 'Về sớm có đơn', EXPLANATION: 'Giải trình quên chấm công',
+});
+
 export const fileKindLabel = make({ AVATAR: 'Ảnh đại diện', DOCUMENT: 'Tài liệu', CONTRACT: 'Hợp đồng', MEDIA_IMAGE: 'Hình ảnh', MEDIA_VIDEO: 'Video' });
 
 export const auditActionLabel = make({

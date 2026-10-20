@@ -9,6 +9,8 @@ import { QueryError } from '../components/QueryError';
 import { PERMISSIONS } from '../constants/permissions';
 import { useCompanyState } from '../hooks/useCompany';
 import { useOperationOptions } from '../hooks/useOperationOptions';
+import { PayslipLineageDrawer } from '../components/PayslipLineageDrawer';
+import type { PayslipLine } from '../types/api';
 import { PayslipLines } from './PayrollPage';
 
 /**
@@ -20,8 +22,11 @@ export function MyPayslipsPage() {
 	const [tenantId, setTenantId] = useCompanyState();
 	const [year, setYear] = useState(dayjs().year());
 	const [employeeId, setEmployeeId] = useState<string>();
+	const [whyLine, setWhyLine] = useState<PayslipLine>();
 	const canViewOthers = hasPermission(PERMISSIONS.PAYROLL_READ);
 	const viewingOther = canViewOthers && !!employeeId && employeeId !== options.selfEmployeeId;
+	// Xem phiếu của chính mình dùng đường dẫn riêng; phiếu người khác cần quyền truy vết của HR/kiểm toán.
+	const canWhy = viewingOther ? hasPermission(PERMISSIONS.GRAPH_LINEAGE_QUERY) : hasPermission(PERMISSIONS.GRAPH_LINEAGE_SELF);
 	const slips = useQuery({
 		queryKey: ['my-payslips', tenantId, viewingOther ? employeeId : 'self', year],
 		queryFn: () => viewingOther ? payrollApi.ofEmployee(tenantId!, employeeId!, year) : payrollApi.mine(tenantId!, year),
@@ -34,6 +39,7 @@ export function MyPayslipsPage() {
 			<div><Typography.Text strong>Năm</Typography.Text><br /><DatePicker picker="year" allowClear={false} value={dayjs().year(year)} onChange={d => d && setYear(d.year())} /></div>
 		</Flex>
 		<OperationCard>{slips.error ? <QueryError error={slips.error} /> : !slips.data?.length ? <Empty description="Chưa có phiếu lương đã khóa" /> :
-			<Collapse items={slips.data.map(s => ({ key: s.runId, label: `Tháng ${s.month}/${s.year} — thực lĩnh ${Number(s.summary.net).toLocaleString('vi-VN')}`, children: <PayslipLines lines={s.lines} /> }))} />}
-		</OperationCard></>;
+			<Collapse items={slips.data.map(s => ({ key: s.runId, label: `Tháng ${s.month}/${s.year} — thực lĩnh ${Number(s.summary.net).toLocaleString('vi-VN')}`, children: <PayslipLines lines={s.lines} onWhy={canWhy ? setWhyLine : undefined} /> }))} />}
+		</OperationCard>
+		{whyLine && tenantId && <PayslipLineageDrawer tenantId={tenantId} line={whyLine} mine={!viewingOther} onClose={() => setWhyLine(undefined)} />}</>;
 }

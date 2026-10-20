@@ -372,9 +372,11 @@ export interface PayslipRow {
 	note: string | null; gross: number; deductions: number; net: number; previousNet: number | null; variancePercent: number | null; flagged: boolean;
 }
 export interface PayslipLine {
-	componentCode: string; componentName: string; kind: 'EARNING' | 'DEDUCTION' | 'INFO'; value: number;
+	id: string; componentCode: string; componentName: string; kind: 'EARNING' | 'DEDUCTION' | 'INFO'; value: number;
 	formula: string; formulaVersion: number; inputs: Record<string, string>;
 }
+export interface LineageNode { kind: string; id: string; detail: Record<string, string | number | null>; children: LineageNode[] }
+export interface PayslipLineLineage { lineId: string; employeeId: string; componentCode: string; formulaVersion: number; runId: string | null; year: number | null; month: number | null; depth: number; tree: LineageNode }
 export interface PayslipDetail { runId: string; year: number; month: number; runStatus: string; summary: PayslipRow; lines: PayslipLine[] }
 
 

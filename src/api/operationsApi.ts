@@ -353,6 +353,12 @@ export const zkApi = {
 	reprocess: async (tenantId: string) => (await httpClient.post<{ accepted: number }>(`/integrations/tenants/${tenantId}/zk/events/reprocess`)).data,
 };
 
+/** Cây nguồn gốc ("Vì sao?") của một dòng phiếu lương: `mine` dùng đường dẫn của chính nhân viên, ngược lại dùng quyền HR/kiểm toán. */
+export const lineageApi = {
+	ofLine: async (tenantId: string, lineId: string, mine: boolean) =>
+		(await httpClient.get<import('../types/api').PayslipLineLineage>(`/graph/tenants/${tenantId}${mine ? '/me' : ''}/payslip-lines/${lineId}/lineage`)).data,
+};
+
 /** Phân tích đồ thị công thức lương (read model Neo4j): thứ tự tính, vòng lặp, tác động của một biến/thành phần. */
 export const formulaGraphApi = {
 	order: async (tenantId: string, date?: string) => (await httpClient.get<import('../types/api').FormulaOrder>(`/graph/tenants/${tenantId}/payroll/order`, { params: { date } })).data,

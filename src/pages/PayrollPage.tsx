@@ -7,6 +7,7 @@ import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
 import { PERMISSIONS } from '../constants/permissions';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
+import { PayslipLineageDrawer } from '../components/PayslipLineageDrawer';
 import { QueryError } from '../components/QueryError';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
@@ -16,12 +17,13 @@ import type { PayrollComponent, PayrollRun, PayslipLine, PayslipRow } from '../t
 const KIND_LABEL: Record<string, string> = { EARNING: 'Thu nhập', DEDUCTION: 'Khấu trừ', INFO: 'Hiển thị' };
 const money = (value: number | null | undefined) => value == null ? '—' : Number(value).toLocaleString('vi-VN');
 
-export function PayslipLines({ lines }: { lines: PayslipLine[] }) {
+export function PayslipLines({ lines, onWhy }: { lines: PayslipLine[]; onWhy?: (line: PayslipLine) => void }) {
 	return <Table<PayslipLine> rowKey="componentCode" size="small" pagination={false} dataSource={lines} columns={[
 		{ title: 'Thành phần', render: (_, l) => <><div>{l.componentName}</div><Tag>{KIND_LABEL[l.kind]}</Tag></> },
 		{ title: 'Công thức (v)', render: (_, l) => <Typography.Text code>{l.formula} · v{l.formulaVersion}</Typography.Text> },
 		{ title: 'Giá trị đầu vào', render: (_, l) => Object.entries(l.inputs).map(([k, v]) => <div key={k}><Typography.Text type="secondary">{k}</Typography.Text> = {Number(v).toLocaleString('vi-VN')}</div>) },
 		{ title: 'Số tiền', align: 'right', render: (_, l) => <strong>{money(l.value)}</strong> },
+		...(onWhy ? [{ title: '', render: (_: unknown, l: PayslipLine) => <Button size="small" onClick={() => onWhy(l)}>Vì sao?</Button> }] : []),
 	]} />;
 }
 
@@ -53,7 +55,7 @@ function BankFileModal({ tenantId, run, onClose }: { tenantId: string; run: Payr
 function RunsTab({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
 	const [runId, setRunId] = useState<string>(); const [employeeId, setEmployeeId] = useState<string>();
-	const [warnings, setWarnings] = useState<string[]>([]); const [bankRun, setBankRun] = useState<PayrollRun>();
+	const [warnings, setWarnings] = useState<string[]>([]); const [bankRun, setBankRun] = useState<PayrollRun>(); const [whyLine, setWhyLine] = useState<PayslipLine>();
 	const drawerSize = useResponsiveDrawerSize('wide');
 	const runs = useQuery({ queryKey: ['payroll-runs', tenantId], queryFn: () => payrollApi.runs(tenantId) });
 	const slips = useQuery({ queryKey: ['payroll-slips', tenantId, runId], queryFn: () => payrollApi.payslips(tenantId, runId!), enabled: !!runId });
@@ -116,10 +118,11 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ label: 'Thu nhập', children: money(detail.data.summary.gross) }, { label: 'Khấu trừ', children: money(detail.data.summary.deductions) },
 					{ label: 'Thực lĩnh', children: <strong>{money(detail.data.summary.net)}</strong> },
 				]} />
-				<PayslipLines lines={detail.data.lines} />
+				<PayslipLines lines={detail.data.lines} onWhy={hasPermission(PERMISSIONS.GRAPH_LINEAGE_QUERY) ? setWhyLine : undefined} />
 			</>}
 		</Drawer>
 		{bankRun && <BankFileModal tenantId={tenantId} run={bankRun} onClose={() => setBankRun(undefined)} />}
+		{whyLine && <PayslipLineageDrawer tenantId={tenantId} line={whyLine} mine={false} onClose={() => setWhyLine(undefined)} />}
 	</Flex>;
 }
 
