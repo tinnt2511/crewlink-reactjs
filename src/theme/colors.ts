@@ -21,6 +21,7 @@ export const COLORS = {
 		light: '#def8ed',
 		dark: '#065f46',
 		border: '#a7f3d0',
+		soft: '#ecfdf5',
 	},
 
 	// Backgrounds & Surfaces
@@ -31,6 +32,7 @@ export const COLORS = {
 		header: '#ffffff',
 		muted: '#f3f4f6',
 		darkSidebar: '#18181b',
+		tint: '#fafcfb',
 	},
 
 	// Borders
@@ -47,6 +49,14 @@ export const COLORS = {
 		secondary: '#4b5563',
 		muted: '#9ca3af',
 		inverse: '#ffffff',
+	},
+
+	// Text on dark surfaces (login hero)
+	onDark: {
+		main: '#fafafa',
+		subtle: '#e4e4e7',
+		secondary: '#a1a1aa',
+		muted: '#71717a',
 	},
 
 	// Functional Statuses

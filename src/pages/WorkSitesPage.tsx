@@ -33,6 +33,7 @@ import type {
 	WorkSiteResponse,
 } from '../types/api';
 import { PageHeader } from '../layout/PageHeader';
+import { COLORS } from '../theme/colors';
 
 export function WorkSitesPage() {
 	const queryClient = useQueryClient();
@@ -141,10 +142,10 @@ export function WorkSitesPage() {
 			key: 'name',
 			render: (text: string, record: WorkSiteResponse) => (
 				<Space direction="vertical" size={2}>
-					<span style={{ fontWeight: 600, color: '#0f172a', fontSize: 14 }}>{text}</span>
+					<span style={{ fontWeight: 600, color: COLORS.text.main, fontSize: 14 }}>{text}</span>
 					{record.address && (
 						<Typography.Text type="secondary" style={{ fontSize: 13 }}>
-							<EnvironmentOutlined style={{ marginRight: 6, color: '#ef4444' }} />
+							<EnvironmentOutlined style={{ marginRight: 6, color: COLORS.status.error }} />
 							{record.address}
 						</Typography.Text>
 					)}
@@ -187,7 +188,7 @@ export function WorkSitesPage() {
 				<Badge
 					status={val === 'ACTIVE' ? 'success' : 'default'}
 					text={
-						<span style={{ fontWeight: 600, color: val === 'ACTIVE' ? '#059669' : '#64748b' }}>
+						<span style={{ fontWeight: 600, color: val === 'ACTIVE' ? COLORS.status.success : COLORS.text.secondary }}>
 							{val === 'ACTIVE' ? 'Đang hoạt động' : 'Tạm dừng'}
 						</span>
 					}

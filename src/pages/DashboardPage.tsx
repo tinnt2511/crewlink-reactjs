@@ -50,7 +50,7 @@ export function DashboardPage() {
 			{/* Light Swiss Minimalist Welcome Hero Card */}
 			<div
 				style={{
-					background: `linear-gradient(135deg, #ffffff 0%, #fafcfb 60%, ${COLORS.primary.light} 100%)`,
+					background: `linear-gradient(135deg, ${COLORS.bg.card} 0%, ${COLORS.bg.tint} 60%, ${COLORS.primary.light} 100%)`,
 					borderRadius: 14,
 					padding: '28px 32px',
 					border: `1px solid ${COLORS.border.default}`,
