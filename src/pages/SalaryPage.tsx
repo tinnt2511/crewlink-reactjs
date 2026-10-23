@@ -41,7 +41,7 @@ export function SalaryPage() {
 		<OperationCard title="Nhân viên và mức lương hiện tại">
 			<QueryError error={employees.error ?? current.error} retry={() => { employees.refetch(); current.refetch(); }} />
 			<Flex justify="space-between" gap={12} wrap style={{ marginBottom: 12 }}>
-				<Input.Search allowClear placeholder="Tìm theo mã hoặc họ tên..." style={{ width: 300 }} onChange={e => setKeyword(e.target.value)} />
+				<Input.Search allowClear placeholder="Tìm theo mã hoặc họ tên…" style={{ width: 300 }} onChange={e => setKeyword(e.target.value)} />
 				<Select value={onlyMissing ? 'missing' : 'all'} onChange={v => setOnlyMissing(v === 'missing')} style={{ width: 220 }}
 					options={[{ value: 'all', label: 'Tất cả nhân viên' }, { value: 'missing', label: 'Chưa có hồ sơ lương' }]} />
 			</Flex>

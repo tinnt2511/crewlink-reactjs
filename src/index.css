@@ -79,7 +79,7 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   border-radius: var(--radius-md) !important;
   border: 1px solid var(--color-border) !important;
   box-shadow: var(--shadow-xs) !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .ant-card:not(.ant-card-bordered) {
@@ -134,7 +134,7 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   border-radius: var(--radius-sm) !important;
   font-weight: 500 !important;
   letter-spacing: -0.01em;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .ant-btn-primary {
@@ -153,10 +153,10 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
 .ant-input, .ant-input-affix-wrapper, .ant-select-selector, .ant-picker {
   border-radius: var(--radius-sm) !important;
   border-color: var(--color-border) !important;
-  transition: all 0.2s ease !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-.ant-input:focus, .ant-input-affix-wrapper:focus, .ant-input-affix-wrapper-focused, .ant-select-focused .ant-select-selector, .ant-picker-focused {
+.ant-input:focus-visible, .ant-input-affix-wrapper:focus-visible, .ant-input-affix-wrapper-focused, .ant-select-focused .ant-select-selector, .ant-picker-focused {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 3px var(--color-primary-glow) !important;
 }
@@ -193,13 +193,24 @@ h1, h2, h3, h4, h5, h6, .ant-typography h1, .ant-typography h2, .ant-typography 
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Sider Trigger Polish */
 .ant-layout-sider-trigger {
   background: var(--color-bg-sidebar) !important;
   color: var(--color-text-secondary) !important;
   border-top: 1px solid var(--color-border) !important;
   border-right: 1px solid var(--color-border) !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
 }
 
 .ant-layout-sider-trigger:hover {

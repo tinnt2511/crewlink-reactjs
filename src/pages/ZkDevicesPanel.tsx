@@ -13,6 +13,7 @@ import { QueryError } from '../components/QueryError';
 import type { ZkDevice, ZkEvent, ZkPin } from '../types/api';
 
 const RESULT: Record<string, { label: string; color: string }> = { ACCEPTED: { label: 'Đã nhận', color: 'green' }, UNMATCHED: { label: 'Chưa gắn PIN', color: 'gold' }, REJECTED: { label: 'Bị từ chối', color: 'red' } };
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 /** Quản trị máy chấm công ZKTeco (giao thức push ADMS): đăng ký máy, gắn PIN với nhân viên và xử lý log chưa khớp. */
 export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {
@@ -42,7 +43,7 @@ export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {
 				{ title: 'Serial', dataIndex: 'serialNumber' }, { title: 'Tên', dataIndex: 'name' },
 				{ title: 'Công trình', render: (_, d) => sites.data?.find(s => s.id === d.workSiteId)?.name ?? d.workSiteId },
 				{ title: 'Chiều vào/ra', render: (_, d) => d.directionMode === 'STATUS' ? 'Theo mã máy' : 'Tự đảo chiều' },
-				{ title: 'Kết nối', render: (_, d) => <Space orientation="vertical" size={0}><Tag color={d.online ? 'green' : 'red'}>{d.online ? 'Đang kết nối' : 'Mất kết nối'}</Tag><Typography.Text type="secondary" style={{ fontSize: 11 }}>{d.lastSeenAt ? new Date(d.lastSeenAt).toLocaleString('vi-VN') : 'Chưa từng kết nối'}</Typography.Text></Space> },
+				{ title: 'Kết nối', render: (_, d) => <Space orientation="vertical" size={0}><Tag color={d.online ? 'green' : 'red'}>{d.online ? 'Đang kết nối' : 'Mất kết nối'}</Tag><Typography.Text type="secondary" style={{ fontSize: 11 }}>{d.lastSeenAt ? dateTimeFormatter.format(new Date(d.lastSeenAt)) : 'Chưa từng kết nối'}</Typography.Text></Space> },
 				{ title: 'IP cho phép', render: (_, d) => d.allowedIps ?? <Tag>Không giới hạn</Tag> },
 				{ title: 'Bật', render: (_, d) => <Popconfirm title={d.enabled ? 'Tắt máy này?' : 'Bật lại máy?'} onConfirm={() => toggle.mutate(d)}><Switch checked={d.enabled} /></Popconfirm> },
 			]} />
@@ -76,7 +77,7 @@ export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {
 			</Flex>
 			<QueryError error={events.error} retry={() => events.refetch()} />
 			<Table<ZkEvent> rowKey="id" size="small" loading={events.isLoading} dataSource={events.data ?? []} pagination={{ pageSize: 15 }} scroll={{ x: 760 }} columns={[
-				{ title: 'Thời điểm', render: (_, e) => new Date(e.occurredAt).toLocaleString('vi-VN') }, { title: 'PIN', dataIndex: 'pin' },
+				{ title: 'Thời điểm', render: (_, e) => dateTimeFormatter.format(new Date(e.occurredAt)) }, { title: 'PIN', dataIndex: 'pin' },
 				{ title: 'Nhân viên', render: (_, e) => e.employeeId ? employeeLabel(e.employeeId) : '—' },
 				{ title: 'Mã máy', render: (_, e) => `${e.statusCode} / ${e.verifyMode}` },
 				{ title: 'Kết quả', render: (_, e) => <Tag color={RESULT[e.result].color}>{RESULT[e.result].label}</Tag> },

@@ -11,6 +11,8 @@ import { useAuth } from '../auth/AuthContext';
 import { FEATURES } from '../config/features';
 import type { Kiosk, KioskWithKey, SiteWifi } from '../types/api';
 
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
+
 /** HR cấu hình Wifi chấm công theo công trình và kiosk QR động (AT-03). */
 export function SiteChannelsTab({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
@@ -51,7 +53,7 @@ export function SiteChannelsTab({ tenantId }: { tenantId: string }) {
 				<QueryError error={kiosks.error} retry={() => kiosks.refetch()} />
 				<Table<Kiosk> rowKey="id" size="small" loading={kiosks.isLoading} dataSource={kiosks.data ?? []} pagination={false} scroll={{ x: 720 }} columns={[
 					{ title: 'Tên', dataIndex: 'name' }, { title: 'Công trình', render: (_, k) => siteName(k.workSiteId) },
-					{ title: 'Kết nối', render: (_, k) => <Tag color={k.online ? 'green' : 'default'}>{k.online ? 'Đang hiển thị' : k.lastSeenAt ? `Lần cuối ${new Date(k.lastSeenAt).toLocaleString('vi-VN')}` : 'Chưa kết nối'}</Tag> },
+					{ title: 'Kết nối', render: (_, k) => <Tag color={k.online ? 'green' : 'default'}>{k.online ? 'Đang hiển thị' : k.lastSeenAt ? `Lần cuối ${dateTimeFormatter.format(new Date(k.lastSeenAt))}` : 'Chưa kết nối'}</Tag> },
 					{ title: 'Bật', render: (_, k) => <Switch checked={k.enabled} onChange={() => toggle.mutate(k)} /> },
 					{ title: '', render: (_, k) => <Popconfirm title="Cấp key mới?" description="Key cũ và mọi mã QR đang hiển thị mất hiệu lực ngay; phải nhập key mới trên thiết bị kiosk." onConfirm={() => rotate.mutate(k.id)}><Button size="small">Xoay key</Button></Popconfirm> }]} />
 				<Form layout="inline" style={{ marginTop: 12, rowGap: 8 }} onFinish={create.mutate}>

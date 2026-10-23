@@ -164,7 +164,7 @@ export function EmployeeReassignPage() {
 							>
 								<Select
 									showSearch
-									placeholder="Tìm theo tên, mã NV, số điện thoại..."
+									placeholder="Tìm theo tên, mã NV, số điện thoại…"
 									loading={loadingEmployees}
 									optionFilterProp="label"
 									options={employees.map((e) => ({
@@ -321,7 +321,7 @@ export function EmployeeReassignPage() {
 							<Form.Item label={<span style={{ fontWeight: 600 }}>Lý do / Quyết định điều động</span>} name="reason">
 								<Input.TextArea
 									rows={3}
-									placeholder="VD: Điều động theo Quyết định số 45/QĐ-TCCB ngày 15/09/2026..."
+									placeholder="VD: Điều động theo Quyết định số 45/QĐ-TCCB ngày 15/09/2026…"
 									maxLength={500}
 									showCount
 								/>

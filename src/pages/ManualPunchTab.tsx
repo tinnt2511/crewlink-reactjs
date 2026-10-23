@@ -9,6 +9,7 @@ import { QueryError } from '../components/QueryError';
 import { punchSourceLabel } from '../constants/labels';
 
 const DIRECTION = { IN: 'Vào', OUT: 'Ra' } as const;
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 /**
  * HR nhập/sửa/hủy log chấm công (AT-08). Log gốc không bị xóa: hủy là bản ghi riêng, sửa = hủy + log mới;
@@ -44,7 +45,7 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 		{employeeId && <OperationCard title="Log chấm công trong khoảng đã chọn">
 			<QueryError error={punches.error} retry={() => punches.refetch()} />
 			<Table<Punch> rowKey="id" size="small" dataSource={punches.data ?? []} pagination={{ pageSize: 10 }} columns={[
-				{ title: 'Thời điểm', render: (_, p) => new Date(p.occurredAt).toLocaleString('vi-VN') },
+				{ title: 'Thời điểm', render: (_, p) => dateTimeFormatter.format(new Date(p.occurredAt)) },
 				{ title: 'Chiều', render: (_, p) => <Tag>{DIRECTION[p.direction]}</Tag> },
 				{ title: 'Nguồn', render: (_, p) => <Tag color={p.source === 'MANUAL' ? 'orange' : undefined}>{punchSourceLabel(p.source)}</Tag> },
 				{ title: '', render: (_, p) => <Flex gap={8}><Button size="small" onClick={() => { setEditing({ punch: p, kind: 'correct' }); editForm.setFieldsValue({ direction: p.direction, occurredAt: dayjs(p.occurredAt) }); }}>Sửa</Button><Button size="small" danger onClick={() => setEditing({ punch: p, kind: 'void' })}>Hủy</Button></Flex> },
@@ -53,9 +54,9 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 		<OperationCard title="Lịch sử điều chỉnh">
 			<QueryError error={history.error} retry={() => history.refetch()} />
 			<Table<PunchAdjustment> rowKey={r => `${r.kind}-${r.punchId}`} size="small" loading={history.isLoading} dataSource={history.data ?? []} pagination={{ pageSize: 10 }} scroll={{ x: 720 }} columns={[
-				{ title: 'Khi', render: (_, r) => new Date(r.at).toLocaleString('vi-VN') },
+				{ title: 'Khi', render: (_, r) => dateTimeFormatter.format(new Date(r.at)) },
 				{ title: 'Loại', render: (_, r) => r.kind === 'MANUAL' ? <Tag color="orange">{r.replacesPunchId ? 'Log thay thế' : 'Nhập tay'}</Tag> : <Tag color="red">Hủy log</Tag> },
-				{ title: 'Log', render: (_, r) => `${DIRECTION[r.direction]} ${new Date(r.occurredAt).toLocaleString('vi-VN')}` },
+				{ title: 'Log', render: (_, r) => `${DIRECTION[r.direction]} ${dateTimeFormatter.format(new Date(r.occurredAt))}` },
 				{ title: 'Lý do', dataIndex: 'reason' }, { title: 'Người thực hiện', dataIndex: 'byUserId' }]} />
 		</OperationCard>
 		<Modal open={!!editing} onCancel={() => setEditing(undefined)} onOk={() => editForm.submit()} confirmLoading={change.isPending} okButtonProps={{ danger: editing?.kind === 'void' }}

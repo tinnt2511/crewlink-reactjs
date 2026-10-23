@@ -11,7 +11,8 @@ import { QueryError } from '../components/QueryError';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import type { BhxhRow, PayrollCostRow, WorkforceCountRow, WorkforceMonthRow } from '../types/api';
 
-const money = (value: number | null | undefined) => value == null ? '—' : Number(value).toLocaleString('vi-VN');
+const numberFormatter = new Intl.NumberFormat(undefined);
+const money = (value: number | null | undefined) => value == null ? '—' : numberFormatter.format(Number(value));
 const period = (r: { month: number; year: number }) => `${String(r.month).padStart(2, '0')}/${r.year}`;
 
 function WorkforceTab({ tenantId }: { tenantId: string }) {

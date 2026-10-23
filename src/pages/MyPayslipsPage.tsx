@@ -13,6 +13,8 @@ import { PayslipLineageDrawer } from '../components/PayslipLineageDrawer';
 import type { PayslipLine } from '../types/api';
 import { PayslipLines } from './PayrollPage';
 
+const numberFormatter = new Intl.NumberFormat(undefined);
+
 /**
  * Mặc định tự tải phiếu lương của người đăng nhập, theo công ty của nhân viên đó.
  * Người có PAYROLL_READ được thêm bộ lọc Công ty và Nhân viên để xem phiếu của người khác.
@@ -39,7 +41,7 @@ export function MyPayslipsPage() {
 			<div><Typography.Text strong>Năm</Typography.Text><br /><DatePicker picker="year" allowClear={false} value={dayjs().year(year)} onChange={d => d && setYear(d.year())} /></div>
 		</Flex>
 		<OperationCard>{slips.error ? <QueryError error={slips.error} /> : !slips.data?.length ? <Empty description="Chưa có phiếu lương đã khóa" /> :
-			<Collapse items={slips.data.map(s => ({ key: s.runId, label: `Tháng ${s.month}/${s.year} — thực lĩnh ${Number(s.summary.net).toLocaleString('vi-VN')}`, children: <PayslipLines lines={s.lines} onWhy={canWhy ? setWhyLine : undefined} /> }))} />}
+			<Collapse items={slips.data.map(s => ({ key: s.runId, label: `Tháng ${s.month}/${s.year} — thực lĩnh ${numberFormatter.format(Number(s.summary.net))}`, children: <PayslipLines lines={s.lines} onWhy={canWhy ? setWhyLine : undefined} /> }))} />}
 		</OperationCard>
 		{whyLine && tenantId && <PayslipLineageDrawer tenantId={tenantId} line={whyLine} mine={!viewingOther} onClose={() => setWhyLine(undefined)} />}</>;
 }

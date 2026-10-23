@@ -223,7 +223,7 @@ export function OrgStructurePage() {
 							onChange={(date) => { if (date) { setSelectedDate(date); setSelectedNodeId(null); setIsHistoryDrawerOpen(false); } }}
 							format="DD/MM/YYYY"
 							prefix={<CalendarOutlined style={{ color: COLORS.primary.main }} />}
-							placeholder="Xem thời điểm..."
+							placeholder="Xem thời điểm…"
 						/>
 						<Button
 							disabled={!canWrite || !activeTenantId}

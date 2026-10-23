@@ -260,7 +260,6 @@ function AppLayoutInner() {
 						padding: collapsed ? '0' : '0 20px',
 						borderBottom: `1px solid ${COLORS.border.default}`,
 						background: COLORS.bg.card,
-						transition: 'all 0.2s ease',
 					}}
 				>
 					<div
@@ -334,7 +333,7 @@ function AppLayoutInner() {
 					marginLeft: collapsed ? 80 : 260,
 					minHeight: '100vh',
 					height: '100vh',
-					transition: 'margin-left 0.2s ease',
+					transition: 'none',
 				}}
 			>
 				{/* Top Header Bar */}
@@ -372,8 +371,14 @@ function AppLayoutInner() {
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
-							<div
+							<button
+								type="button"
+								aria-label="Mở menu tài khoản"
 								style={{
+									appearance: 'none',
+									font: 'inherit',
+									textAlign: 'inherit',
+									width: 'auto',
 									display: 'flex',
 									alignItems: 'center',
 									gap: 10,
@@ -382,7 +387,7 @@ function AppLayoutInner() {
 									border: '1px solid var(--color-border)',
 									background: COLORS.bg.card,
 									cursor: 'pointer',
-									transition: 'all 0.2s ease',
+									transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
 									boxShadow: 'var(--shadow-xs)',
 								}}
 								onMouseEnter={(e) => {
@@ -413,7 +418,7 @@ function AppLayoutInner() {
 										{user?.permissions.length ?? 0} quyền được cấp
 									</div>
 								</div>
-							</div>
+							</button>
 						</Dropdown>
 					</Space>
 				</Header>

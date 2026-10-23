@@ -149,7 +149,7 @@ export function DashboardPage() {
 									ĐƠN VỊ TỔ CHỨC
 								</Typography.Text>
 								<div style={{ fontSize: 32, fontWeight: 800, color: COLORS.text.main, margin: '4px 0' }}>
-									{loadingOrg ? '...' : orgUnits.length}
+									{loadingOrg ? '…' : orgUnits.length}
 								</div>
 								<div style={{ fontSize: 12, color: COLORS.emerald.dark, display: 'flex', alignItems: 'center', gap: 4 }}>
 									<CheckCircleOutlined /> Đang vận hành trực tuyến
@@ -187,7 +187,7 @@ export function DashboardPage() {
 									ĐỊA ĐIỂM & CÔNG TRÌNH
 								</Typography.Text>
 								<div style={{ fontSize: 32, fontWeight: 800, color: COLORS.text.main, margin: '4px 0' }}>
-									{loadingSites ? '...' : workSites.length}
+									{loadingSites ? '…' : workSites.length}
 								</div>
 								<div style={{ fontSize: 12, color: COLORS.emerald.dark, display: 'flex', alignItems: 'center', gap: 4 }}>
 									<Badge status="success" /> {activeSites} điểm đang mở
@@ -225,7 +225,7 @@ export function DashboardPage() {
 									TỔNG NHÂN SỰ
 								</Typography.Text>
 								<div style={{ fontSize: 32, fontWeight: 800, color: COLORS.text.main, margin: '4px 0' }}>
-									{loadingEmployees ? '...' : employees.length}
+									{loadingEmployees ? '…' : employees.length}
 								</div>
 								<div style={{ fontSize: 12, color: COLORS.emerald.dark, display: 'flex', alignItems: 'center', gap: 4 }}>
 									<TeamOutlined /> {activeEmployees} đang hoạt động
@@ -489,7 +489,7 @@ export function DashboardPage() {
 											{user?.phone}
 										</div>
 										<div style={{ fontSize: 12, color: COLORS.text.muted }}>
-											ID: <code>{user?.id?.slice(0, 16)}...</code>
+											ID: <code>{user?.id?.slice(0, 16)}…</code>
 										</div>
 									</div>
 								</Flex>

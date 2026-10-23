@@ -56,7 +56,7 @@ export function WikiPage() {
 		<style>{css}</style>
 		<Flex wrap>
 			<div style={{ width: 280, flex: '0 0 280px', borderRight: `1px solid ${COLORS.border.default}`, background: COLORS.bg.sidebar, padding: 12 }}>
-				<Input.Search allowClear placeholder="Tìm trong wiki..." onChange={e => setKeyword(e.target.value)} style={{ marginBottom: 8 }} />
+				<Input.Search allowClear placeholder="Tìm trong wiki…" onChange={e => setKeyword(e.target.value)} style={{ marginBottom: 8 }} />
 				<Menu mode="inline" selectedKeys={[slug]} onClick={e => open(e.key)} style={{ background: 'transparent', borderInlineEnd: 'none' }}
 					items={filtered.map(d => ({ key: d.slug, label: d.slug === INDEX_SLUG ? 'Mục lục' : d.title }))} />
 			</div>

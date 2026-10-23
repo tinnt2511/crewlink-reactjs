@@ -65,14 +65,14 @@ export function RolePermissionEditor({ roles, loading }: { roles: RoleWithPermis
 			<Flex justify="space-between" gap={8} wrap style={{ marginBottom: 12 }}>
 				<Flex gap={8} wrap>
 					<Select allowClear showSearch optionFilterProp="label" placeholder="Tất cả nhóm" style={{ width: 200 }} value={group} onChange={setGroup} options={groupOptions} />
-					<Input.Search allowClear placeholder="Tìm quyền..." style={{ width: 240 }} onChange={e => setKeyword(e.target.value)} />
+					<Input.Search allowClear placeholder="Tìm quyền…" style={{ width: 240 }} onChange={e => setKeyword(e.target.value)} />
 				</Flex>
 				{editing
 					? <Flex gap={8}><Button onClick={() => setDraft(null)}>Hủy</Button><Button type="primary" disabled={changed.length === 0} loading={save.isPending} onClick={() => save.mutate()}>Lưu ({changed.length} vai trò)</Button></Flex>
 					: <Button disabled={roles.length === 0} onClick={() => setDraft(Object.fromEntries(roles.map(r => [r.id, new Set(granted.get(r.id))])))}>Chỉnh sửa</Button>}
 			</Flex>
 			<QueryError error={all.error} retry={() => all.refetch()} />
-			{(loading || all.isLoading) && <Typography.Text style={{ color: COLORS.text.muted }}>Đang tải...</Typography.Text>}
+			{(loading || all.isLoading) && <Typography.Text style={{ color: COLORS.text.muted }}>Đang tải…</Typography.Text>}
 			{role && sections.map(sec => {
 				const codes = sec.items.map(i => i.code); const on = codes.filter(c => current(role.id).has(c)).length;
 				return <div key={sec.key} style={{ border: `1px solid ${COLORS.border.default}`, borderRadius: 8, marginBottom: 12, overflow: 'hidden' }}>

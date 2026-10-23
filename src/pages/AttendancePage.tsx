@@ -13,6 +13,8 @@ import { ManualPunchTab } from './ManualPunchTab';
 import { SiteChannelsTab } from './SiteChannelsTab';
 import { QrPunchForm } from './QrPunchForm';
 import { FEATURES } from '../config/features';
+
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 import { useCompanyState } from '../hooks/useCompany';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { PERMISSIONS } from '../constants/permissions';
@@ -162,7 +164,7 @@ function ReviewTab({ tenantId }: { tenantId: string }) {
 				{ title: 'Nhân viên', dataIndex: 'memberCount', align: 'right' },
 				{ title: 'Bất thường', align: 'right', render: (_, r) => r.anomalyCount ? <Tag color="orange">{r.anomalyCount}</Tag> : 0 },
 				{ title: 'Khiếu nại mở', align: 'right', render: (_, r) => r.openDisputes ? <Tag color="red">{r.openDisputes}</Tag> : 0 },
-				{ title: 'Hạn khiếu nại', render: (_, r) => r.disputeUntil && r.status === 'TEAM_CONFIRMED' ? new Date(r.disputeUntil).toLocaleString('vi-VN') : '—' },
+				{ title: 'Hạn khiếu nại', render: (_, r) => r.disputeUntil && r.status === 'TEAM_CONFIRMED' ? dateTimeFormatter.format(new Date(r.disputeUntil)) : '—' },
 				{ title: 'Ghi chú', render: (_, r) => r.returnReason ? <Tag>Trả về: {r.returnReason}</Tag> : null },
 				{ title: '', render: (_, r) => <Space wrap>
 					<Button size="small" onClick={() => setUnit(r)}>Xem bảng công</Button>

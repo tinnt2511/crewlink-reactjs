@@ -15,13 +15,14 @@ import { COLORS } from '../theme/colors';
 import type { PayrollComponent, PayrollRun, PayslipLine, PayslipRow } from '../types/api';
 
 const KIND_LABEL: Record<string, string> = { EARNING: 'Thu nhập', DEDUCTION: 'Khấu trừ', INFO: 'Hiển thị' };
-const money = (value: number | null | undefined) => value == null ? '—' : Number(value).toLocaleString('vi-VN');
+const numberFormatter = new Intl.NumberFormat(undefined);
+const money = (value: number | null | undefined) => value == null ? '—' : numberFormatter.format(Number(value));
 
 export function PayslipLines({ lines, onWhy }: { lines: PayslipLine[]; onWhy?: (line: PayslipLine) => void }) {
 	return <Table<PayslipLine> rowKey="componentCode" size="small" pagination={false} dataSource={lines} columns={[
 		{ title: 'Thành phần', render: (_, l) => <><div>{l.componentName}</div><Tag>{KIND_LABEL[l.kind]}</Tag></> },
 		{ title: 'Công thức (v)', render: (_, l) => <Typography.Text code>{l.formula} · v{l.formulaVersion}</Typography.Text> },
-		{ title: 'Giá trị đầu vào', render: (_, l) => Object.entries(l.inputs).map(([k, v]) => <div key={k}><Typography.Text type="secondary">{k}</Typography.Text> = {Number(v).toLocaleString('vi-VN')}</div>) },
+		{ title: 'Giá trị đầu vào', render: (_, l) => Object.entries(l.inputs).map(([k, v]) => <div key={k}><Typography.Text type="secondary">{k}</Typography.Text> = {numberFormatter.format(Number(v))}</div>) },
 		{ title: 'Số tiền', align: 'right', render: (_, l) => <strong>{money(l.value)}</strong> },
 		...(onWhy ? [{ title: '', render: (_: unknown, l: PayslipLine) => <Button size="small" onClick={() => onWhy(l)}>Vì sao?</Button> }] : []),
 	]} />;
