@@ -7,6 +7,7 @@ import {
 	MessageOutlined,
 	BookOutlined,
 	SafetyCertificateOutlined,
+	FolderOpenOutlined,
 	ShopOutlined,
 	SwapOutlined,
 	UserOutlined,
@@ -103,6 +104,7 @@ function AppLayoutInner() {
 					{ key: '/employees/reassign', icon: <SwapOutlined />, label: <Link to="/employees/reassign">Điều động Công tác</Link> },
 					{ key: '/team', icon: <IdcardOutlined />, label: <Link to="/team">Đội của tôi</Link> },
 					{ key: '/contracts', icon: <IdcardOutlined />, label: <Link to="/contracts">Hợp đồng</Link> },
+					{ key: '/documents', icon: <FolderOpenOutlined />, label: <Link to="/documents">Hồ sơ công ty</Link> },
 					{ key: '/policy', icon: <SafetyCertificateOutlined />, label: <Link to="/policy">Chính sách</Link> },
 				],
 			},
@@ -157,7 +159,7 @@ function AppLayoutInner() {
 				'/catalog': [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE],
 				'/salary': [PERMISSIONS.SALARY_READ], '/payroll': [PERMISSIONS.PAYROLL_READ], '/payslips': [PERMISSIONS.PAYSLIP_VIEW], '/reports': [PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
 				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
-				'/team': [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY], '/punch': [PERMISSIONS.ATTENDANCE_PUNCH], '/roster': [PERMISSIONS.ROSTER_READ], '/policy': [PERMISSIONS.POLICY_READ], '/admin/graph': [PERMISSIONS.GRAPH_RECONCILE],
+				'/team': [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY], '/punch': [PERMISSIONS.ATTENDANCE_PUNCH], '/roster': [PERMISSIONS.ROSTER_READ], '/policy': [PERMISSIONS.POLICY_READ], '/documents': [PERMISSIONS.DOCUMENT_READ], '/admin/graph': [PERMISSIONS.GRAPH_RECONCILE],
 			};
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
 			if (child.key === '/wiki') return true;
@@ -375,16 +377,21 @@ function AppLayoutInner() {
 						)}
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
-						{options.tenantOptions.length > 1 && (
-							<Select
-								aria-label="Công ty đang thao tác"
-								size="small"
-								value={companyId}
-								onChange={setCompanyId}
-								options={options.tenantOptions}
-								style={{ minWidth: 180 }}
-								placeholder="Chọn công ty"
-							/>
+						{options.tenantOptions.length > 0 && (
+							<div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+								<span style={{ fontSize: 12, fontWeight: 600, color: COLORS.text.secondary, whiteSpace: 'nowrap' }}>Công ty đang thao tác</span>
+								<Select
+									showSearch
+									optionFilterProp="label"
+									aria-label="Công ty đang thao tác"
+									value={companyId}
+									onChange={setCompanyId}
+									options={options.tenantOptions}
+									disabled={options.tenantOptions.length === 1}
+									style={{ width: 'clamp(160px, 22vw, 280px)' }}
+									placeholder="Chọn công ty"
+								/>
+							</div>
 						)}
 						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: COLORS.text.secondary, fontSize: 13 }}><BookOutlined />Hướng dẫn</Link></Tooltip>}
 						<NotificationBell />

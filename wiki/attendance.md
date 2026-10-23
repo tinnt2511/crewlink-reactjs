@@ -50,7 +50,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 - Không có bước duyệt hai người: HR tự chịu trách nhiệm, kiểm soát bằng lý do + audit + thông báo. Điều chỉnh làm đổi mã băm dữ liệu, nên nếu bảng công đã được tổ trưởng xác nhận thì quản lý/chốt tháng sẽ bị từ chối 409 cho tới khi tổ trưởng xác nhận lại (hệ thống chưa tự trả về).
 - Người có `GRAPH_LINEAGE_QUERY` thấy thêm cảnh báo **ảnh hưởng tới kỳ lương** ngay sau khi nhập, sửa hoặc hủy log (ngày đó đã nằm trong kỳ lương đã khóa nào, ảnh hưởng bao nhiêu dòng lương), và nút **Kiểm tra** ở bảng "Lịch sử điều chỉnh". Kỳ đã khóa không tự tính lại.
 
-### 2.4b. Tín hiệu bất thường (tab "Tín hiệu bất thường", cần `ATTENDANCE_ADJUST`: ADMIN, HR)
+### 2.4b. Tín hiệu bất thường (tab "Tín hiệu bất thường", cần `ATTENDANCE_AUDIT`: ADMIN, HR)
 Liệt kê trong khoảng ngày đang chọn (tối đa 32 ngày): nhiều nhân viên chấm GPS trong 2 phút với tọa độ trùng khít (thường là cùng một máy hoặc vị trí giả), và một người chấm ở hai công trình cách nhau chưa tới số phút đã chọn. Chỉ là tín hiệu để hỏi lại, không phải kết luận. Không hiện tọa độ. Chưa phát hiện được chấm hộ bằng máy khác nhau hay chung thiết bị vì hệ thống cố ý không lưu định danh thiết bị.
 
 ### 2.5. Giải trình quên chấm (tab "Giải trình")

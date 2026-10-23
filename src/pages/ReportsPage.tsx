@@ -135,7 +135,7 @@ export function ReportsPage() {
 		items.push({ key: 'bhxh', label: <>BHXH <Tag color="gold" style={{ marginLeft: 6 }}>Đối chiếu nội bộ</Tag></>, children: <BhxhTab tenantId={tenantId} /> });
 	}
 	return <><OperationHeader eyebrow="BÁO CÁO" title="Báo cáo" description="Biến động nhân sự, chi phí lương theo đơn vị/công trình và BHXH. Số liệu lương lấy từ phiếu lương của kỳ đã chọn." />
-		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>
+		<TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} />
 		{tenantId && <Tabs items={items} />}
 		{!tenantId && <Typography.Text type="secondary">Chọn công ty để xem báo cáo.</Typography.Text>}</>;
 }

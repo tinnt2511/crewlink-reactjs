@@ -25,7 +25,7 @@ Tải tệp lên theo công ty, mở lại tệp bằng liên kết có chữ k�
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Tải tệp lên
-1. Chọn **Công ty đang thao tác**.
+1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng).
 2. Ở thẻ **Tải tệp lên**, chọn **Tệp**, **Danh mục** và **Quyền truy cập** (mặc định Liên kết bảo mật).
 3. Bấm **Tải lên** (bị vô hiệu khi chưa chọn công ty hoặc chưa chọn tệp). Thành công: "Đã tải tệp lên", hiện khung xanh "Đã lưu: tên tệp" với **mã tệp (UUID)** có nút sao chép; mã này cũng được điền sẵn vào hai thẻ bên dưới. **Hãy lưu lại mã tệp**: page không liệt kê được tệp.
 
@@ -70,3 +70,4 @@ Tải tệp lên theo công ty, mở lại tệp bằng liên kết có chữ k�
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Sửa thẻ "Gắn tệp vào hồ sơ": gửi mã module viết hoa, chỉ còn lựa chọn Hợp đồng | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |

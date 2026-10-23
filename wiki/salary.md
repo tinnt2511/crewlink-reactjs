@@ -23,7 +23,7 @@ Xem **toàn bộ nhân viên của công ty cùng mức lương đang hiệu l�
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem danh sách nhân viên và mức lương hiện tại
-1. Chọn **Công ty đang thao tác**; bảng **Nhân viên và mức lương hiện tại** tự tải **tất cả nhân viên** của công ty.
+1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng); bảng **Nhân viên và mức lương hiện tại** tự tải **tất cả nhân viên** của công ty.
 2. Các cột: **Mã nhân viên**, **Họ tên**, **Lương cơ bản**, **Phụ cấp**, **Hiệu lực từ** (mức đang hiệu lực **hôm nay**). Nhân viên chưa có hồ sơ lương hiệu lực hiện dấu — và thẻ **Chưa có hồ sơ lương**.
 3. Gõ vào **Tìm theo mã hoặc họ tên...** để lọc; chọn **Chưa có hồ sơ lương** ở ô bên cạnh để chỉ xem người cần nhập lương.
 
@@ -65,3 +65,4 @@ Xem **toàn bộ nhân viên của công ty cùng mức lương đang hiệu l�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Page mặc định tải toàn bộ nhân viên kèm mức lương hiện tại; lịch sử và thêm mức lương chuyển vào hộp thoại; thêm endpoint `/current` | — |
+| 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |

@@ -22,6 +22,7 @@ import { IntegrationsPage } from './pages/IntegrationsPage';
 import { AuditHubPage } from './pages/AuditHubPage';
 import { GraphHealthPage } from './pages/GraphHealthPage';
 import { PolicyPage } from './pages/PolicyPage';
+import { CompanyDocumentsPage } from './pages/CompanyDocumentsPage';
 import { RosterPage } from './pages/RosterPage';
 import { TeamPage } from './pages/TeamPage';
 import { MyPunchPage } from './pages/MyPunchPage';
@@ -78,6 +79,7 @@ export default function App() {
 					<Route path="/punch" element={<RequirePermission permission={PERMISSIONS.ATTENDANCE_PUNCH}><MyPunchPage /></RequirePermission>} />
 					<Route path="/team" element={<RequirePermission permission={[PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]}><TeamPage /></RequirePermission>} />
 					<Route path="/roster" element={<RequirePermission permission={PERMISSIONS.ROSTER_READ}><RosterPage /></RequirePermission>} />
+					<Route path="/documents" element={<RequirePermission permission={PERMISSIONS.DOCUMENT_READ}><CompanyDocumentsPage /></RequirePermission>} />
 					<Route path="/policy" element={<RequirePermission permission={PERMISSIONS.POLICY_READ}><PolicyPage /></RequirePermission>} />
 					<Route path="/admin/graph" element={<RequirePermission permission={PERMISSIONS.GRAPH_RECONCILE}><GraphHealthPage /></RequirePermission>} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />

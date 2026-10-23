@@ -29,7 +29,7 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem và thêm mục danh mục
-1. Chọn **Công ty đang thao tác**; vào tab **Danh mục**.
+1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng); vào tab **Danh mục**.
 2. Dùng ô **Lọc theo loại** để thu hẹp bảng (cột Loại, Mã, Tên, Ngày lễ, Trạng thái).
 3. Có quyền ghi: điền **Loại**, **Mã**, **Tên**, **Hoạt động** (Có/Không) rồi bấm **Thêm**. Thành công: "Đã thêm danh mục".
 
@@ -73,3 +73,4 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |

@@ -65,7 +65,7 @@ export function PolicyPage() {
 	const coverage = useQuery({ queryKey: ['policy-coverage', tenantId, coverType, date.format('YYYY-MM-DD')], queryFn: () => policyApi.coverage(tenantId!, coverType, date.format('YYYY-MM-DD')), enabled: !!tenantId && canResolve, retry: false });
 	return <>
 		<OperationHeader eyebrow="NHÂN SỰ" title="Chính sách" description="Chính sách lương, làm thêm, phụ cấp và quỹ phép theo công ty, đơn vị, vị trí hoặc cá nhân." actions={canConfigure && tenantId ? <Button type="primary" onClick={() => setCreateOpen(true)}>+ Tạo chính sách</Button> : undefined} />
-		<div style={{ marginBottom: 16 }}><TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployeeId(undefined); setResolution(undefined); }} options={options.tenantOptions} error={options.error} /></div>
+		<TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployeeId(undefined); setResolution(undefined); }} options={options.tenantOptions} error={options.error} />
 		<Alert type="warning" showIcon style={{ marginBottom: 16 }} title="Chính sách chưa ảnh hưởng đến tính lương và quỹ phép" description="Hiện hệ thống mới lưu và tra cứu chính sách. Bảng lương và trang Phép chưa đọc chính sách này, nên thay đổi ở đây chưa làm đổi số tiền hay số ngày phép." />
 		{!tenantId ? <Alert type="info" showIcon title="Chọn công ty để xem chính sách." /> : <Flex gap={16} wrap align="start">
 			<div style={{ flex: '2 1 520px', minWidth: 0 }}>

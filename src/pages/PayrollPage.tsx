@@ -263,7 +263,7 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 export function PayrollPage() {
 	const options = useOperationOptions(); const [tenantId, setTenantId] = useCompanyState(); const { hasPermission } = useAuth();
 	return <><OperationHeader eyebrow="LƯƠNG" title="Bảng lương" description="Chạy lương từ bảng công đã chốt, cấu hình công thức theo phiên bản và giải thích từng dòng phiếu lương." />
-		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>
+		<TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} />
 		{tenantId && <Tabs items={[{ key: 'runs', label: 'Kỳ lương', children: <RunsTab tenantId={tenantId} /> }, { key: 'components', label: 'Thành phần & công thức', children: <ComponentsTab tenantId={tenantId} /> },
 			...(hasPermission(PERMISSIONS.GRAPH_PAYROLL_QUERY) ? [{ key: 'impact', label: 'Phân tích tác động', children: <ImpactTab tenantId={tenantId} /> }] : [])]} />}</>;
 }

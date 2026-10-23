@@ -4,7 +4,7 @@ export const WIKI_PAGE_OF_ROUTE: Record<string, string> = {
 	'/organizations/tenants': 'tenants', '/organizations/structure': 'org-structure', '/organizations/worksites': 'work-sites',
 	'/employees': 'employees', '/employees/positions': 'positions', '/employees/reassign': 'employee-reassign',
 	'/contracts': 'contracts', '/attendance': 'attendance', '/punch': 'punch', '/roster': 'roster', '/team': 'team', '/leave': 'leave', '/workflow': 'workflow',
-	'/policy': 'policy', '/payroll': 'payroll', '/payslips': 'my-payslips', '/salary': 'salary', '/reports': 'reports',
+	'/policy': 'policy', '/documents': 'documents', '/payroll': 'payroll', '/payslips': 'my-payslips', '/salary': 'salary', '/reports': 'reports',
 	'/integrations': 'integrations', '/files': 'files', '/catalog': 'catalog', '/iam/admin': 'iam-admin',
 	'/audit': 'audit', '/audit/search': 'audit-search', '/admin/graph': 'graph-health', '/settings': 'settings',
 };

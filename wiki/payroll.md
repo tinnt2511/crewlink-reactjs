@@ -11,7 +11,7 @@
 ## 1. Mục đích
 Page cho HR/kế toán chạy lương hằng tháng từ bảng công đã chốt, xem và giải thích từng phiếu lương, rồi khóa kỳ khi đã duyệt. Page cũng là nơi cấu hình các thành phần lương (lương theo công, phụ cấp, BHXH...) bằng công thức có phiên bản theo ngày hiệu lực. Có ba tab: **Kỳ lương**, **Thành phần & công thức** và **Phân tích tác động** (tab thứ ba chỉ hiện khi có quyền `GRAPH_PAYROLL_QUERY`). Phiếu lương cá nhân của nhân viên xem ở page [my-payslips](./my-payslips.md).
 
-Chọn **Công ty đang thao tác** ở đầu page trước; các tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
+Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh trên cùng trước; các tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
 
 ## 2. Nghiệp vụ và quy tắc
 **Chạy lương và kỳ lương**
@@ -150,3 +150,4 @@ Chọn **Công ty đang thao tác** ở đầu page trước; các tab chỉ hi�
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Thêm nút **Xuất chuyển khoản** (xem trước người bị loại, tải Excel/CSV, quyền `PAYROLL_EXPORT`); báo cáo chi phí/BHXH chuyển sang trang Báo cáo | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
 | 2026-10-20 | Thêm tab **Phân tích tác động** (tác động của biến/thành phần, thứ tự tính, cảnh báo vòng) và nút **Vì sao?** ở phiếu lương (nguồn gốc dòng lương) | [#19](https://github.com/SiteForceOS/crewlink-reactjs/pull/19), [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |
+| 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |

@@ -1,6 +1,6 @@
 import { Alert, Card, Select, Space, Typography } from 'antd';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { workSiteApi } from '../api/workSiteApi';
 import { PageHeader } from '../layout/PageHeader';
@@ -22,15 +22,20 @@ export function OperationCard({ children, title }: { children: React.ReactNode; 
 		borderRadius: COLORS.radius.md, boxShadow: 'var(--shadow-xs)' }}>{children}</Card>;
 }
 
+/**
+ * Công ty đang thao tác được chọn ở thanh trên cùng của layout cho mọi trang; component này không vẽ ô chọn nữa.
+ * Giữ lại để: tự chọn công ty khi chỉ có một, báo lỗi tải danh sách công ty, và gọi `onChange` khi công ty đổi
+ * (để trang xóa các lựa chọn phụ thuộc công ty như nhân viên, nhóm hồ sơ).
+ */
 export function TenantPicker({ value, onChange, options, error }: {
 	value?: string; onChange: (id: string | undefined) => void;
 	options: { value: string; label: string }[]; error?: unknown;
 }) {
+	const previous = useRef(value);
 	useEffect(() => { if (!value && options.length === 1) onChange(options[0].value); }, [value, options, onChange]);
-	return <Space orientation="vertical" style={{ width: '100%', maxWidth: 420 }}>
-		<Typography.Text strong style={{ color: COLORS.text.secondary }}>Công ty đang thao tác</Typography.Text>
-		<Select showSearch optionFilterProp="label" aria-label="Chọn công ty" placeholder={options.length ? 'Chọn công ty' : 'Chưa có công ty khả dụng'}
-			disabled={!options.length} value={value} onChange={onChange} options={options} style={{ width: '100%' }} />
+	useEffect(() => { if (previous.current !== value) { previous.current = value; onChange(value); } }, [value, onChange]);
+	if (!error && options.length) return null;
+	return <Space orientation="vertical" style={{ width: '100%', maxWidth: 420, marginBottom: 12 }}>
 		{error ? <QueryError error={error} /> : null}
 		{!options.length && !error && <Alert type="info" showIcon title="Tài khoản chưa có công ty khả dụng. Liên hệ quản trị viên để được cấp quyền." />}
 	</Space>;

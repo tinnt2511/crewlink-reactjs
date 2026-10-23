@@ -38,7 +38,7 @@ export function SalaryPage() {
 	}, [employees.data, keyword, onlyMissing, currentByEmployee]);
 	return <>
 		<OperationHeader eyebrow="ĐÃI NGỘ" title="Lịch sử lương & phụ cấp" description="Quản lý mức lương theo thời điểm hiệu lực, có lưu vết thay đổi." />
-		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployee(null); }} options={options.tenantOptions} error={options.error} /></div>
+		<TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployee(null); }} options={options.tenantOptions} error={options.error} />
 		<OperationCard title="Nhân viên và mức lương hiện tại">
 			<QueryError error={employees.error ?? current.error} retry={() => { employees.refetch(); current.refetch(); }} />
 			<Flex justify="space-between" gap={12} wrap style={{ marginBottom: 12 }}>

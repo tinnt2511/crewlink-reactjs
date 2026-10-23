@@ -47,6 +47,7 @@ Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn kh�
 | Chấm công của tôi | `/punch` | [punch.md](./punch.md) |
 | Lịch ca & đổi ca | `/roster` | [roster.md](./roster.md) |
 | Chính sách | `/policy` | [policy.md](./policy.md) |
+| Hồ sơ công ty | `/documents` | [documents.md](./documents.md) |
 | Sức khỏe đồ thị | `/admin/graph` | [graph-health.md](./graph-health.md) |
 | Kho tệp | `/files` | [files.md](./files.md) |
 | Không tìm thấy trang (404) | `/404` (mọi đường dẫn không khớp route nào được chuyển hướng về đây) | [not-found.md](./not-found.md) |

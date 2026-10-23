@@ -35,7 +35,7 @@ export function GraphHealthPage() {
 			<Col xs={12} md={6}><Card loading={latency.isLoading}><Statistic title="Đã đồng bộ" value={latency.data?.completed ?? '—'} suffix={latency.data ? ` / ${latency.data.windowMinutes} phút` : undefined} /></Card></Col>
 		</Row>
 		<OperationCard title="Đối soát với dữ liệu gốc">
-			<div style={{ maxWidth: 420, marginBottom: 12 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>
+			<TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} />
 			<Popconfirm title="Chạy đối soát cho công ty này?" description="Đồ thị sẽ được dựng lại cho phần lệch so với dữ liệu gốc. Có thể mất vài giây." okText="Chạy đối soát" cancelText="Hủy" onConfirm={() => reconcile.mutate()} disabled={!tenantId}>
 				<Button type="primary" loading={reconcile.isPending} disabled={!tenantId}>Chạy đối soát công ty này</Button>
 			</Popconfirm>
