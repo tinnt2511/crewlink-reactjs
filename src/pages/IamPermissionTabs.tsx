@@ -54,7 +54,7 @@ export function RolePermissionEditor({ roles, loading }: { roles: RoleWithPermis
 			<Flex vertical gap={8}>
 				{roles.map(r => {
 					const active = r.id === role?.id; const count = current(r.id).size; const dirty = changed.some(c => c.id === r.id);
-					return <button key={r.id} type="button" onClick={() => setRoleId(r.id)} style={{ textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: 8, border: `1px solid ${active ? COLORS.emerald.border : COLORS.border.default}`, background: active ? COLORS.emerald.light : COLORS.bg.card, color: COLORS.text.main }}>
+					return <button key={r.id} type="button" onClick={() => setRoleId(r.id)} style={{ textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: COLORS.radius.sm, border: `1px solid ${active ? COLORS.emerald.border : COLORS.border.default}`, background: active ? COLORS.emerald.light : COLORS.bg.card, color: COLORS.text.main }}>
 						<Flex justify="space-between" align="center"><Typography.Text strong>{r.name}</Typography.Text>{dirty && <Tag color="orange" style={{ marginInlineEnd: 0 }}>Đã sửa</Tag>}</Flex>
 						<div style={{ fontSize: 12, color: active ? COLORS.emerald.dark : COLORS.text.muted }}>{count}/{total} quyền</div>
 					</button>;
@@ -75,7 +75,7 @@ export function RolePermissionEditor({ roles, loading }: { roles: RoleWithPermis
 			{(loading || all.isLoading) && <Typography.Text style={{ color: COLORS.text.muted }}>Đang tải…</Typography.Text>}
 			{role && sections.map(sec => {
 				const codes = sec.items.map(i => i.code); const on = codes.filter(c => current(role.id).has(c)).length;
-				return <div key={sec.key} style={{ border: `1px solid ${COLORS.border.default}`, borderRadius: 8, marginBottom: 12, overflow: 'hidden' }}>
+				return <div key={sec.key} style={{ border: `1px solid ${COLORS.border.default}`, borderRadius: COLORS.radius.sm, marginBottom: 12, overflow: 'hidden' }}>
 					<Flex justify="space-between" align="center" style={{ background: COLORS.bg.muted, padding: '8px 12px' }}>
 						{editing
 							? <Checkbox checked={on === codes.length} indeterminate={on > 0 && on < codes.length} onChange={e => setMany(role.id, codes.filter(c => !locked(role.id, c)), e.target.checked)}><Typography.Text strong style={{ color: COLORS.text.main }}>{sec.label}</Typography.Text></Checkbox>
@@ -136,7 +136,7 @@ export function UserRolesModal({ user, roles, onClose }: { user: { id: string; p
 		onError: e => message.error(String(e)),
 	});
 	return <Modal title={`Vai trò của ${user?.phone ?? ''}`} width={820} open={!!user} onCancel={onClose} footer={null} destroyOnHidden afterOpenChange={o => { if (o) form.setFieldsValue({ scopeType: SCOPE_TYPES.COMPANY, validFrom: dayjs() }); }}>
-		<Form form={form} layout="vertical" onFinish={assign.mutate} style={{ background: COLORS.bg.muted, borderRadius: 8, padding: 12, marginBottom: 16 }}>
+		<Form form={form} layout="vertical" onFinish={assign.mutate} style={{ background: COLORS.bg.muted, borderRadius: COLORS.radius.sm, padding: 12, marginBottom: 16 }}>
 			<Flex gap={12} wrap align="end">
 				<Form.Item name="roleId" label="Vai trò" rules={[{ required: true }]} style={{ flex: '1 1 200px', marginBottom: 0 }}><Select options={roles.map(r => ({ value: r.id, label: r.name }))} /></Form.Item>
 				<Form.Item name="scopeType" label="Phạm vi dữ liệu" rules={[{ required: true }]} style={{ flex: '1 1 160px', marginBottom: 0 }}><Select onChange={() => form.setFieldValue('scopeId', undefined)} options={Object.values(SCOPE_TYPES).map(v => ({ value: v, label: SCOPE_TYPE_LABELS[v] }))} /></Form.Item>

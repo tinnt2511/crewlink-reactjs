@@ -1,6 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Col, Drawer, Space, Form, Input, Modal, Row, Table } from 'antd';
+import { App, Button, Card, Col, Descriptions, Drawer, Flex, Space, Form, Input, Modal, Row, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { organizationApi } from '../api/organizationApi';
 import { getApiErrorMessage } from '../api/errors';
@@ -30,17 +30,25 @@ export function TenantsPage() {
 		onSuccess: () => { setOpen(false); form.resetFields(); client.invalidateQueries({ queryKey: ['tenants'] }); message.success('Đã lưu thông tin công ty'); },
 		onError: (error) => message.error(getApiErrorMessage(error)),
 	});
+	const single = query.data?.length === 1 ? query.data[0] : undefined;
 	function show(tenant: TenantResponse | null) { setEditing(tenant); form.resetFields(); if (tenant) form.setFieldsValue(tenant); setOpen(true); }
-	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
+	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: COLORS.radius.md }}>
 		<PageHeader title="Công ty & Pháp nhân" description="Thông tin pháp lý và địa chỉ doanh nghiệp."
 			actions={hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button type="primary" icon={<PlusOutlined />} onClick={() => show(null)}>Thêm công ty</Button>} />
 		<QueryError error={query.error} retry={() => query.refetch()} />
-		<Table<TenantResponse> rowKey="id" loading={query.isPending} dataSource={query.data ?? []} scroll={{ x: 800 }} columns={[
+		{single ? <Flex vertical gap={16}>
+			<Descriptions bordered size="small" column={{ xs: 1, md: 2 }} title={single.name} extra={hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button onClick={() => show(single)}>Chỉnh sửa</Button>} items={[
+				{ key: 'code', label: 'Mã công ty', children: single.code }, { key: 'tax', label: 'Mã số thuế', children: single.taxCode ?? '—' },
+				{ key: 'addr', label: 'Địa chỉ', children: single.address ?? '—' }, { key: 'rep', label: 'Người đại diện', children: single.legalRepresentative ?? '—' },
+			]} />
+			<Typography.Title level={5} style={{ margin: 0 }}>Cấu hình công ty</Typography.Title>
+			<TenantSettings key={single.id} tenantId={single.id} />
+		</Flex> : <Table<TenantResponse> rowKey="id" loading={query.isPending} dataSource={query.data ?? []} scroll={{ x: 800 }} columns={[
 			{ title: 'Mã', dataIndex: 'code' }, { title: 'Tên công ty', dataIndex: 'name' },
 			{ title: 'Mã số thuế', dataIndex: 'taxCode' }, { title: 'Địa chỉ', dataIndex: 'address' },
 			{ title: 'Người đại diện', dataIndex: 'legalRepresentative' },
 			{ title: 'Thao tác', render: (_, row) => <Space><Button onClick={() => setSettingsTenant(row)}>Cấu hình</Button>{hasPermission(PERMISSIONS.ORG_UNIT_WRITE) && <Button onClick={() => show(row)}>Chỉnh sửa</Button>}</Space> },
-		]} />
+		]} />}
 		<Drawer title={`Cấu hình: ${settingsTenant?.name ?? ''}`} open={!!settingsTenant} onClose={() => setSettingsTenant(null)} destroyOnHidden size={drawerSize}>{settingsTenant && <TenantSettings key={settingsTenant.id} tenantId={settingsTenant.id} />}</Drawer>
 		<Modal centered width={720} title={editing ? 'Chỉnh sửa công ty' : 'Thêm công ty'} open={open} onCancel={() => { if (!save.isPending) setOpen(false); }} onOk={() => form.submit()} confirmLoading={save.isPending} cancelButtonProps={{ disabled: save.isPending }} destroyOnHidden>
 			<Form form={form} layout="vertical" onFinish={(values) => save.mutate(values)} disabled={save.isPending}>

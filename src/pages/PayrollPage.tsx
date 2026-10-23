@@ -1,5 +1,6 @@
+import { useCompanyState } from '../hooks/useCompany';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, App, Button, Checkbox, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Modal, Segmented, Select, Steps, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { formulaGraphApi, payrollApi, saveBlob } from '../api/operationsApi';
@@ -18,11 +19,13 @@ const KIND_LABEL: Record<string, string> = { EARNING: 'Thu nhập', DEDUCTION: '
 const numberFormatter = new Intl.NumberFormat(undefined);
 const money = (value: number | null | undefined) => value == null ? '—' : numberFormatter.format(Number(value));
 
-export function PayslipLines({ lines, onWhy }: { lines: PayslipLine[]; onWhy?: (line: PayslipLine) => void }) {
+const FORMULA_FUNCTIONS = new Set(['MIN', 'MAX', 'ROUND', 'FLOOR', 'CEIL', 'ABS', 'IF', 'THUE_LUY_TIEN']);
+
+export function PayslipLines({ lines, onWhy, detailed = true, labelOf }: { lines: PayslipLine[]; onWhy?: (line: PayslipLine) => void; detailed?: boolean; labelOf?: (variable: string) => string }) {
 	return <Table<PayslipLine> rowKey="componentCode" size="small" pagination={false} dataSource={lines} columns={[
 		{ title: 'Thành phần', render: (_, l) => <><div>{l.componentName}</div><Tag>{KIND_LABEL[l.kind]}</Tag></> },
-		{ title: 'Công thức (v)', render: (_, l) => <Typography.Text code>{l.formula} · v{l.formulaVersion}</Typography.Text> },
-		{ title: 'Giá trị đầu vào', render: (_, l) => Object.entries(l.inputs).map(([k, v]) => <div key={k}><Typography.Text type="secondary">{k}</Typography.Text> = {numberFormatter.format(Number(v))}</div>) },
+		...(detailed ? [{ title: 'Công thức (v)', render: (_: unknown, l: PayslipLine) => <Typography.Text code>{l.formula} · v{l.formulaVersion}</Typography.Text> },
+		{ title: 'Giá trị đầu vào', render: (_: unknown, l: PayslipLine) => Object.entries(l.inputs).map(([k, v]) => <div key={k}><Typography.Text type="secondary">{labelOf?.(k) ?? k}</Typography.Text> = {numberFormatter.format(Number(v))}</div>) }] : []),
 		{ title: 'Số tiền', align: 'right', render: (_, l) => <strong>{money(l.value)}</strong> },
 		...(onWhy ? [{ title: '', render: (_: unknown, l: PayslipLine) => <Button size="small" onClick={() => onWhy(l)}>Vì sao?</Button> }] : []),
 	]} />;
@@ -70,8 +73,16 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 	});
 	const lock = useMutation({ mutationFn: (id: string) => payrollApi.lock(tenantId, id), onSuccess: () => { refresh(); message.success('Đã khóa kỳ lương'); }, onError: e => message.error(getApiErrorMessage(e)) });
 	const selected = runs.data?.find(r => r.id === runId);
+	const [lockRun, setLockRun] = useState<PayrollRun>();
+	const [ack, setAck] = useState(false);
+	const [slipFilter, setSlipFilter] = useState<'all' | 'error' | 'flagged'>('all');
+	const slipRows = slips.data ?? [];
+	const errorSlips = slipRows.filter(r => r.status === 'ERROR').length;
+	const flaggedSlips = slipRows.filter(r => r.flagged).length;
+	const shownSlips = slipFilter === 'error' ? slipRows.filter(r => r.status === 'ERROR') : slipFilter === 'flagged' ? slipRows.filter(r => r.flagged) : slipRows;
+	const payrollStep = !selected ? 0 : selected.status === 'LOCKED' ? 3 : 1;
 	return <Flex vertical gap={16}>
-		{hasPermission(PERMISSIONS.PAYROLL_RUN) && <OperationCard title="Chạy lương (dry-run)">
+		{hasPermission(PERMISSIONS.PAYROLL_RUN) && <OperationCard title="Tính lương nháp">
 			<Form layout="inline" onFinish={calculate.mutate} initialValues={{ month: dayjs().subtract(1, 'month'), standardDays: 26, varianceThreshold: 20 }}>
 				<Form.Item name="month" label="Kỳ" rules={[{ required: true }]}><DatePicker picker="month" format="MM/YYYY" allowClear={false} /></Form.Item>
 				<Form.Item name="standardDays" label="Công chuẩn"><InputNumber min={1} max={31} /></Form.Item>
@@ -82,6 +93,7 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 		</OperationCard>}
 		{warnings.map(w => <Alert key={w} type="warning" showIcon title={w} />)}
 		<OperationCard title="Các kỳ lương">
+			<Steps size="small" current={payrollStep} style={{ marginBottom: 16 }} items={[{ title: 'Tính nháp' }, { title: 'Rà soát lỗi và lệch' }, { title: 'Khóa kỳ' }]} />
 			{runs.error ? <QueryError error={runs.error} /> : <Table<PayrollRun> rowKey="id" size="small" loading={runs.isLoading} dataSource={runs.data ?? []}
 				rowSelection={{ type: 'radio', selectedRowKeys: runId ? [runId] : [], onChange: keys => setRunId(keys[0] as string) }}
 				columns={[
@@ -93,13 +105,14 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ title: 'Tổng thực lĩnh', align: 'right', render: (_, r) => money(r.totalNet) },
 					{ title: '', render: (_, r) => <Flex gap={8}>
 						{r.status === 'DRAFT' && hasPermission(PERMISSIONS.PAYROLL_LOCK) &&
-							<Popconfirm title="Khóa kỳ lương?" description="Sau khi khóa không thể tính lại." onConfirm={() => lock.mutate(r.id)}><Button size="small" danger>Khóa kỳ</Button></Popconfirm>}
+							<Button size="small" danger onClick={() => { setAck(false); setLockRun(r); }}>Khóa kỳ</Button>}
 						{r.status === 'LOCKED' && hasPermission(PERMISSIONS.PAYROLL_EXPORT) && <Button size="small" onClick={() => setBankRun(r)}>Xuất chuyển khoản</Button>}
 					</Flex> },
 				]} />}
 		</OperationCard>
 		{runId && <OperationCard title={selected ? `Phiếu lương kỳ ${String(selected.month).padStart(2, '0')}/${selected.year}` : 'Phiếu lương'}>
-			{slips.error ? <QueryError error={slips.error} /> : <Table<PayslipRow> rowKey="employeeId" size="small" loading={slips.isLoading} dataSource={slips.data ?? []}
+			<Segmented style={{ marginBottom: 12 }} value={slipFilter} onChange={v => setSlipFilter(v as 'all' | 'error' | 'flagged')} options={[{ value: 'all', label: `Tất cả (${slipRows.length})` }, { value: 'error', label: `Lỗi (${errorSlips})` }, { value: 'flagged', label: `Lệch (${flaggedSlips})` }]} />
+			{slips.error ? <QueryError error={slips.error} /> : <Table<PayslipRow> rowKey="employeeId" size="small" loading={slips.isLoading} dataSource={shownSlips}
 				onRow={r => ({ onClick: () => r.status === 'OK' && setEmployeeId(r.employeeId), style: { cursor: r.status === 'OK' ? 'pointer' : 'default' } })}
 				columns={[
 					{ title: 'Mã', dataIndex: 'employeeCode' }, { title: 'Họ tên', dataIndex: 'employeeName' },
@@ -111,6 +124,14 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 					{ title: 'Ghi chú', render: (_, r) => r.status === 'ERROR' ? <Tag color="red">{r.errorMessage}</Tag> : r.note },
 				]} />}
 		</OperationCard>}
+		<Modal open={!!lockRun} onCancel={() => setLockRun(undefined)} title={lockRun ? `Khóa kỳ lương ${String(lockRun.month).padStart(2, '0')}/${lockRun.year}?` : ''} okText="Khóa kỳ" cancelText="Hủy" okButtonProps={{ danger: true, disabled: !!(lockRun && (lockRun.errorCount || lockRun.flaggedCount) && !ack), loading: lock.isPending }}
+			onOk={() => { if (lockRun) lock.mutate(lockRun.id, { onSettled: () => setLockRun(undefined) }); }} destroyOnHidden>
+			<Typography.Paragraph>Sau khi khóa không thể tính lại.</Typography.Paragraph>
+			{lockRun && (lockRun.errorCount > 0 || lockRun.flaggedCount > 0) && <>
+				<Alert type="warning" showIcon style={{ marginBottom: 12 }} title={`Còn ${lockRun.errorCount} dòng lỗi và ${lockRun.flaggedCount} dòng lệch chưa xử lý.`} />
+				<Checkbox checked={ack} onChange={e => setAck(e.target.checked)}>Tôi đã xem các dòng lỗi và lệch</Checkbox>
+			</>}
+		</Modal>
 		<Drawer open={!!employeeId} onClose={() => setEmployeeId(undefined)} size={drawerSize} title="Giải thích phiếu lương">
 			{detail.error ? <QueryError error={detail.error} /> : detail.data && <>
 				<Descriptions size="small" column={2} style={{ marginBottom: 16 }} items={[
@@ -130,6 +151,17 @@ function RunsTab({ tenantId }: { tenantId: string }) {
 function ComponentsTab({ tenantId }: { tenantId: string }) {
 	const { hasPermission } = useAuth(); const { message } = App.useApp(); const client = useQueryClient();
 	const [versionFor, setVersionFor] = useState<PayrollComponent>();
+	const [createForm] = Form.useForm();
+	/** Kiểm tra nhanh phía trình duyệt: ngoặc cân bằng và mọi tên biến đều tồn tại. Máy chủ vẫn là nơi kiểm tra cuối (kể cả vòng phụ thuộc). */
+	const formulaRule = { validator: (_: unknown, value?: string) => {
+		if (!value) return Promise.resolve();
+		let depth = 0;
+		for (const ch of value) { if (ch === '(') depth++; if (ch === ')') depth--; if (depth < 0) break; }
+		if (depth !== 0) return Promise.reject(new Error('Ngoặc đơn chưa khớp'));
+		const known = new Set([...(variables.data ?? []).map(v => v.name), ...(components.data ?? []).map(c => c.code)]);
+		const unknown = (value.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? []).filter(w => !FORMULA_FUNCTIONS.has(w.toUpperCase()) && !known.has(w));
+		return unknown.length && known.size ? Promise.reject(new Error(`Không có biến hoặc thành phần "${unknown[0]}"`)) : Promise.resolve();
+	} };
 	const components = useQuery({ queryKey: ['payroll-components', tenantId], queryFn: () => payrollApi.components(tenantId) });
 	const variables = useQuery({ queryKey: ['payroll-variables', tenantId], queryFn: () => payrollApi.variables(tenantId) });
 	const done = (text: string) => () => { client.invalidateQueries({ queryKey: ['payroll-components', tenantId] }); message.success(text); setVersionFor(undefined); };
@@ -156,26 +188,26 @@ function ComponentsTab({ tenantId }: { tenantId: string }) {
 		</OperationCard>
 		{versionFor && <OperationCard title={`Phiên bản mới cho ${versionFor.code}`}>
 			<Form layout="vertical" onFinish={addVersion.mutate} initialValues={{ formula: versionFor.versions[0]?.formula, effectiveFrom: dayjs() }}>
-				<Form.Item name="formula" label="Công thức" rules={[{ required: true }]}><Input.TextArea rows={2} /></Form.Item>
+				<Form.Item name="formula" label="Công thức" validateTrigger="onChange" rules={[{ required: true }, formulaRule]}><Input.TextArea rows={2} /></Form.Item>
 				<Form.Item name="effectiveFrom" label="Hiệu lực từ" rules={[{ required: true }]}><DatePicker /></Form.Item>
 				<Flex gap={8}><Button type="primary" htmlType="submit" loading={addVersion.isPending}>Lưu phiên bản</Button><Button onClick={() => setVersionFor(undefined)}>Hủy</Button></Flex>
 			</Form>
 		</OperationCard>}
 		{canConfigure && <OperationCard title="Thêm thành phần">
-			<Form layout="vertical" onFinish={create.mutate} initialValues={{ kind: 'EARNING', effectiveFrom: dayjs().startOf('year') }}>
+			<Form form={createForm} layout="vertical" onFinish={create.mutate} initialValues={{ kind: 'EARNING', effectiveFrom: dayjs().startOf('year') }}>
 				<Flex wrap gap={12}>
 					<Form.Item name="code" label="Mã (chữ thường, số, _)" rules={[{ required: true, pattern: /^[a-z][a-z0-9_]{1,59}$/, message: 'Dạng snake_case' }]}><Input style={{ width: 200 }} /></Form.Item>
 					<Form.Item name="name" label="Tên" rules={[{ required: true }]}><Input style={{ width: 240 }} /></Form.Item>
 					<Form.Item name="kind" label="Loại"><Select style={{ width: 140 }} options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))} /></Form.Item>
 					<Form.Item name="effectiveFrom" label="Hiệu lực từ" rules={[{ required: true }]}><DatePicker /></Form.Item>
 				</Flex>
-				<Form.Item name="formula" label="Công thức" rules={[{ required: true }]}><Input.TextArea rows={2} placeholder="luong_cb / cong_chuan * cong_thuc_te" /></Form.Item>
+				<Form.Item name="formula" label="Công thức" validateTrigger="onChange" rules={[{ required: true }, formulaRule]}><Input.TextArea rows={2} placeholder="luong_cb / cong_chuan * cong_thuc_te" /></Form.Item>
 				<Button type="primary" htmlType="submit" loading={create.isPending}>Tạo thành phần</Button>
 			</Form>
 		</OperationCard>}
 		<OperationCard title="Biến dùng được trong công thức">
 			<Typography.Paragraph type="secondary">Phép toán + − × / ( ), so sánh, và hàm MIN, MAX, ROUND, FLOOR, CEIL, ABS, IF(đk, a, b), THUE_LUY_TIEN(x). Có thể dùng mã thành phần khác làm biến.</Typography.Paragraph>
-			<Table size="small" pagination={false} rowKey="name" dataSource={variables.data ?? []} columns={[{ title: 'Biến', render: (_, v) => <Typography.Text code>{v.name}</Typography.Text> }, { title: 'Ý nghĩa', dataIndex: 'description' }]} />
+			<Table size="small" pagination={false} rowKey="name" dataSource={variables.data ?? []} columns={[{ title: 'Biến', render: (_, v) => <Typography.Text code>{v.name}</Typography.Text> }, { title: 'Ý nghĩa', dataIndex: 'description' }, ...(canConfigure ? [{ title: '', render: (_: unknown, v: { name: string }) => <Button size="small" onClick={() => createForm.setFieldValue('formula', `${createForm.getFieldValue('formula') ?? ''}${createForm.getFieldValue('formula') ? ' ' : ''}${v.name}`)}>Chèn vào công thức</Button> }] : [])]} />
 		</OperationCard>
 	</Flex>;
 }
@@ -229,7 +261,7 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 }
 
 export function PayrollPage() {
-	const options = useOperationOptions(); const [tenantId, setTenantId] = useState<string>(); const { hasPermission } = useAuth();
+	const options = useOperationOptions(); const [tenantId, setTenantId] = useCompanyState(); const { hasPermission } = useAuth();
 	return <><OperationHeader eyebrow="LƯƠNG" title="Bảng lương" description="Chạy lương từ bảng công đã chốt, cấu hình công thức theo phiên bản và giải thích từng dòng phiếu lương." />
 		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>
 		{tenantId && <Tabs items={[{ key: 'runs', label: 'Kỳ lương', children: <RunsTab tenantId={tenantId} /> }, { key: 'components', label: 'Thành phần & công thức', children: <ComponentsTab tenantId={tenantId} /> },

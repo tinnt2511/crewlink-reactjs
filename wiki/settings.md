@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/settings` |
-| **Menu** | HỆ THỐNG › Cài đặt |
+| **Menu** | Không còn trong menu; mở bằng nút **Cấu hình** ở Công ty & Pháp nhân (đường dẫn `/settings` vẫn dùng được) |
 | **Quyền cần có** | Vào trang: `ORG_UNIT_READ` (menu hiện nếu có `ORG_UNIT_READ`, `ORG_UNIT_WRITE` hoặc `EMPLOYEE_ASSIGNMENT_WRITE`). Lưu thay đổi: `ORG_UNIT_WRITE` hoặc `EMPLOYEE_ASSIGNMENT_WRITE` (vai trò mặc định: ADMIN, HR) |
 | **Mã nguồn** | `src/pages/SettingsPage.tsx`, `src/components/TenantSettings.tsx` (dùng chung với ngăn kéo "Cấu hình" ở trang Công ty & Pháp nhân), `src/api/settingsApi.ts`, `src/hooks/useCompany.ts` |
 | **Backend** | Module `platform` — `setting.md`; các `*Settings.java` của từng module; `docs/api-reference.md` (`/api/settings/tenant`) |

@@ -4,7 +4,7 @@ import {
 	PhoneOutlined,
 } from '@ant-design/icons';
 
-import { App, Button, Card, Flex, Form, Input, Space, Tag, Typography } from 'antd';
+import { Alert, App, Button, Card, Flex, Form, Input, Space, Tag, Typography } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -26,12 +26,14 @@ export function LoginPage() {
 	const location = useLocation();
 	const [submitting, setSubmitting] = useState(false);
 	const [challenge, setChallenge] = useState<string>();
+	const [loginError, setLoginError] = useState<string>();
 	const ssoConfig = useQuery({ queryKey: ['sso-config'], queryFn: authApi.getSsoConfig, retry: false });
 
 	const from = (location.state as { from?: { pathname: string } })?.from?.pathname ?? '/';
 
 	async function handleSubmit(values: LoginFormValues) {
 		setSubmitting(true);
+		setLoginError(undefined);
 		try {
 			const result = await login(values.phone, values.password);
 			if ('mfaRequired' in result) {
@@ -42,7 +44,7 @@ export function LoginPage() {
 			message.success('Đăng nhập thành công!');
 			navigate(from, { replace: true });
 		} catch (error) {
-			message.error(getApiErrorMessage(error, 'Số điện thoại hoặc mật khẩu không chính xác'));
+			setLoginError(getApiErrorMessage(error, 'Số điện thoại hoặc mật khẩu chưa đúng. Kiểm tra lại, hoặc liên hệ HR để được cấp lại mật khẩu.'));
 		} finally {
 			setSubmitting(false);
 		}
@@ -56,7 +58,7 @@ export function LoginPage() {
 			message.success('Đăng nhập thành công!');
 			navigate(from, { replace: true });
 		} catch (error) {
-			message.error(getApiErrorMessage(error, 'Mã xác thực không hợp lệ'));
+			setLoginError(getApiErrorMessage(error, 'Mã chưa đúng hoặc đã hết hạn. Mở ứng dụng xác thực và nhập mã mới.'));
 		} finally { setSubmitting(false); }
 	}
 
@@ -100,7 +102,7 @@ export function LoginPage() {
 							style={{
 								width: 44,
 								height: 44,
-								borderRadius: 10,
+								borderRadius: COLORS.radius.md,
 								background: COLORS.primary.gradient,
 								display: 'flex',
 								alignItems: 'center',
@@ -118,7 +120,7 @@ export function LoginPage() {
 								CrewLink
 							</Typography.Title>
 							<Typography.Text style={{ color: COLORS.onDark.secondary, fontSize: 13, fontWeight: 500 }}>
-								Enterprise Workforce OS
+								Quản trị nhân sự & chấm công
 							</Typography.Text>
 						</div>
 					</Space>
@@ -126,7 +128,7 @@ export function LoginPage() {
 					{/* Value Props */}
 					<div style={{ maxWidth: 540 }}>
 						<Tag color="success" style={{ marginBottom: 16, borderRadius: 6, padding: '4px 10px', fontWeight: 600, color: COLORS.emerald.dark, background: COLORS.emerald.soft, borderColor: COLORS.emerald.border }}>
-							SaaS HRM Core Platform
+							Nền tảng nhân sự
 						</Tag>
 						<Typography.Title
 							level={1}
@@ -149,7 +151,7 @@ export function LoginPage() {
 								marginBottom: 40,
 							}}
 						>
-							Giải pháp tối ưu hóa cơ cấu tổ chức theo mô hình Effective Dating, tích hợp Geofence địa điểm công trình và điều động nhân sự linh hoạt.
+							Giải pháp tối ưu hóa cơ cấu tổ chức theo ngày hiệu lực, tích hợp Geofence địa điểm công trình và điều động nhân sự linh hoạt.
 						</Typography.Paragraph>
 
 						{/* Feature Pills */}
@@ -197,20 +199,21 @@ export function LoginPage() {
 						width: '100%',
 						maxWidth: 420,
 						padding: '12px 8px',
-						borderRadius: 16,
+						borderRadius: COLORS.radius.lg,
 						boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02)',
 						border: `1px solid ${COLORS.border.default}`,
 					}}
 				>
 					<div style={{ textAlign: 'center', marginBottom: 32 }}>
 						<Typography.Title level={3} style={{ margin: '0 0 6px', fontWeight: 700 }}>
-							Đăng nhập Quản trị
+							Đăng nhập
 						</Typography.Title>
 						<Typography.Text type="secondary" style={{ fontSize: 14 }}>
 							Nhập số điện thoại và mật khẩu được cấp để tiếp tục
 						</Typography.Text>
 					</div>
 
+					{loginError && <Alert type="error" showIcon role="alert" title={loginError} style={{ marginBottom: 16 }} />}
 					{challenge ? <Form<{ code: string }> layout="vertical" onFinish={handleMfa} disabled={submitting}>
 						<Form.Item name="code" label="Mã xác thực 2 lớp" rules={[{ required: true }, { pattern: /^\d{6}$/, message: 'Nhập 6 chữ số' }]}>
 							<Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
@@ -220,13 +223,17 @@ export function LoginPage() {
 					</Form> : <Form<LoginFormValues>
 						layout="vertical"
 						onFinish={handleSubmit}
+						onValuesChange={() => setLoginError(undefined)}
 						disabled={submitting}
 						requiredMark={false}
 					>
 						<Form.Item
 							label={<span style={{ fontWeight: 600, fontSize: 13 }}>Số điện thoại</span>}
 							name="phone"
-							rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }]}
+							rules={[
+								{ required: true, message: 'Vui lòng nhập số điện thoại' },
+								{ pattern: /^0\d{9,10}$/, message: 'Số điện thoại gồm 10–11 chữ số và bắt đầu bằng 0' },
+							]}
 						>
 							<Input
 								size="large"
@@ -259,10 +266,11 @@ export function LoginPage() {
 								loading={submitting}
 								style={{ height: 44, fontSize: 15, fontWeight: 600 }}
 							>
-								Đăng nhập hệ thống
+								Đăng nhập
 							</Button>
 						</Form.Item>
 					</Form>}
+					{ssoConfig.error && <Alert type="warning" showIcon title="Không thể tải cấu hình đăng nhập SSO" style={{ marginTop: 12 }} />}
 					{ssoConfig.data?.enabled && <Button block style={{ marginTop: 12 }}
 						onClick={() => window.location.assign(ssoConfig.data.authorizationUrl)}>Đăng nhập bằng SSO</Button>}
 
@@ -272,7 +280,7 @@ export function LoginPage() {
 							style={{
 								marginTop: 16,
 								padding: '10px 14px',
-								borderRadius: 8,
+								borderRadius: COLORS.radius.sm,
 								background: COLORS.emerald.soft,
 								border: `1px solid ${COLORS.emerald.border}`,
 								fontSize: 12,

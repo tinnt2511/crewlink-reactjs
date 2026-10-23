@@ -34,6 +34,11 @@ import {
 import type { DataNode } from 'antd/es/tree';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
+import { useCompanyState } from '../hooks/useCompany';
+import { PositionCandidatesPanel } from '../components/PositionCandidatesPanel';
+import { RestructureSimulationPanel } from '../components/RestructureSimulationPanel';
+import { SuccessionPanel } from '../components/SuccessionPanel';
+import { getApiErrorMessage } from '../api/errors';
 
 import { flattenOrgTree, headLabel } from './orgStructureModel';
 import { employeeApi } from '../api/employeeApi';
@@ -55,8 +60,9 @@ export function OrgStructurePage() {
 	const historyDrawerSize = useResponsiveDrawerSize('wide');
 	const { hasPermission } = useAuth();
 	const canWrite = hasPermission(PERMISSIONS.ORG_UNIT_WRITE);
-	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
+	const [selectedTenantId, setSelectedTenantId] = useCompanyState();
 	const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(dayjs());
+	const viewingPast = !selectedDate.isSame(dayjs(), 'day');
 	const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
 	// Modals & Drawers state
@@ -149,7 +155,7 @@ export function OrgStructurePage() {
 			queryClient.invalidateQueries({ queryKey: ['orgUnits'] });
 		},
 		onError: (err: any) => {
-			message.error(err?.response?.data?.detail || 'Lỗi khi tạo đơn vị tổ chức');
+			message.error(getApiErrorMessage(err, 'Không tạo được đơn vị. Kiểm tra lại thông tin rồi thử lại.'));
 		},
 	});
 
@@ -166,7 +172,7 @@ export function OrgStructurePage() {
 			queryClient.invalidateQueries({ queryKey: ['orgVersions'] });
 		},
 		onError: (err: any) => {
-			message.error(err?.response?.data?.detail || 'Lỗi khi cập nhật phiên bản');
+			message.error(getApiErrorMessage(err, 'Không cập nhật được phiên bản. Kiểm tra ngày hiệu lực rồi thử lại.'));
 		},
 	});
 
@@ -226,7 +232,7 @@ export function OrgStructurePage() {
 							placeholder="Xem thời điểm…"
 						/>
 						<Button
-							disabled={!canWrite || !activeTenantId}
+							disabled={!canWrite || viewingPast || !activeTenantId}
 							type="primary"
 							icon={<PlusOutlined />}
 							onClick={() => {
@@ -240,16 +246,20 @@ export function OrgStructurePage() {
 						</Button>
 					</Space>} />
 
+			{viewingPast && <Alert type="info" showIcon style={{ marginBottom: 12 }} title={`Đang xem cơ cấu ngày ${selectedDate.format('DD/MM/YYYY')}`} description="Các nút thêm và tái cơ cấu bị khóa để tránh sửa nhầm khi xem thời điểm khác. Chọn lại hôm nay để chỉnh sửa." action={<Button size="small" onClick={() => { setSelectedDate(dayjs()); setSelectedNodeId(null); }}>Về hôm nay</Button>} />}
 			{tenantsError && <Alert type="error" title="Không tải được công ty" action={<Button onClick={() => retryTenants()}>Thử lại</Button>} />}
 			{treeError && <Alert type="error" title="Không tải được sơ đồ tổ chức" action={<Button onClick={() => retryTree()}>Thử lại</Button>} />}
 			{employeesError && <Alert type="warning" title="Không tải được tên trưởng đơn vị; đang hiển thị mã định danh" action={<Button onClick={() => retryEmployees()}>Thử lại</Button>} />}
+			{activeTenantId && hasPermission(PERMISSIONS.GRAPH_SCOPE_QUERY) && !viewingPast && <SuccessionPanel tenantId={activeTenantId} />}
+			{activeTenantId && hasPermission(PERMISSIONS.GRAPH_SCOPE_QUERY) && !viewingPast && <RestructureSimulationPanel tenantId={activeTenantId} units={flatUnits.map(u => ({ value: u.id, label: u.name }))} />}
+			{activeTenantId && hasPermission(PERMISSIONS.GRAPH_SCOPE_QUERY) && hasPermission(PERMISSIONS.ROSTER_READ) && !viewingPast && <PositionCandidatesPanel tenantId={activeTenantId} />}
 			<Row gutter={[20, 20]}>
 				{/* Org Tree Column */}
 				<Col xs={24} md={12} lg={10}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Sơ đồ Cây Phân cấp</span>}
 						extra={<Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{treeNodes.length} đơn vị gốc</Tag>}
-						style={{ borderRadius: 14 }}
+						style={{ borderRadius: COLORS.radius.lg }}
 					>
 						{isLoadingTree ? (
 							<div style={{ textAlign: 'center', padding: 48 }}>
@@ -275,7 +285,7 @@ export function OrgStructurePage() {
 								showIcon
 								message="Không có đơn vị hiệu lực tại ngày đang xem"
 								description="Chọn ngày khác để xem cơ cấu, hoặc thêm đơn vị nếu chưa thiết lập."
-								style={{ borderRadius: 8 }}
+								style={{ borderRadius: COLORS.radius.sm }}
 							/>
 						)}
 					</Card>
@@ -295,16 +305,16 @@ export function OrgStructurePage() {
 									<Button icon={<HistoryOutlined />} onClick={() => setIsHistoryDrawerOpen(true)}>
 										Lịch sử
 									</Button>
-									<Button disabled={!canWrite} type="primary" ghost icon={<SwapOutlined />} onClick={openReorgModal}>
+									<Button disabled={!canWrite || viewingPast} type="primary" ghost icon={<SwapOutlined />} onClick={openReorgModal}>
 										Tái cơ cấu
 									</Button>
 								</Space>
 							)
 						}
-						style={{ borderRadius: 14 }}
+						style={{ borderRadius: COLORS.radius.lg }}
 					>
 						{selectedUnit ? (
-							<Descriptions layout={screens.md ? 'horizontal' : 'vertical'} bordered column={1} size="small" style={{ borderRadius: 8 }}>
+							<Descriptions layout={screens.md ? 'horizontal' : 'vertical'} bordered column={1} size="small" style={{ borderRadius: COLORS.radius.sm }}>
 								<Descriptions.Item label="Mã đơn vị">
 									<Tag color="success" style={{ borderRadius: 4, fontWeight: 600, color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>
 										{selectedUnit.code}
@@ -439,8 +449,8 @@ export function OrgStructurePage() {
 				<Alert
 					type="info"
 					showIcon
-					style={{ marginBottom: 16, borderRadius: 8 }}
-					message="Cơ chế Effective Dating"
+					style={{ marginBottom: 16, borderRadius: COLORS.radius.sm }}
+					message="Hiệu lực theo ngày"
 					description="Hệ thống sẽ tự động đóng phiên bản hiện tại và khởi tạo phiên bản mới có hiệu lực từ ngày được chọn."
 				/>
 				<Form form={reorgForm} layout="vertical" onFinish={handleReorgSubmit}>
@@ -472,11 +482,26 @@ export function OrgStructurePage() {
 						/>
 					</Form.Item>
 					<Form.Item
-						label={<span style={{ fontWeight: 600 }}>Ngày bắt đầu phiên bản mới (Effective From)</span>}
+						label={<span style={{ fontWeight: 600 }}>Ngày bắt đầu phiên bản mới</span>}
 						name="effectiveFrom"
 						rules={[{ required: true, message: 'Vui lòng chọn ngày hiệu lực mới' }]}
 					>
 						<DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
+					</Form.Item>
+					<Form.Item noStyle shouldUpdate>
+						{() => {
+							const v = reorgForm.getFieldsValue() as { name?: string; parentId?: string | null; headEmployeeId?: string | null; effectiveFrom?: dayjs.Dayjs };
+							if (!selectedUnit) return null;
+							const unitName = (id?: string | null) => (id ? flatUnits.find((u) => u.id === id)?.name ?? 'Đơn vị khác' : 'Không có');
+							const headName = (id?: string | null) => (id ? employees.find((e) => e.id === id)?.fullName ?? 'Nhân viên khác' : 'Chưa bổ nhiệm');
+							const changes = [
+								(v.parentId ?? null) !== (selectedUnit.parentId ?? null) && `Cấp trên: ${unitName(selectedUnit.parentId)} → ${unitName(v.parentId)}`,
+								(v.headEmployeeId ?? null) !== (selectedUnit.headEmployeeId ?? null) && `Trưởng đơn vị: ${headName(selectedUnit.headEmployeeId)} → ${headName(v.headEmployeeId)}`,
+								v.name && v.name !== selectedUnit.name && `Tên: ${selectedUnit.name} → ${v.name}`,
+							].filter(Boolean) as string[];
+							return <Alert type={changes.length ? 'warning' : 'info'} showIcon title="Xem trước thay đổi"
+								description={changes.length ? `${changes.join('; ')}${v.effectiveFrom ? `, có hiệu lực từ ${v.effectiveFrom.format('DD/MM/YYYY')}` : ''}.` : 'Chưa có thay đổi nào so với phiên bản hiện tại.'} />;
+						}}
 					</Form.Item>
 				</Form>
 			</Modal>

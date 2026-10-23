@@ -1,4 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../auth/AuthContext';
+import { PERMISSIONS } from '../constants/permissions';
+import { AffectedRunsInfo } from '../components/AffectedRunsInfo';
+import { useActorLabel } from '../hooks/useActorLabel';
 import { Alert, App, Button, DatePicker, Flex, Form, Input, Modal, Select, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
@@ -21,17 +25,22 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 	const [form] = Form.useForm(); const [editForm] = Form.useForm();
 	const punches = useQuery({ queryKey: ['attendance-punches', tenantId, employeeId, from, to], queryFn: () => attendanceApi.punches(tenantId, employeeId!, from, to), enabled: !!employeeId });
 	const history = useQuery({ queryKey: ['attendance-adjustments', tenantId, employeeId, from, to], queryFn: () => attendanceApi.adjustments(tenantId, employeeId, from, to) });
+	const { hasPermission } = useAuth();
+	const canTrace = hasPermission(PERMISSIONS.GRAPH_LINEAGE_QUERY);
+	const [lastChange, setLastChange] = useState<{ employeeId: string; date: string; at: number }>();
+	const [trace, setTrace] = useState<{ employeeId: string; date: string }>();
+	const actorLabel = useActorLabel(tenantId, (history.data ?? []).map(h => h.byUserId));
 	const refresh = () => client.invalidateQueries({ predicate: q => String(q.queryKey[0]).startsWith('attendance-') });
 	const fail = (e: unknown) => message.error(getApiErrorMessage(e));
 	const add = useMutation({
 		mutationFn: (v: { direction: 'IN' | 'OUT'; occurredAt: dayjs.Dayjs; reason: string }) => attendanceApi.manualPunch(tenantId, { employeeId: employeeId!, direction: v.direction, occurredAt: v.occurredAt.toISOString(), reason: v.reason }),
-		onSuccess: () => { message.success('Đã nhập log tay; công ngày đã được tính lại'); form.resetFields(); refresh(); }, onError: fail });
+		onSuccess: (_d, v) => { message.success('Đã nhập log tay; công ngày đã được tính lại'); setLastChange({ employeeId: employeeId!, date: v.occurredAt.format('YYYY-MM-DD'), at: Date.now() }); form.resetFields(); refresh(); }, onError: fail });
 	const change = useMutation({
 		mutationFn: async (v: { direction?: 'IN' | 'OUT'; occurredAt?: dayjs.Dayjs; reason: string }) => {
 			if (editing!.kind === 'void') await attendanceApi.voidPunch(tenantId, editing!.punch.id, v.reason);
 			else await attendanceApi.correctPunch(tenantId, editing!.punch.id, { direction: v.direction, occurredAt: v.occurredAt!.toISOString(), reason: v.reason });
 		},
-		onSuccess: () => { message.success(editing!.kind === 'void' ? 'Đã hủy log' : 'Đã sửa log'); setEditing(undefined); editForm.resetFields(); refresh(); }, onError: fail });
+		onSuccess: () => { message.success(editing!.kind === 'void' ? 'Đã hủy log' : 'Đã sửa log'); setLastChange({ employeeId: employeeId!, date: dayjs(editing!.punch.occurredAt).format('YYYY-MM-DD'), at: Date.now() }); setEditing(undefined); editForm.resetFields(); refresh(); }, onError: fail });
 	return <Flex vertical gap={16}>
 		<Alert type="warning" showIcon title="Log gốc không bị xóa hay sửa. Nhập tay tạo log mới nguồn MANUAL, hủy tạo bản ghi hủy; mọi thao tác bắt buộc lý do, được ghi audit và nhân viên sẽ nhận thông báo. Không thao tác được trên tháng đã chốt." />
 		<OperationCard title="Nhập log tay">
@@ -42,6 +51,7 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 				<Button type="primary" htmlType="submit" loading={add.isPending}>Nhập log</Button>
 			</Form>}
 		</OperationCard>
+		{lastChange && canTrace && <AffectedRunsInfo key={lastChange.at} tenantId={tenantId} employeeId={lastChange.employeeId} date={lastChange.date} />}
 		{employeeId && <OperationCard title="Log chấm công trong khoảng đã chọn">
 			<QueryError error={punches.error} retry={() => punches.refetch()} />
 			<Table<Punch> rowKey="id" size="small" dataSource={punches.data ?? []} pagination={{ pageSize: 10 }} columns={[
@@ -57,8 +67,10 @@ export function ManualPunchTab({ tenantId, employeeId, from, to }: { tenantId: s
 				{ title: 'Khi', render: (_, r) => dateTimeFormatter.format(new Date(r.at)) },
 				{ title: 'Loại', render: (_, r) => r.kind === 'MANUAL' ? <Tag color="orange">{r.replacesPunchId ? 'Log thay thế' : 'Nhập tay'}</Tag> : <Tag color="red">Hủy log</Tag> },
 				{ title: 'Log', render: (_, r) => `${DIRECTION[r.direction]} ${dateTimeFormatter.format(new Date(r.occurredAt))}` },
-				{ title: 'Lý do', dataIndex: 'reason' }, { title: 'Người thực hiện', dataIndex: 'byUserId' }]} />
+				{ title: 'Lý do', dataIndex: 'reason' }, { title: 'Người thực hiện', dataIndex: 'byUserId', render: (id: string | null) => actorLabel(id) },
+				...(canTrace ? [{ title: 'Ảnh hưởng lương', render: (_: unknown, r: PunchAdjustment) => <Button size="small" onClick={() => setTrace({ employeeId: r.employeeId, date: dayjs(r.occurredAt).format('YYYY-MM-DD') })}>Kiểm tra</Button> }] : [])]} />
 		</OperationCard>
+		<Modal open={!!trace} onCancel={() => setTrace(undefined)} footer={null} title="Ảnh hưởng tới kỳ lương" destroyOnHidden>{trace && <AffectedRunsInfo tenantId={tenantId} employeeId={trace.employeeId} date={trace.date} />}</Modal>
 		<Modal open={!!editing} onCancel={() => setEditing(undefined)} onOk={() => editForm.submit()} confirmLoading={change.isPending} okButtonProps={{ danger: editing?.kind === 'void' }}
 			title={editing?.kind === 'void' ? 'Hủy log chấm công' : 'Sửa log chấm công'}>
 			<Form form={editForm} layout="vertical" onFinish={change.mutate}>

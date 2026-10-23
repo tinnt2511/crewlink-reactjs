@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/leave` |
-| **Menu** | Hồ sơ & chấm công › Phép & đơn từ |
+| **Menu** | Chấm công & nghỉ phép › Phép & đơn từ |
 | **Quyền cần có** | `LEAVE_READ` để vào page; `LEAVE_REQUEST` để gửi đơn (cả hai mặc định: ADMIN, HR, MANAGER, EMPLOYEE) |
 | **Mã nguồn** | `src/pages/LeavePage.tsx` |
 | **Backend** | Module `leave` — `src/main/java/vn/crewlink/leave/README.md`; module `workflow` cho luồng duyệt — `docs/api-reference.md` mục "Attendance và leave" |

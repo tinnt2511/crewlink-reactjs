@@ -30,6 +30,7 @@ Quản lý danh mục **vị trí** (chức danh gắn với một đơn vị t�
 
 ### 3.2. Thêm / sửa vị trí
 1. Ở tab **Vị trí & Định biên**, (tùy chọn) lọc bằng ô **Lọc đơn vị** ("Tất cả đơn vị" mặc định).
+   Bảng có cột **Đang giữ** (số người có phân công hiệu lực hôm nay, kèm "trống N" hoặc nhãn cam "vượt N" khi vượt định biên), lấy từ API định biên hàng loạt.
 2. Bấm **Thêm vị trí**; chọn **Đơn vị**, nhập **Tên vị trí**, chọn **Cấp bậc**, nhập **Số lượng định biên**. Nếu đang lọc một đơn vị thì Đơn vị được điền sẵn.
 3. Bấm OK. Thành công: "Đã lưu vị trí". Để sửa, bấm **Sửa** ở dòng vị trí.
 

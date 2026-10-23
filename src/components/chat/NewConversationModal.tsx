@@ -107,7 +107,7 @@ export function NewConversationModal({ open, onClose, onOpened }: Props) {
 										alignItems: 'center',
 										gap: 12,
 										padding: '8px',
-										borderRadius: 10,
+										borderRadius: COLORS.radius.md,
 										cursor: openConversation.isPending ? 'wait' : 'pointer',
 									}}
 								>

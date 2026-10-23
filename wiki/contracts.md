@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/contracts` |
-| **Menu** | Hồ sơ & Chấm công › Hợp đồng |
+| **Menu** | Nhân sự & điều động › Hợp đồng |
 | **Quyền cần có** | `CONTRACT_READ` để vào page (mặc định: ADMIN, HR, EMPLOYEE). Tạo mẫu/hợp đồng và **Yêu cầu ký** cần `CONTRACT_WRITE` (ADMIN, HR). **Đồng bộ** ký số cần `SIGNATURE_REQUEST` (ADMIN, HR). |
 | **Mã nguồn** | `src/pages/ContractsPage.tsx`, `src/components/OperationScope.tsx` (ô chọn công ty/nhân viên), `src/api/operationsApi.ts` (`contractApi`, `storageApi`) |
 | **Backend** | Module `contract` (HR-08..10) và `signature` (CO-26) — README từng module; `docs/api-reference.md` |

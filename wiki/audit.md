@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/audit` |
-| **Menu** | Hệ thống › Nhật ký thay đổi |
+| **Menu** | Hệ thống › Nhật ký thay đổi (tab **Theo hồ sơ**) |
 | **Quyền cần có** | `AUDIT_READ` (mặc định: ADMIN, HR) |
 | **Mã nguồn** | `src/pages/AuditPage.tsx`, danh sách loại hồ sơ ở `src/constants/documentTypes.ts` |
 | **Backend** | Module `audit` (CO-27) — `src/main/java/vn/crewlink/audit/README.md`, `docs/api-reference.md` |
@@ -24,7 +24,7 @@ Tra cứu lịch sử thay đổi của **một hồ sơ cụ thể** (một nh�
 ### 3.1. Tra cứu lịch sử một hồ sơ
 1. Chọn **Công ty đang thao tác** (đổi công ty sẽ xóa kết quả đang xem).
 2. Chọn **Loại hồ sơ** trong danh sách (gõ để tìm): Hồ sơ nhân viên, Mẫu hợp đồng, Hợp đồng lao động, Yêu cầu ký số, Ca làm việc, Lịch phân ca, Bản ghi chấm công, Giải trình chấm công, Bảng công tháng, Đơn nghỉ phép, Đăng ký webhook.
-3. Dán **Mã hồ sơ** (UUID). Nếu không có mã này, dùng page Tìm kiếm audit.
+3. Dán **Mã hồ sơ** (UUID). Nếu không có mã này, dùng page Tra cứu nhật ký.
 4. Bấm **Tra cứu**. Bảng hiện **Thời gian**, **Thao tác** (CREATED, UPDATED...), **Trường thay đổi**, **Người thực hiện** (mã người dùng).
 
 ## 4. Trạng thái và thông báo thường gặp

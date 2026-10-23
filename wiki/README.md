@@ -37,11 +37,16 @@ Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn kh�
 | Bảng lương | `/payroll` | [payroll.md](./payroll.md) |
 | Báo cáo | `/reports` | [reports.md](./reports.md) |
 | Phiếu lương của tôi | `/payslips` | [my-payslips.md](./my-payslips.md) |
-| Lương & phụ cấp | `/salary` | [salary.md](./salary.md) |
+| Mức lương | `/salary` | [salary.md](./salary.md) |
 | Danh mục & pháp lý | `/catalog` | [catalog.md](./catalog.md) |
-| Quản trị IAM | `/iam/admin` | [iam-admin.md](./iam-admin.md) |
+| Tài khoản & phân quyền | `/iam/admin` | [iam-admin.md](./iam-admin.md) |
 | Wiki | `/wiki` | [wiki.md](./wiki.md) |
 | Nhật ký thay đổi | `/audit` | [audit.md](./audit.md) |
-| Tìm kiếm audit | `/audit/search` | [audit-search.md](./audit-search.md) |
+| Tra cứu nhật ký | `/audit/search` | [audit-search.md](./audit-search.md) |
+| Đội của tôi | `/team` | [team.md](./team.md) |
+| Chấm công của tôi | `/punch` | [punch.md](./punch.md) |
+| Lịch ca & đổi ca | `/roster` | [roster.md](./roster.md) |
+| Chính sách | `/policy` | [policy.md](./policy.md) |
+| Sức khỏe đồ thị | `/admin/graph` | [graph-health.md](./graph-health.md) |
 | Kho tệp | `/files` | [files.md](./files.md) |
 | Không tìm thấy trang (404) | `/404` (mọi đường dẫn không khớp route nào được chuyển hướng về đây) | [not-found.md](./not-found.md) |

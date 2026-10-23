@@ -1,9 +1,9 @@
-# Tìm kiếm audit
+# Tra cứu nhật ký
 
 | | |
 |---|---|
 | **Đường dẫn** | `/audit/search` |
-| **Menu** | Hệ thống › Tìm kiếm audit |
+| **Menu** | Hệ thống › Nhật ký thay đổi (tab **Theo thời gian**) |
 | **Quyền cần có** | `AUDIT_READ` (mặc định: ADMIN, HR) |
 | **Mã nguồn** | `src/pages/AuditSearchPage.tsx` |
 | **Backend** | Module `audit` (CO-27) — `src/main/java/vn/crewlink/audit/README.md`, `docs/api-reference.md` |

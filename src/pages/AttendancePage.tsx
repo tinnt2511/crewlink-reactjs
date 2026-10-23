@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, DatePicker, Drawer, Flex, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, message } from 'antd';
+import { Alert, Button, DatePicker, Drawer, Flex, Form, Input, InputNumber, Modal, Select, Space, Table, Tabs, Tag, Tooltip, message } from 'antd';
+import type { TabsProps } from 'antd';
 import { useState } from 'react';
 import { getApiErrorMessage } from '../api/errors';
 import dayjs from 'dayjs';
@@ -10,6 +11,7 @@ import { EmployeePicker, EmployeeSelect, OperationCard, OperationHeader, TenantP
 import { useOperationOptions } from '../hooks/useOperationOptions';
 import { QueryError } from '../components/QueryError';
 import { ManualPunchTab } from './ManualPunchTab';
+import { PunchAnomalyTab } from './PunchAnomalyTab';
 import { SiteChannelsTab } from './SiteChannelsTab';
 import { QrPunchForm } from './QrPunchForm';
 import { FEATURES } from '../config/features';
@@ -32,6 +34,10 @@ export function AttendancePage() {
 	const [to, setTo] = useState(today());
 	const [busy, setBusy] = useState(false);
 	const client = useQueryClient();
+	const [group, setGroup] = useState<string>(user?.employeeId ? 'mine' : 'manage');
+	const [inner, setInner] = useState<Record<string, string>>({});
+	/** Nhảy từ dòng bất thường sang tab Nhập tay với đúng nhân viên và ngày. */
+	function jumpToAdjust(targetEmployeeId: string, workDate: string) { setEmployeeId(targetEmployeeId); setFrom(workDate); setTo(workDate); setGroup('config'); setInner(v => ({ ...v, config: 'adjust' })); }
 	const shifts = useQuery({ queryKey: ['attendance-shifts', tenantId], queryFn: () => attendanceApi.shifts(tenantId!), enabled: !!tenantId });
 	const sites = useQuery({ queryKey: ['attendance-sites', tenantId], queryFn: () => workSiteApi.listWorkSites(tenantId), enabled: !!tenantId && hasPermission(PERMISSIONS.WORKSITE_READ) });
 	const schedules = useQuery({ queryKey: ['attendance-schedules', tenantId, employeeId, from, to], queryFn: () => attendanceApi.schedules(tenantId!, employeeId!, from, to), enabled: !!tenantId && !!employeeId });
@@ -66,14 +72,15 @@ export function AttendancePage() {
 	return <>
 		<OperationHeader eyebrow="THỜI GIAN LÀM VIỆC" title="Chấm công & lịch ca" description="Theo dõi lịch làm việc, điểm danh, giải trình và bảng công tháng." />
 		<Flex gap={16} wrap align="end" style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={id => { setTenantId(id); setEmployeeId(undefined); }} options={options.tenantOptions} error={options.error} /><EmployeePicker tenantId={tenantId} value={employeeId} onChange={setEmployeeId} employees={options.employees} selfEmployeeId={options.selfEmployeeId} /><Space orientation="vertical"><span>Từ ngày</span><Input type="date" value={from} onChange={e => setFrom(e.target.value)} /></Space><Space orientation="vertical"><span>Đến ngày</span><Input type="date" value={to} onChange={e => setTo(e.target.value)} /></Space></Flex>
-		{!tenantId ? <Alert type="info" showIcon title="Chọn công ty để xem dữ liệu chấm công." /> : <Tabs items={[
-			{ key: 'punches', label: 'Điểm danh', children: <OperationCard title="Lượt chấm công"><QueryError error={punches.error} retry={() => punches.refetch()} /><QueryError error={sites.error} retry={() => sites.refetch()} />{((hasPermission(PERMISSIONS.ATTENDANCE_PUNCH) && user?.employeeId) || hasPermission(PERMISSIONS.ATTENDANCE_ADJUST)) && <Form layout="inline" style={{ marginBottom: 16, rowGap: 8 }} onFinish={values => punch(values.direction, values.proxyEmployeeId)}>{hasPermission(PERMISSIONS.ATTENDANCE_ADJUST) && <Form.Item name="proxyEmployeeId" label="Chấm công cho"><EmployeeSelect tenantId={tenantId} placeholder={user?.employeeId ? 'Chính tôi (mặc định)' : 'Chọn nhân viên'} /></Form.Item>}<Form.Item name="direction" initialValue="IN"><Select style={{ width: 110 }} options={[{ value: 'IN', label: 'Vào' }, { value: 'OUT', label: 'Ra' }]} /></Form.Item><Button htmlType="submit" type="primary" loading={busy}>Chấm công</Button></Form>}{FEATURES.qrScan && hasPermission(PERMISSIONS.ATTENDANCE_PUNCH) && user?.employeeId && <QrPunchForm tenantId={tenantId} />}{!employeeId ? <Alert type="info" title="Chọn nhân viên để xem lượt chấm công." /> : <Table rowKey="id" dataSource={punches.data ?? []} columns={[{ title: 'Thời gian', dataIndex: 'occurredAt' }, { title: 'Chiều', dataIndex: 'direction', render: v => <Tag>{punchDirectionLabel(v)}</Tag> }, { title: 'Nguồn', dataIndex: 'source', render: v => punchSourceLabel(v) }, { title: 'Địa điểm', dataIndex: 'workSiteId', render: v => siteName(v) }, { title: 'Người chấm', render: (_, p) => actorName(p) }]} scroll={{ x: 800 }} pagination={{ pageSize: 10 }} />}</OperationCard> },
-			{ key: 'schedules', label: 'Lịch ca', children: <OperationCard title="Lịch phân ca"><QueryError error={schedules.error} retry={() => schedules.refetch()} />{hasPermission(PERMISSIONS.ATTENDANCE_CONFIGURE) && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.createSchedule(tenantId, { employeeId: employeeId!, from: values.range[0].format('YYYY-MM-DD'), to: values.range[1].format('YYYY-MM-DD'), shiftPatternIds: values.shiftPatternIds }), 'Đã phân ca')}><Form.Item name="range" label="Khoảng ngày" rules={[{ required: true }]}><DatePicker.RangePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="shiftPatternIds" label="Ca luân phiên" rules={[{ required: true }]}><Select mode="multiple" style={{ minWidth: 240 }} options={(shifts.data ?? []).map(s => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Form.Item><Button type="primary" htmlType="submit" disabled={!employeeId} loading={busy}>Phân ca</Button></Form>}{employeeId ? <Table rowKey="id" dataSource={schedules.data ?? []} columns={[{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Ca', dataIndex: 'shiftPatternId' }, { title: 'Địa điểm', dataIndex: 'workSiteId' }]} /> : <Alert type="info" title="Chọn nhân viên để xem lịch ca." />}</OperationCard> },
+		{!tenantId ? <Alert type="info" showIcon title="Chọn công ty để xem dữ liệu chấm công." /> : <GroupedTabs group={group} onGroup={setGroup} inner={inner} onInner={(g, k) => setInner(v => ({ ...v, [g]: k }))} items={[
+			{ key: 'punches', label: 'Điểm danh', children: <OperationCard title="Lượt chấm công"><QueryError error={punches.error} retry={() => punches.refetch()} /><QueryError error={sites.error} retry={() => sites.refetch()} />{((hasPermission(PERMISSIONS.ATTENDANCE_PUNCH) && user?.employeeId) || hasPermission(PERMISSIONS.ATTENDANCE_ADJUST)) && <Form layout="inline" style={{ marginBottom: 16, rowGap: 8 }} onFinish={values => punch(values.direction, values.proxyEmployeeId)}><Form.Item noStyle shouldUpdate={(a, b) => a.proxyEmployeeId !== b.proxyEmployeeId}>{({ getFieldValue }) => getFieldValue('proxyEmployeeId') && <Alert type="warning" showIcon style={{ width: '100%', marginBottom: 12 }} title={`Bạn đang chấm công cho ${employeeLabel(getFieldValue('proxyEmployeeId'))}. Thao tác được ghi lại dưới tên bạn.`} />}</Form.Item>{hasPermission(PERMISSIONS.ATTENDANCE_ADJUST) && <Form.Item name="proxyEmployeeId" label="Chấm công cho"><EmployeeSelect tenantId={tenantId} placeholder={user?.employeeId ? 'Chính tôi (mặc định)' : 'Chọn nhân viên'} /></Form.Item>}<Form.Item name="direction" initialValue="IN"><Select style={{ width: 110 }} options={[{ value: 'IN', label: 'Vào' }, { value: 'OUT', label: 'Ra' }]} /></Form.Item><Button htmlType="submit" type="primary" loading={busy}>Chấm công</Button></Form>}{FEATURES.qrScan && hasPermission(PERMISSIONS.ATTENDANCE_PUNCH) && user?.employeeId && <QrPunchForm tenantId={tenantId} />}{!employeeId ? <Alert type="info" title="Chọn nhân viên để xem lượt chấm công." /> : <Table rowKey="id" dataSource={punches.data ?? []} columns={[{ title: 'Thời gian', dataIndex: 'occurredAt' }, { title: 'Chiều', dataIndex: 'direction', render: v => <Tag>{punchDirectionLabel(v)}</Tag> }, { title: 'Nguồn', dataIndex: 'source', render: v => punchSourceLabel(v) }, { title: 'Địa điểm', dataIndex: 'workSiteId', render: v => siteName(v) }, { title: 'Người chấm', render: (_, p) => actorName(p) }]} scroll={{ x: 800 }} pagination={{ pageSize: 10 }} />}</OperationCard> },
+			{ key: 'schedules', label: 'Lịch ca', children: <OperationCard title="Lịch phân ca"><QueryError error={schedules.error} retry={() => schedules.refetch()} />{hasPermission(PERMISSIONS.ATTENDANCE_CONFIGURE) && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.createSchedule(tenantId, { employeeId: employeeId!, from: values.range[0].format('YYYY-MM-DD'), to: values.range[1].format('YYYY-MM-DD'), shiftPatternIds: values.shiftPatternIds }), 'Đã phân ca')}><Form.Item name="range" label="Khoảng ngày" rules={[{ required: true }]}><DatePicker.RangePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="shiftPatternIds" label="Ca luân phiên" rules={[{ required: true }]}><Select mode="multiple" style={{ minWidth: 240 }} options={(shifts.data ?? []).map(s => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Form.Item><Button type="primary" htmlType="submit" disabled={!employeeId} loading={busy}>Phân ca</Button></Form>}{employeeId ? <Table rowKey="id" dataSource={schedules.data ?? []} columns={[{ title: 'Ngày', dataIndex: 'workDate' }, { title: 'Ca', render: (_, row) => shifts.data?.find(s => s.id === row.shiftPatternId)?.name ?? 'Ca làm việc' }, { title: 'Địa điểm', render: (_, row) => siteName(row.workSiteId) }]} /> : <Alert type="info" title="Chọn nhân viên để xem lịch ca." />}</OperationCard> },
 			{ key: 'shifts', label: 'Mẫu ca', children: <OperationCard title="Mẫu ca làm việc"><QueryError error={shifts.error} retry={() => shifts.refetch()} />{hasPermission(PERMISSIONS.ATTENDANCE_CONFIGURE) && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.createShift(tenantId, values), 'Đã tạo ca')}><Form.Item name="code" label="Mã" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="name" label="Tên" rules={[{ required: true }]}><Input /></Form.Item><Form.Item name="mode" label="Loại" rules={[{ required: true }]}><Select style={{ width: 130 }} options={[{ value: 'FIXED', label: 'Cố định' }, { value: 'ROTATING', label: 'Luân phiên' }]} /></Form.Item><Form.Item name="shiftStart" label="Bắt đầu" rules={[{ required: true }]}><Input type="time" /></Form.Item><Form.Item name="shiftEnd" label="Kết thúc" rules={[{ required: true }]}><Input type="time" /></Form.Item><Form.Item name="breakMinutes" label="Nghỉ giữa ca (phút)"><InputNumber min={0} max={240} /></Form.Item><Form.Item name="toleranceMinutes" label="Cho phép muộn/sớm (phút)"><InputNumber min={0} max={120} /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Tạo ca</Button></Form>}<Table rowKey="id" dataSource={shifts.data ?? []} columns={[{ title: 'Mã', dataIndex: 'code' }, { title: 'Tên', dataIndex: 'name' }, { title: 'Loại', dataIndex: 'mode' }, { title: 'Bắt đầu', dataIndex: 'shiftStart' }, { title: 'Kết thúc', dataIndex: 'shiftEnd' }, { title: 'Nghỉ (phút)', dataIndex: 'breakMinutes' }, { title: 'Cho phép (phút)', dataIndex: 'toleranceMinutes' }]} /></OperationCard> },
+			...(hasPermission(PERMISSIONS.ATTENDANCE_ADJUST) ? [{ key: 'anomalies', label: 'Tín hiệu bất thường', children: <PunchAnomalyTab tenantId={tenantId} from={from} to={to} siteName={siteName} /> }] : []),
 			...(hasPermission(PERMISSIONS.ATTENDANCE_ADJUST) ? [{ key: 'adjust', label: 'Nhập tay chấm công', children: <ManualPunchTab tenantId={tenantId} employeeId={employeeId} from={from} to={to} /> }] : []),
 			...(hasPermission(PERMISSIONS.ATTENDANCE_CONFIGURE) ? [{ key: 'channels', label: FEATURES.kioskQr ? 'Wifi & Kiosk QR' : 'Wifi chấm công', children: <SiteChannelsTab tenantId={tenantId} /> }] : []),
 			{ key: 'review', label: 'Duyệt công', children: <ReviewTab tenantId={tenantId} /> },
-			{ key: 'daily', label: 'Công ngày', children: <DailyTab tenantId={tenantId} employeeId={employeeId} from={from} to={to} /> },
+			{ key: 'daily', label: 'Công ngày', children: <DailyTab tenantId={tenantId} employeeId={employeeId} from={from} to={to} onAdjust={hasPermission(PERMISSIONS.ATTENDANCE_ADJUST) ? jumpToAdjust : undefined} /> },
 			{ key: 'explanations', label: 'Giải trình', children: <OperationCard title="Giải trình chấm công"><QueryError error={explanations.error} retry={() => explanations.refetch()} />{hasPermission(PERMISSIONS.ATTENDANCE_PUNCH) && <Form layout="inline" style={{ marginBottom: 16 }} onFinish={values => run(() => attendanceApi.explain(tenantId, { workDate: values.workDate.format('YYYY-MM-DD'), reason: values.reason }), 'Đã gửi giải trình')}><Form.Item name="workDate" label="Ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item><Form.Item name="reason" label="Lý do" rules={[{ required: true }]}><Input style={{ minWidth: 280 }} /></Form.Item><Button htmlType="submit" type="primary" loading={busy}>Gửi duyệt</Button></Form>}<Table rowKey="id" dataSource={explanations.data ?? []} columns={[{ title: 'Nhân viên', dataIndex: 'employeeId' }, { title: 'Ngày', dataIndex: 'workDate' }, { title: 'Lý do', dataIndex: 'reason' }, { title: 'Trạng thái', dataIndex: 'status' }]} scroll={{ x: 680 }} /></OperationCard> },
 			...(hasPermission(PERMISSIONS.ATTENDANCE_CLOSE) ? [{ key: 'closure', label: 'Chốt công', children: <MonthClosure tenantId={tenantId} /> }] : []),
 		]} />}
@@ -86,7 +93,23 @@ const ANOMALY_LABEL: Record<string, string> = {
 const hours = (minutes: number) => minutes ? `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}` : '—';
 const time = (value: string | null) => value ? new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '—';
 
-function DailyTab({ tenantId, employeeId, from, to }: { tenantId: string; employeeId?: string; from: string; to: string }) {
+const TAB_GROUPS = [
+	{ key: 'mine', label: 'Của tôi', tabs: ['punches', 'schedules', 'explanations'] },
+	{ key: 'manage', label: 'Quản lý', tabs: ['review', 'daily', 'closure'] },
+	{ key: 'config', label: 'Cấu hình', tabs: ['shifts', 'channels', 'adjust'] },
+];
+
+/** Gom các tab chấm công thành ba cụm theo việc: của tôi, quản lý, cấu hình; chỉ hiện cụm có tab được phép. */
+function GroupedTabs({ items, group, onGroup, inner, onInner }: { items: NonNullable<TabsProps['items']>; group: string; onGroup: (key: string) => void; inner: Record<string, string>; onInner: (group: string, key: string) => void }) {
+	const groups = TAB_GROUPS.map(g => ({ ...g, sub: items.filter(i => g.tabs.includes(i.key)) })).filter(g => g.sub.length > 0);
+	const active = groups.some(g => g.key === group) ? group : groups[0]?.key;
+	return <Tabs type="card" activeKey={active} onChange={onGroup} items={groups.map(g => ({
+		key: g.key, label: g.label,
+		children: <Tabs activeKey={inner[g.key] ?? g.sub[0].key} onChange={key => onInner(g.key, key)} items={g.sub} />,
+	}))} />;
+}
+
+function DailyTab({ tenantId, employeeId, from, to, onAdjust }: { tenantId: string; employeeId?: string; from: string; to: string; onAdjust?: (employeeId: string, workDate: string) => void }) {
 	const { hasPermission } = useAuth(); const client = useQueryClient();
 	const daily = useQuery({ queryKey: ['attendance-daily', tenantId, employeeId, from, to], queryFn: () => attendanceApi.daily(tenantId, employeeId!, from, to), enabled: !!employeeId });
 	const canSeeCompany = hasPermission(PERMISSIONS.ATTENDANCE_CONFIGURE) || hasPermission(PERMISSIONS.ATTENDANCE_CLOSE);
@@ -95,13 +118,13 @@ function DailyTab({ tenantId, employeeId, from, to }: { tenantId: string; employ
 		onSuccess: r => { message.success(`Đã tính lại ${r.days} ngày${r.skippedClosedDays ? `, bỏ qua ${r.skippedClosedDays} ngày đã chốt` : ''}`); client.invalidateQueries({ predicate: q => String(q.queryKey[0]).startsWith('attendance-') }); },
 		onError: e => message.error(getApiErrorMessage(e)) });
 	const columns = [
-		{ title: 'Ngày', dataIndex: 'workDate' },
-		{ title: 'Nhân viên', render: (_: unknown, r: DailyAttendance) => r.employeeCode ? `${r.employeeCode} — ${r.employeeName}` : r.employeeId },
+		{ title: 'Ngày', dataIndex: 'workDate', fixed: 'left' as const },
+		{ title: 'Nhân viên', fixed: 'left' as const, render: (_: unknown, r: DailyAttendance) => r.employeeCode ? `${r.employeeCode} — ${r.employeeName}` : 'Nhân viên chưa có thông tin' },
 		{ title: 'Công', render: (_: unknown, r: DailyAttendance) => <Tag color={r.workCode === 'X' ? 'green' : r.workCode === 'V' ? 'red' : 'default'}>{r.workCode || r.status}</Tag> },
 		{ title: 'Vào / Ra', render: (_: unknown, r: DailyAttendance) => `${time(r.firstIn)} – ${time(r.lastOut)}` },
 		{ title: 'Giờ làm', render: (_: unknown, r: DailyAttendance) => hours(r.workedMinutes) },
 		{ title: 'Muộn / Sớm', render: (_: unknown, r: DailyAttendance) => `${r.lateMinutes}′ / ${r.earlyMinutes}′` },
-		{ title: 'OT (thường / nghỉ / lễ)', render: (_: unknown, r: DailyAttendance) => `${hours(r.otWeekdayMinutes)} / ${hours(r.otRestMinutes)} / ${hours(r.otHolidayMinutes)}` },
+		{ title: 'OT', render: (_: unknown, r: DailyAttendance) => { const total = r.otWeekdayMinutes + r.otRestMinutes + r.otHolidayMinutes; return total ? <Tooltip title={`Ngày thường ${hours(r.otWeekdayMinutes)} · Ngày nghỉ ${hours(r.otRestMinutes)} · Ngày lễ ${hours(r.otHolidayMinutes)}`}><span>{hours(total)}</span></Tooltip> : '—'; } },
 		{ title: 'Đêm', render: (_: unknown, r: DailyAttendance) => hours(r.nightMinutes) },
 		{ title: 'Bất thường', render: (_: unknown, r: DailyAttendance) => r.anomalies.map(a => <Tag key={a} color="orange">{ANOMALY_LABEL[a] ?? a}</Tag>) },
 	];
@@ -115,7 +138,7 @@ function DailyTab({ tenantId, employeeId, from, to }: { tenantId: string; employ
 		</OperationCard>
 		{canSeeCompany && <OperationCard title="Bất thường cần xử lý">
 			<QueryError error={anomalies.error} retry={() => anomalies.refetch()} />
-			<Table rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={anomalies.isLoading} dataSource={anomalies.data ?? []} columns={columns} scroll={{ x: 900 }} pagination={{ pageSize: 20 }} />
+			<Table rowKey={r => `${r.employeeId}-${r.workDate}`} size="small" loading={anomalies.isLoading} dataSource={[...(anomalies.data ?? [])].sort((a, b) => a.workDate.localeCompare(b.workDate))} columns={onAdjust ? [...columns, { title: 'Xử lý', fixed: 'right' as const, render: (_: unknown, r: DailyAttendance) => <Button size="small" onClick={() => onAdjust(r.employeeId, r.workDate)}>Nhập tay</Button> }] : columns} scroll={{ x: 900 }} pagination={{ pageSize: 20 }} />
 		</OperationCard>}
 	</Flex>;
 }
@@ -217,11 +240,23 @@ function ReviewTab({ tenantId }: { tenantId: string }) {
 	</Flex>;
 }
 function MonthClosure({ tenantId }: { tenantId: string }) {
+	const employeeLabel = useEmployeeLabel(tenantId);
 	const [month, setMonth] = useState(currentMonth);
 	const [busy, setBusy] = useState(false);
 	const [showLines, setShowLines] = useState(false);
 	const [yearNumber, monthNumber] = month.split('-').map(Number);
 	const lines = useQuery({ queryKey: ['attendance-month-lines', tenantId, month], queryFn: () => attendanceApi.monthLines(tenantId, yearNumber, monthNumber), enabled: showLines });
+	/** Hỏi xác nhận kèm số bất thường còn lại của tháng, để người chốt biết mình đang bỏ qua bao nhiêu. */
+	async function askClose() {
+		const from = `${month}-01`, to = dayjs(from).endOf('month').format('YYYY-MM-DD');
+		let count: number | undefined;
+		try { count = (await attendanceApi.anomalies(tenantId, from, to)).length; } catch { /* không đếm được thì vẫn cho xác nhận */ }
+		Modal.confirm({
+			title: `Chốt bảng công ${String(monthNumber).padStart(2, '0')}/${yearNumber}?`,
+			content: `${count ? `${count} bất thường chưa xử lý sẽ được tính theo giờ ghi nhận. ` : ''}Sau khi chốt, dữ liệu không chỉnh trực tiếp được nữa và mới chạy được kỳ lương.`,
+			okText: 'Chốt bảng công', cancelText: 'Hủy', onOk: close,
+		});
+	}
 	async function close() { setBusy(true); try { await attendanceApi.closeMonth(tenantId, yearNumber, monthNumber); message.success('Đã chốt bảng công'); setShowLines(true); await lines.refetch(); } catch (error) { message.error(getApiErrorMessage(error)); } finally { setBusy(false); } }
-	return <OperationCard title="Bảng công tháng"><Flex gap={12} wrap style={{ marginBottom: 16 }}><Input type="month" value={month} onChange={e => { setMonth(e.target.value); setShowLines(false); }} style={{ width: 170 }} /><Button onClick={() => setShowLines(true)}>Xem bảng công</Button><Button type="primary" loading={busy} onClick={close}>Chốt tháng</Button></Flex><QueryError error={lines.error} retry={() => lines.refetch()} />{showLines && <Table rowKey="id" dataSource={lines.data ?? []} columns={[{ title: 'Nhân viên', dataIndex: 'employeeId' }, { title: 'Phút làm', dataIndex: 'workedMinutes' }, { title: 'Ngày có mặt', dataIndex: 'daysPresent' }, { title: 'Ngày giải trình', dataIndex: 'explanationDays' }]} />}</OperationCard>;
+	return <OperationCard title="Bảng công tháng"><Flex gap={12} wrap style={{ marginBottom: 16 }}><Input type="month" value={month} onChange={e => { setMonth(e.target.value); setShowLines(false); }} style={{ width: 170 }} /><Button onClick={() => setShowLines(true)}>Xem bảng công</Button><Button type="primary" loading={busy} onClick={askClose}>Chốt tháng</Button></Flex><QueryError error={lines.error} retry={() => lines.refetch()} />{showLines && <Table rowKey="id" dataSource={lines.data ?? []} columns={[{ title: 'Nhân viên', dataIndex: 'employeeId', render: (id: string) => employeeLabel(id) }, { title: 'Phút làm', dataIndex: 'workedMinutes' }, { title: 'Ngày có mặt', dataIndex: 'daysPresent' }, { title: 'Ngày giải trình', dataIndex: 'explanationDays' }]} />}</OperationCard>;
 }

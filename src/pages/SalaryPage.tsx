@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, DatePicker, Flex, Form, Input, InputNumber, Modal, Select, Table, Tag, Typography } from 'antd';
+import { App, Button, DatePicker, Flex, Form, Input, InputNumber, Modal, Select, Switch, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { salaryApi } from '../api/operationsApi';
@@ -20,7 +20,7 @@ const muted = { color: COLORS.text.muted };
 export function SalaryPage() {
 	const { hasPermission } = useAuth(); const options = useOperationOptions(); const client = useQueryClient(); const { message } = App.useApp();
 	const [tenantId, setTenantId] = useCompanyState();
-	const [keyword, setKeyword] = useState(''); const [onlyMissing, setOnlyMissing] = useState(false);
+	const [reveal, setReveal] = useState(false); const [keyword, setKeyword] = useState(''); const [onlyMissing, setOnlyMissing] = useState(false);
 	const [employee, setEmployee] = useState<EmployeeResponse | null>(null);
 	const employees = useQuery({ queryKey: ['salary-employees', tenantId], queryFn: () => employeeApi.listEmployees({ tenantId }), enabled: !!tenantId });
 	const current = useQuery({ queryKey: ['salary', 'current', tenantId], queryFn: () => salaryApi.current(tenantId!), enabled: !!tenantId });
@@ -30,6 +30,7 @@ export function SalaryPage() {
 		onSuccess: () => { client.invalidateQueries({ queryKey: ['salary'] }); message.success('Đã cập nhật lịch sử lương'); },
 		onError: e => message.error(getApiErrorMessage(e)),
 	});
+	const sortedHistory = useMemo(() => [...(history.data ?? [])].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)), [history.data]);
 	const currentByEmployee = useMemo(() => new Map((current.data ?? []).map(r => [r.employeeId, r])), [current.data]);
 	const rows = useMemo(() => {
 		const kw = keyword.trim().toLowerCase();
@@ -42,6 +43,7 @@ export function SalaryPage() {
 			<QueryError error={employees.error ?? current.error} retry={() => { employees.refetch(); current.refetch(); }} />
 			<Flex justify="space-between" gap={12} wrap style={{ marginBottom: 12 }}>
 				<Input.Search allowClear placeholder="Tìm theo mã hoặc họ tên…" style={{ width: 300 }} onChange={e => setKeyword(e.target.value)} />
+				<Flex align="center" gap={8}><Switch checked={reveal} onChange={setReveal} aria-label="Hiện số tiền" /><span>Hiện số tiền</span></Flex>
 				<Select value={onlyMissing ? 'missing' : 'all'} onChange={v => setOnlyMissing(v === 'missing')} style={{ width: 220 }}
 					options={[{ value: 'all', label: 'Tất cả nhân viên' }, { value: 'missing', label: 'Chưa có hồ sơ lương' }]} />
 			</Flex>
@@ -49,14 +51,14 @@ export function SalaryPage() {
 				columns={[
 					{ title: 'Mã nhân viên', dataIndex: 'code', width: 140 },
 					{ title: 'Họ tên', dataIndex: 'fullName' },
-					{ title: 'Lương cơ bản', align: 'right', render: (_, e) => { const r = currentByEmployee.get(e.id); return r ? money(r.baseSalary, r.currency) : <Typography.Text style={muted}>—</Typography.Text>; } },
-					{ title: 'Phụ cấp', align: 'right', render: (_, e) => { const r = currentByEmployee.get(e.id); return r ? money(r.allowance, r.currency) : <Typography.Text style={muted}>—</Typography.Text>; } },
+					{ title: 'Lương cơ bản', align: 'right', render: (_, e) => { const r = currentByEmployee.get(e.id); return r ? (reveal ? money(r.baseSalary, r.currency) : '••••••') : <Typography.Text style={muted}>—</Typography.Text>; } },
+					{ title: 'Phụ cấp', align: 'right', render: (_, e) => { const r = currentByEmployee.get(e.id); return r ? (reveal ? money(r.allowance, r.currency) : '••••••') : <Typography.Text style={muted}>—</Typography.Text>; } },
 					{ title: 'Hiệu lực từ', render: (_, e) => currentByEmployee.get(e.id)?.effectiveFrom ?? <Tag>Chưa có hồ sơ lương</Tag> },
 					{ title: 'Thao tác', width: 120, render: (_, e) => <Button onClick={() => setEmployee(e)}>Lịch sử</Button> },
 				]} />
 		</OperationCard>
 		<Modal title={employee ? `Lương của ${employee.code} — ${employee.fullName}` : ''} open={!!employee} onCancel={() => setEmployee(null)} footer={null} width={820} destroyOnHidden>
-			{hasPermission(PERMISSIONS.SALARY_WRITE) && <Form layout="vertical" onFinish={add.mutate} style={{ background: COLORS.bg.muted, borderRadius: 8, padding: 12, marginBottom: 16 }}>
+			{hasPermission(PERMISSIONS.SALARY_WRITE) && <Form layout="vertical" onFinish={add.mutate} style={{ background: COLORS.bg.muted, borderRadius: COLORS.radius.sm, padding: 12, marginBottom: 16 }}>
 				<Flex wrap gap={12} align="end">
 					<Form.Item name="baseSalary" label="Lương cơ bản" rules={[{ required: true }]} style={{ marginBottom: 0 }}><InputNumber min={0} style={{ width: 160 }} /></Form.Item>
 					<Form.Item name="allowance" label="Phụ cấp" rules={[{ required: true }]} style={{ marginBottom: 0 }}><InputNumber min={0} style={{ width: 160 }} /></Form.Item>
@@ -67,12 +69,13 @@ export function SalaryPage() {
 				</Flex>
 			</Form>}
 			<QueryError error={history.error} retry={() => history.refetch()} />
-			<Table rowKey="id" size="small" pagination={false} dataSource={history.data ?? []} loading={history.isLoading} locale={{ emptyText: 'Chưa có hồ sơ lương' }}
+			<Table rowKey="id" size="small" pagination={false} dataSource={sortedHistory} loading={history.isLoading} locale={{ emptyText: 'Chưa có hồ sơ lương' }}
 				columns={[
 					{ title: 'Từ ngày', dataIndex: 'effectiveFrom' },
 					{ title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' },
 					{ title: 'Lương cơ bản', render: (_, r) => money(r.baseSalary, r.currency) },
 					{ title: 'Phụ cấp', render: (_, r) => money(r.allowance, r.currency) },
+					{ title: 'Thay đổi', render: (_, r) => { const prev = sortedHistory[sortedHistory.findIndex(x => x.id === r.id) + 1]; if (!prev || !prev.baseSalary) return '—'; const pct = ((r.baseSalary - prev.baseSalary) / prev.baseSalary) * 100; return `${prev.baseSalary.toLocaleString()} → ${r.baseSalary.toLocaleString()} (${pct >= 0 ? '+' : ''}${pct.toFixed(1).replace('.', ',')}%)`; } },
 					{ title: 'Lý do', dataIndex: 'reason' },
 				]} />
 		</Modal>

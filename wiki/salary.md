@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/salary` |
-| **Menu** | Hệ thống › Lương & phụ cấp |
+| **Menu** | Lương & báo cáo › Mức lương |
 | **Quyền cần có** | `SALARY_READ` để xem; `SALARY_WRITE` để thêm mức lương (mặc định cả hai: ADMIN, HR) |
 | **Mã nguồn** | `src/pages/SalaryPage.tsx` |
 | **Backend** | Module `salary` — `src/main/java/vn/crewlink/salary/README.md`, `docs/api-reference.md` |

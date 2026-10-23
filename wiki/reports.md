@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/reports` |
-| **Menu** | Hồ sơ & chấm công › Báo cáo |
+| **Menu** | Lương & báo cáo › Báo cáo |
 | **Quyền cần có** | Tab Nhân sự: `EMPLOYEE_REPORT` (ADMIN, HR). Tab Chi phí lương và BHXH: `PAYROLL_REPORT` (ADMIN, HR). Vào page được nếu có một trong hai quyền; tab nào không đủ quyền thì không hiện. Phạm vi dữ liệu: toàn công ty (COMPANY). |
 | **Mã nguồn** | `src/pages/ReportsPage.tsx` (`WorkforceTab`, `CostTab`, `BhxhTab`, `RunPicker` nằm cùng file) |
 | **Backend** | Module `employee` (báo cáo nhân sự) và `payroll` (chi phí, BHXH) — `docs/api-reference.md` |

@@ -37,12 +37,12 @@ import { PageHeader } from '../layout/PageHeader';
 
 const ASSIGNMENT_TYPE_OPTIONS: { label: string; value: AssignmentType; desc: string }[] = [
 	{
-		label: 'Chính thức (PRIMARY)',
+		label: 'Chính thức',
 		value: 'PRIMARY',
 		desc: 'Bổ nhiệm/chuyển công tác chính thức vào sơ đồ tổ chức',
 	},
 	{
-		label: 'Biệt phái / Tạm thời (TEMPORARY_TRANSFER)',
+		label: 'Biệt phái / Tạm thời',
 		value: 'TEMPORARY_TRANSFER',
 		desc: 'Điều động tạm thời phục vụ dự án công trình cụ thể',
 	},
@@ -133,15 +133,15 @@ export function EmployeeReassignPage() {
 				<Col xs={24} lg={14}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Phiếu Thông Tin Điều Động</span>}
-						style={{ borderRadius: 14 }}
+						style={{ borderRadius: COLORS.radius.lg }}
 					>
 						{!canWrite && (
 							<Alert
 								type="warning"
 								showIcon
-								style={{ marginBottom: 20, borderRadius: 8 }}
+								style={{ marginBottom: 20, borderRadius: COLORS.radius.sm }}
 								message="Cảnh báo quyền hạn"
-								description="Tài khoản của bạn chưa có quyền EMPLOYEE_ASSIGNMENT_WRITE — máy chủ có thể từ chối phê duyệt."
+								description="Bạn chưa được phép điều động nhân sự. Liên hệ HR công ty nếu cần quyền này."
 							/>
 						)}
 
@@ -154,7 +154,7 @@ export function EmployeeReassignPage() {
 								effectiveFrom: dayjs(),
 							}}
 							onFinish={(values) => mutation.mutate(values)}
-							disabled={mutation.isPending}
+							disabled={mutation.isPending || !canWrite}
 						>
 							{/* Select Employee */}
 							<Form.Item
@@ -179,7 +179,7 @@ export function EmployeeReassignPage() {
 								<div
 									style={{
 										padding: '12px 16px',
-										borderRadius: 8,
+										borderRadius: COLORS.radius.sm,
 										background: COLORS.bg.app,
 										border: `1px solid ${COLORS.border.default}`,
 										marginBottom: 20,
@@ -347,7 +347,7 @@ export function EmployeeReassignPage() {
 				<Col xs={24} lg={10}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Biên Nhận & Trạng Thái Điều Động</span>}
-						style={{ borderRadius: 14 }}
+						style={{ borderRadius: COLORS.radius.lg }}
 					>
 						{result ? (
 							<div>
@@ -355,12 +355,11 @@ export function EmployeeReassignPage() {
 									type="success"
 									showIcon
 									icon={<CheckCircleOutlined style={{ fontSize: 20 }} />}
-									style={{ marginBottom: 20, borderRadius: 8 }}
+									style={{ marginBottom: 20, borderRadius: COLORS.radius.sm }}
 									message="Ghi nhận điều động thành công"
-									description="Event EmployeeAssignmentChanged đã được phát tán đến đồ thị Neo4j và IAM."
+									description={`${employees.find((e) => e.id === result.employeeId)?.fullName ?? 'Nhân viên'} chuyển sang ${orgUnits.find((u) => u.id === result.orgUnitId)?.name ?? 'đơn vị mới'}${result.effectiveFrom ? ` từ ${dayjs(result.effectiveFrom).format('DD/MM/YYYY')}` : ''}.`}
 								/>
-								<Descriptions column={1} bordered size="small" style={{ borderRadius: 8 }}>
-									<Descriptions.Item label="Mã lệnh">{result.id.slice(0, 13)}...</Descriptions.Item>
+								<Descriptions column={1} bordered size="small" style={{ borderRadius: COLORS.radius.sm }}>
 									<Descriptions.Item label="Nhân viên">
 										{employees.find((e) => e.id === result.employeeId)?.fullName || result.employeeId}
 									</Descriptions.Item>
@@ -384,7 +383,7 @@ export function EmployeeReassignPage() {
 									</Descriptions.Item>
 									<Descriptions.Item label="Loại hình">
 										<Tag color={result.assignmentType === 'PRIMARY' ? 'blue' : 'purple'}>
-											{result.assignmentType}
+											{result.assignmentType === 'PRIMARY' ? 'Chính thức' : 'Biệt phái / Tạm thời'}
 										</Tag>
 									</Descriptions.Item>
 									<Descriptions.Item label="Ngày hiệu lực">
@@ -403,7 +402,7 @@ export function EmployeeReassignPage() {
 										height: 64,
 										borderRadius: '50%',
 										background: COLORS.primary.light,
-										color: COLORS.primary.main,
+										color: COLORS.primary.text,
 										display: 'inline-flex',
 										alignItems: 'center',
 										justifyContent: 'center',

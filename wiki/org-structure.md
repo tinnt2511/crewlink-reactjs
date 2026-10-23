@@ -46,6 +46,15 @@ Xem sơ đồ cây phòng ban / đơn vị của một công ty tại một ngà
 2. Ngăn kéo "Lịch sử Phiên bản" liệt kê: Tên phiên bản, Cấp trên (mã đơn vị), Trưởng đơn vị, Hiệu lực từ, Hiệu lực đến ("Chưa kết thúc" nếu còn mở), sắp mới nhất trước.
 3. Bấm **Xem sơ đồ** ở một dòng để nhảy sang ngày bắt đầu của phiên bản đó và xem cây tại thời điểm ấy.
 
+### 3.x. Kế nhiệm quản lý (cần `GRAPH_SCOPE_QUERY`: ADMIN, HR)
+Khối **Kế nhiệm quản lý** phía trên sơ đồ liệt kê đơn vị chưa có trưởng, trưởng không còn làm việc hoặc có nghỉ phép đã duyệt trong 7–90 ngày tới (mặc định 30), kèm ứng viên gợi ý: trưởng đơn vị con trước, rồi thành viên vào làm lâu nhất. Đồ thị chưa lưu cấp bậc hay ngày nghỉ việc dự kiến nên đây chỉ là gợi ý.
+
+### 3.y. Mô phỏng tái cơ cấu (cần `GRAPH_SCOPE_QUERY`: ADMIN, HR)
+Khối **Mô phỏng tái cơ cấu**: chọn đơn vị và đơn vị cha mới, bấm **Mô phỏng** để xem số đơn vị, nhân viên bị chuyển theo, và những người quản lý mất hoặc được thêm quyền xem nhóm đó. Chỉ xem trước, không ghi gì; chưa tính chuỗi người duyệt, chính sách gán theo đơn vị hay quyền theo vai trò. Muốn chuyển thật, dùng **Tái cơ cấu**.
+
+### 3.z. Gợi ý điều động theo kỹ năng (cần `GRAPH_SCOPE_QUERY` và `ROSTER_READ`)
+Khối **Gợi ý điều động theo kỹ năng**: chọn vị trí, khai báo cấp kỹ năng tối thiểu (cần `ROSTER_CONFIGURE`), rồi xem nhân viên đang làm việc, chưa giữ vị trí, đạt mọi kỹ năng và không nghỉ phép vắng mặt trong 14 ngày tới, xếp theo mức vượt yêu cầu. Vị trí chưa khai báo kỹ năng thì chưa có gợi ý. Chỉ là gợi ý: chưa tính trần làm thêm, khoảng cách đơn vị hay nguyện vọng của nhân viên.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -67,6 +76,8 @@ Xem sơ đồ cây phòng ban / đơn vị của một công ty tại một ngà
 | Lịch sử | `GET /api/organizations/units/{id}/versions` |
 | Thêm Đơn vị | `POST /api/organizations/units` |
 | Tái cơ cấu | `POST /api/organizations/units/{id}/version` |
+| Gợi ý điều động | `GET /api/graph/tenants/{t}/org/positions/{id}/candidates`; yêu cầu kỹ năng: `GET/PUT /api/roster/tenants/{t}/positions/{id}/requirements` |
+| Mô phỏng chuyển đơn vị | `GET /api/graph/tenants/{t}/org/units/{id}/simulate-move` |
 
 ## 6. Giới hạn đã biết
 - Không có thao tác xóa hay ngừng hoạt động đơn vị trên giao diện, và không sửa được mã đơn vị.

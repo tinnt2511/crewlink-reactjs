@@ -1,5 +1,6 @@
+import { useCompanyState } from '../hooks/useCompany';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, DatePicker, Descriptions, Flex, Select, Statistic, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, App, Button, DatePicker, Descriptions, Flex, Segmented, Select, Statistic, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { employeeReportApi, payrollApi, saveBlob } from '../api/operationsApi';
@@ -24,9 +25,8 @@ function WorkforceTab({ tenantId }: { tenantId: string }) {
 		try { saveBlob(await employeeReportApi.exportWorkforce(tenantId, from, to), `bao-cao-nhan-su-${from}-${to}.xlsx`); }
 		catch (e) { message.error(getApiErrorMessage(e)); }
 	};
-	const counts = (title: string, rows: WorkforceCountRow[]) => <OperationCard title={title}>
-		<Table<WorkforceCountRow> rowKey="key" size="small" pagination={false} dataSource={rows} columns={[{ title, dataIndex: 'label' }, { title: 'Quân số', dataIndex: 'headcount', align: 'right' }]} />
-	</OperationCard>;
+	const [dimension, setDimension] = useState<'byOrgUnit' | 'byJobLevel' | 'bySeniority'>('byOrgUnit');
+	const DIMENSIONS = { byOrgUnit: 'Theo đơn vị', byJobLevel: 'Theo cấp bậc', bySeniority: 'Theo thâm niên' } as const;
 	const r = report.data;
 	return <Flex vertical gap={16}>
 		<Flex gap={12} wrap align="center">
@@ -40,11 +40,12 @@ function WorkforceTab({ tenantId }: { tenantId: string }) {
 				<Statistic title="Tỷ lệ nghỉ việc" value={r.turnoverPercent} suffix="%" precision={2} />
 			</Flex>
 			<OperationCard title="Biến động theo tháng">
+				{r.months.length > 1 && <HeadcountChart months={r.months} />}
 				<Table<WorkforceMonthRow> rowKey="month" size="small" pagination={false} dataSource={r.months} columns={[
 					{ title: 'Tháng', dataIndex: 'month' }, { title: 'Tuyển mới', dataIndex: 'hires', align: 'right' },
 					{ title: 'Nghỉ việc', dataIndex: 'terminations', align: 'right' }, { title: 'Quân số cuối tháng', dataIndex: 'headcountEnd', align: 'right' }]} />
 			</OperationCard>
-			{counts('Theo đơn vị', r.byOrgUnit)}{counts('Theo cấp bậc', r.byJobLevel)}{counts('Theo thâm niên', r.bySeniority)}
+			<OperationCard title="Quân số theo chiều"><Segmented style={{ marginBottom: 12 }} value={dimension} onChange={v => setDimension(v as typeof dimension)} options={Object.entries(DIMENSIONS).map(([value, label]) => ({ value, label }))} /><Table<WorkforceCountRow> rowKey="key" size="small" pagination={false} dataSource={r[dimension]} columns={[{ title: DIMENSIONS[dimension], dataIndex: 'label' }, { title: 'Quân số', dataIndex: 'headcount', align: 'right' }]} /></OperationCard>
 		</>}
 	</Flex>;
 }
@@ -113,13 +114,25 @@ function BhxhTab({ tenantId }: { tenantId: string }) {
 	</Flex>;
 }
 
+/** Biểu đồ cột quân số cuối tháng; có bảng số ngay bên dưới nên biểu đồ chỉ mang tính nhìn nhanh. */
+function HeadcountChart({ months }: { months: WorkforceMonthRow[] }) {
+	const max = Math.max(1, ...months.map(m => m.headcountEnd));
+	return <div role="img" aria-label={`Quân số cuối tháng: ${months.map(m => `${m.month} ${m.headcountEnd}`).join(', ')}`} style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 120, marginBottom: 12 }}>
+		{months.map(m => <div key={m.month} style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
+			<div style={{ fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{m.headcountEnd}</div>
+			<div style={{ height: Math.max(4, (m.headcountEnd / max) * 84), background: '#059669', borderRadius: 4 }} />
+			<div style={{ fontSize: 11, color: '#6b7280' }}>{m.month.slice(-5)}</div>
+		</div>)}
+	</div>;
+}
+
 export function ReportsPage() {
-	const { hasPermission } = useAuth(); const options = useOperationOptions(); const [tenantId, setTenantId] = useState<string>();
-	const items: { key: string; label: string; children: React.ReactNode }[] = [];
+	const { hasPermission } = useAuth(); const options = useOperationOptions(); const [tenantId, setTenantId] = useCompanyState();
+	const items: { key: string; label: React.ReactNode; children: React.ReactNode }[] = [];
 	if (tenantId && hasPermission(PERMISSIONS.EMPLOYEE_REPORT)) items.push({ key: 'workforce', label: 'Nhân sự', children: <WorkforceTab tenantId={tenantId} /> });
 	if (tenantId && hasPermission(PERMISSIONS.PAYROLL_REPORT)) {
 		items.push({ key: 'cost', label: 'Chi phí lương', children: <CostTab tenantId={tenantId} /> });
-		items.push({ key: 'bhxh', label: 'BHXH', children: <BhxhTab tenantId={tenantId} /> });
+		items.push({ key: 'bhxh', label: <>BHXH <Tag color="gold" style={{ marginLeft: 6 }}>Đối chiếu nội bộ</Tag></>, children: <BhxhTab tenantId={tenantId} /> });
 	}
 	return <><OperationHeader eyebrow="BÁO CÁO" title="Báo cáo" description="Biến động nhân sự, chi phí lương theo đơn vị/công trình và BHXH. Số liệu lương lấy từ phiếu lương của kỳ đã chọn." />
 		<div style={{ marginBottom: 20 }}><TenantPicker value={tenantId} onChange={setTenantId} options={options.tenantOptions} error={options.error} /></div>

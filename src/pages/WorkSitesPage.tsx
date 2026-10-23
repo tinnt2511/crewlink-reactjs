@@ -1,3 +1,4 @@
+import { useCompanyState } from '../hooks/useCompany';
 import {
 	EnvironmentOutlined,
 	PlusOutlined,
@@ -34,12 +35,13 @@ import type {
 } from '../types/api';
 import { PageHeader } from '../layout/PageHeader';
 import { COLORS } from '../theme/colors';
+import { GeofenceMap } from '../components/GeofenceMap';
 
 export function WorkSitesPage() {
 	const queryClient = useQueryClient();
 	const { hasPermission } = useAuth();
 	const canWrite = hasPermission(PERMISSIONS.WORKSITE_WRITE);
-	const [selectedTenantId, setSelectedTenantId] = useState<string | undefined>(undefined);
+	const [selectedTenantId, setSelectedTenantId] = useCompanyState();
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [editingSite, setEditingSite] = useState<WorkSiteResponse | null>(null);
 
@@ -173,7 +175,7 @@ export function WorkSitesPage() {
 			render: (val: number | null) =>
 				val ? (
 					<Tag color="blue" style={{ borderRadius: 4, fontWeight: 500 }}>
-						🎯 {val} mét
+						{val} mét
 					</Tag>
 				) : (
 					<Typography.Text type="secondary">—</Typography.Text>
@@ -231,7 +233,7 @@ export function WorkSitesPage() {
 						</Button>
 					</Space>} />
 
-			<Card style={{ borderRadius: 14 }}>
+			<Card style={{ borderRadius: COLORS.radius.lg }}>
 				<Table
 					rowKey="id"
 					dataSource={workSites}
@@ -287,8 +289,16 @@ export function WorkSitesPage() {
 							</Form.Item>
 						</Col>
 						<Col xs={24} sm={12}>
-							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM" rules={[{ type: 'integer', min: 1, message: 'Bán kính là số nguyên từ 1 mét' }]} style={{ marginBottom: editingSite ? 8 : 0 }}>
+							<Form.Item label={<span style={{ fontWeight: 600 }}>Bán kính Geofence (mét)</span>} name="radiusM" extra="GPS điện thoại thường lệch vài chục mét; bán kính dưới 30 m dễ khiến chấm công hợp lệ bị từ chối." rules={[{ type: 'integer', min: 1, message: 'Bán kính là số nguyên từ 1 mét' }]} style={{ marginBottom: editingSite ? 8 : 0 }}>
 								<InputNumber style={{ width: '100%' }} min={1} precision={0} placeholder="100" />
+							</Form.Item>
+						</Col>
+						<Col xs={24}>
+							<Form.Item noStyle shouldUpdate={(x, y) => x.lat !== y.lat || x.lng !== y.lng || x.radiusM !== y.radiusM}>
+								{({ getFieldValue }) => <div style={{ marginBottom: 12 }}>
+									<GeofenceMap lat={getFieldValue('lat')} lng={getFieldValue('lng')} radiusM={getFieldValue('radiusM')} onPick={(lat, lng) => form.setFieldsValue({ lat, lng })} />
+									<Typography.Text type="secondary" style={{ fontSize: 12 }}>Bấm lên bản đồ để chọn tọa độ. Vòng xanh là vùng chấm công hợp lệ.</Typography.Text>
+								</div>}
 							</Form.Item>
 						</Col>
 						{editingSite && (
@@ -296,8 +306,8 @@ export function WorkSitesPage() {
 								<Form.Item label={<span style={{ fontWeight: 600 }}>Trạng thái hoạt động</span>} name="status" style={{ marginBottom: 0 }}>
 									<Select
 										options={[
-											{ label: '🟢 Đang hoạt động (ACTIVE)', value: 'ACTIVE' },
-											{ label: '⚪ Tạm dừng (INACTIVE)', value: 'INACTIVE' },
+											{ label: 'Đang hoạt động', value: 'ACTIVE' },
+											{ label: 'Tạm dừng', value: 'INACTIVE' },
 										]}
 									/>
 								</Form.Item>

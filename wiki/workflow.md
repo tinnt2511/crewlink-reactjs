@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/workflow` |
-| **Menu** | Hồ sơ & chấm công › Phê duyệt |
+| **Menu** | Chấm công & nghỉ phép › Phê duyệt |
 | **Quyền cần có** | `WORKFLOW_READ` để vào page (mặc định cả bốn role). Tab "Cấu hình luồng" cần `WORKFLOW_CONFIGURE` (ADMIN, HR); tab "Ủy quyền" cần `WORKFLOW_DELEGATE` (ADMIN, HR, MANAGER); nút duyệt cần `WORKFLOW_APPROVE` (ADMIN, HR, MANAGER) |
 | **Mã nguồn** | `src/pages/WorkflowPage.tsx` |
 | **Backend** | Module `workflow` (CO-18, CO-19, CO-20) — `src/main/java/vn/crewlink/workflow/README.md`, `docs/api-reference.md` mục "Workflow phê duyệt" |
@@ -30,7 +30,8 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 3. Ở bảng "Luồng duyệt", dòng có Trạng thái `DRAFT` bấm **Kích hoạt**. Cột "Người duyệt" hiển thị **mã · họ tên** nhân viên của từng người duyệt, nối bằng "→" (tài khoản chưa gắn nhân viên hiện "Tài khoản chưa gắn nhân viên").
 
 ### 3.2. Duyệt một yêu cầu
-1. Tab **Yêu cầu**: tìm yêu cầu cần duyệt (cột Loại, Hồ sơ, Bước, Trạng thái, Tạo lúc) → bấm **Xem**.
+1. Tab **Yêu cầu**: mặc định hiện **Chờ tôi duyệt** (yêu cầu mà bạn là người duyệt cấp hiện tại, trực tiếp hoặc qua ủy quyền); **Đang chờ duyệt** là mọi yêu cầu chưa xong, **Tất cả** để xem hết (cột Loại, Người gửi, Bước, Trạng thái, Tạo lúc). Người duyệt bấm **Duyệt** ngay trên dòng (có xác nhận) hoặc **Từ chối** (bắt buộc nhập lý do); **Chi tiết** mở lịch sử phê duyệt.
+- Tab **Điểm nghẽn** (cần `WORKFLOW_CONFIGURE` hoặc `GRAPH_APPROVER_QUERY`): gom đơn đang chờ theo người duyệt hiện tại, hiện đơn cũ nhất đã chờ bao lâu (cam từ 1 ngày, đỏ từ 3 ngày). Nút **Chuỗi người duyệt** cho thấy người duyệt thật theo cây tổ chức hôm nay; cấp có nhãn "Ủy quyền" là người duyệt thay.
 2. Hộp "Lịch sử phê duyệt" hiện lịch sử các bước. Nếu yêu cầu `PENDING` và bạn có `WORKFLOW_APPROVE`: chọn **Quyết định** (`Duyệt`/`Từ chối`), nhập **Ý kiến** (tùy chọn) → **Xác nhận**.
 
 ### 3.3. Ủy quyền

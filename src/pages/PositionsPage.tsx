@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, DatePicker, Descriptions, Drawer, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tabs, Typography } from 'antd';
+import { App, Button, Card, DatePicker, Descriptions, Drawer, Dropdown, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tabs, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
@@ -36,7 +36,7 @@ function Staffing({ position }: { position: PositionResponse }) {
 export function PositionsPage() {
 	const { hasPermission } = useAuth();
 	const canWrite = hasPermission(PERMISSIONS.EMPLOYEE_WRITE);
-	const { message } = App.useApp();
+	const { message, modal } = App.useApp();
 	const client = useQueryClient();
 	const [unit, setUnit] = useState<string>();
 	const [positionOpen, setPositionOpen] = useState(false);
@@ -48,6 +48,8 @@ export function PositionsPage() {
 	const [form] = Form.useForm<PositionValues>();
 	const [levelForm] = Form.useForm<JobLevelRequest>();
 	const positions = useQuery({ queryKey: ['positions', unit], queryFn: () => employeeApi.listPositions(unit) });
+	const staffingAll = useQuery({ queryKey: ['staffing', 'all', unit], queryFn: () => employeeApi.getAllStaffing(unit, dayjs().format('YYYY-MM-DD')), retry: false });
+	const occupiedOf = (id: string) => staffingAll.data?.find(s => s.positionId === id);
 	const levels = useQuery({ queryKey: ['jobLevels'], queryFn: employeeApi.listJobLevels });
 	const units = useQuery({ queryKey: ['orgUnits'], queryFn: () => organizationApi.listOrgUnits(), enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	function invalidate() { client.invalidateQueries({ queryKey: ['positions'] }); client.invalidateQueries({ queryKey: ['jobLevels'] }); client.invalidateQueries({ queryKey: ['staffing'] }); }
@@ -63,9 +65,17 @@ export function PositionsPage() {
 		mutationFn: ({ id, kind }: { id: string; kind: 'position' | 'level' }) => kind === 'position' ? employeeApi.deletePosition(id) : employeeApi.deleteJobLevel(id),
 		onSuccess: () => { invalidate(); message.success('Đã xóa'); }, onError: (error) => message.error(getApiErrorMessage(error)),
 	});
+	/** Kiểm tra số người đang giữ trước khi xóa để báo lý do cụ thể thay vì lỗi 409 chung. */
+	async function deletePosition(row: PositionResponse) {
+		try {
+			const staffing = await employeeApi.getStaffing(row.id, dayjs().format('YYYY-MM-DD'));
+			if (staffing.occupied > 0) { message.error(`${staffing.occupied} nhân viên đang giữ vị trí này. Hãy điều động họ sang vị trí khác trước khi xóa.`); return; }
+		} catch { /* không kiểm tra được thì để máy chủ quyết định */ }
+		modal.confirm({ title: 'Xóa vị trí này?', content: 'Vị trí có lịch sử phân công sẽ không thể xóa.', okText: 'Xóa', cancelText: 'Hủy', okButtonProps: { danger: true }, onOk: () => remove.mutateAsync({ id: row.id, kind: 'position' }) });
+	}
 	function editPosition(row: PositionResponse | null) { setEditing(row); form.resetFields(); form.setFieldsValue(row ?? { headcount: 1, orgUnitId: unit }); setPositionOpen(true); }
 	function editLevel(row: JobLevelResponse | null) { setEditingLevel(row); levelForm.resetFields(); levelForm.setFieldsValue(row ?? { rank: 0 }); setLevelOpen(true); }
-	return <Card style={{ borderRadius: 12, background: COLORS.bg.card, borderColor: COLORS.border.default }}>
+	return <Card style={{ borderRadius: COLORS.radius.md, background: COLORS.bg.card, borderColor: COLORS.border.default }}>
 		<PageHeader title="Vị trí, Cấp bậc & Định biên" description="Quản lý vị trí theo đơn vị và theo dõi nhu cầu nhân sự." />
 		<QueryError error={units.error} retry={() => units.refetch()} />
 		<QueryError error={levels.error} retry={() => levels.refetch()} />
@@ -81,8 +91,9 @@ export function PositionsPage() {
 					{ title: 'Đơn vị', render: (_, row) => units.data?.find(u => u.id === row.orgUnitId)?.name ?? '—' },
 					{ title: 'Cấp bậc', render: (_, row) => levels.data?.find(l => l.id === row.jobLevelId)?.name ?? '—' },
 					{ title: 'Định biên', dataIndex: 'headcount' },
+					{ title: 'Đang giữ', render: (_, row) => { const s = occupiedOf(row.id); return s ? (s.overstaffed > 0 ? <Tag color="orange">{s.occupied} (vượt {s.overstaffed})</Tag> : <span>{s.occupied}{s.vacant > 0 ? <Typography.Text type="secondary"> · trống {s.vacant}</Typography.Text> : null}</span>) : '—'; } },
 					{ title: 'Thao tác', render: (_, row) => <Space wrap><Button onClick={() => setStaffing(row)}>Định biên</Button>{canWrite && <>
-						<Button onClick={() => editPosition(row)}>Sửa</Button><Popconfirm title="Xóa vị trí này?" description="Vị trí có lịch sử phân công sẽ không thể xóa." onConfirm={() => remove.mutate({ id: row.id, kind: 'position' })}><Button danger loading={remove.isPending}>Xóa</Button></Popconfirm>
+						<Button onClick={() => editPosition(row)}>Sửa</Button><Dropdown trigger={['click']} menu={{ items: [{ key: 'delete', danger: true, label: 'Xóa vị trí', onClick: () => deletePosition(row) }] }}><Button aria-label="Thêm thao tác" loading={remove.isPending}>…</Button></Dropdown>
 					</>}</Space> },
 				]} />
 			</> },

@@ -1,9 +1,9 @@
-# Quản trị IAM
+# Tài khoản & phân quyền
 
 | | |
 |---|---|
 | **Đường dẫn** | `/iam/admin` |
-| **Menu** | Hệ thống › Quản trị IAM |
+| **Menu** | Hệ thống › Tài khoản & phân quyền |
 | **Quyền cần có** | `IAM_ADMIN` (mặc định: chỉ ADMIN) |
 | **Mã nguồn** | `src/pages/IamAdminPage.tsx`, `src/pages/IamPermissionTabs.tsx` (quyền theo vai trò và gán vai trò) |
 | **Backend** | Module `iam` — mục "Quản trị IAM" và "DataScopeService" trong `src/main/java/vn/crewlink/iam/README.md`; `docs/api-reference.md` |
@@ -28,14 +28,14 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem danh sách tài khoản
-1. Mở **Quản trị IAM**, tab **Tài khoản & vai trò**. Bảng liệt kê tài khoản với các cột **Số điện thoại**, **Mã nhân viên**, **Trạng thái**, **Thao tác**.
+1. Mở **Tài khoản & phân quyền**, tab **Tài khoản & vai trò**. Bảng liệt kê tài khoản với các cột **Số điện thoại**, **Mã nhân viên**, **Trạng thái**, **Thao tác**.
 
 ### 3.2. Khóa hoặc mở lại tài khoản
 1. Ở dòng tài khoản, chọn giá trị ở cột **Thao tác**: **Đang hoạt động** hoặc **Đã khóa**.
 2. Thành công: "Đã cập nhật trạng thái"; thẻ trạng thái đổi màu (xanh/đỏ). Tài khoản không `ACTIVE` bị từ chối khi đăng nhập (backend kiểm tra trạng thái ở bước đăng nhập).
 
 ### 3.3. Tạo vai trò
-1. Ở tab **Tài khoản & vai trò**, bấm **Tạo vai trò** (nút nằm cùng hàng với tiêu đề **Quản trị IAM**, bên phải; chỉ hiện ở tab này).
+1. Ở tab **Tài khoản & vai trò**, bấm **Tạo vai trò** (nút nằm cùng hàng với tiêu đề **Tài khoản & phân quyền**, bên phải; chỉ hiện ở tab này).
 2. Nhập **Mã vai trò** (ví dụ `HR_PAYROLL`) và **Tên vai trò**, bấm **Tạo**.
 3. Thành công: "Đã tạo vai trò". Muốn role có quyền, sửa ở tab **Quyền theo vai trò**.
 
@@ -94,7 +94,7 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Trỏ sang page Phân quyền cho việc gán role và sửa quyền role | — |
-| 2026-10-17 | Gộp page Phân quyền vào Quản trị IAM; gán/thu hồi vai trò chuyển thành nút **Vai trò** trên từng tài khoản | — |
+| 2026-10-17 | Gộp page Phân quyền vào Tài khoản & phân quyền; gán/thu hồi vai trò chuyển thành nút **Vai trò** trên từng tài khoản | — |
 | 2026-10-17 | Ma trận quyền: thêm bộ lọc nhóm, cột Nhóm hiện tên nhóm, cột Quyền hiện tên trước mã | — |
 | 2026-10-17 | Cột Employee ID đổi thành Mã nhân viên (lấy từ `employees.code`) | — |
 | 2026-10-17 | Thẻ "Grant EMPLOYEE_READ" đổi thành "Phạm vi xem nhân viên của bạn", hiện theo loại phạm vi kèm giải thích | — |

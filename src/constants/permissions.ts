@@ -103,7 +103,7 @@ export const PERMISSION_GROUP_LABELS: Record<string, string> = {
 	CONTRACT: 'Hợp đồng',
 	EMPLOYEE: 'Nhân viên',
 	GRAPH: 'Phân tích đồ thị',
-	IAM: 'Quản trị IAM',
+	IAM: 'Tài khoản & phân quyền',
 	INTEGRATION: 'Tích hợp',
 	LEAVE: 'Nghỉ phép',
 	LEGAL: 'Tham số pháp lý',

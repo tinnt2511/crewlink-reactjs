@@ -91,6 +91,8 @@ export const employeeApi = {
 	updatePosition: async (id: string, body: UpdatePositionRequest) =>
 		(await httpClient.put<PositionResponse>(`/employees/positions/${id}`, body)).data,
 	deletePosition: async (id: string) => { await httpClient.delete(`/employees/positions/${id}`); },
+	getAllStaffing: async (orgUnitId: string | undefined, atDate: string) =>
+		(await httpClient.get<StaffingResponse[]>('/employees/positions/staffing', { params: { orgUnitId, atDate } })).data,
 	getStaffing: async (id: string, atDate: string) =>
 		(await httpClient.get<StaffingResponse>(`/employees/positions/${id}/staffing`, { params: { atDate } })).data,
 	createJobLevel: async (body: JobLevelRequest) =>

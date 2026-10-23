@@ -32,6 +32,7 @@ Quản lý danh mục địa điểm làm việc / công trình của từng cô
 1. Bấm **Thêm Địa điểm Mới**.
 2. Nhập **Tên địa điểm / Công trình** (bắt buộc), **Địa chỉ cụ thể** (tùy chọn).
 3. Nhập **Vĩ độ (Latitude)**, **Kinh độ (Longitude)** (ví dụ 10.776889 / 106.700806) và **Bán kính Geofence (mét)** (mặc định 100).
+   Có bản đồ ngay trong hộp thoại: bấm lên bản đồ để chọn tọa độ, vòng xanh vẽ bán kính geofence. Bản đồ dùng ô nền OpenStreetMap nên cần kết nối internet.
 4. Bấm OK. Thành công: "Đã tạo địa điểm <tên> thành công!".
 
 ### 3.3. Chỉnh sửa / tạm dừng địa điểm

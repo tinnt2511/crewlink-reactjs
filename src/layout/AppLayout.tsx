@@ -19,6 +19,7 @@ import {
 	Flex,
 	Layout,
 	Menu,
+	Select,
 	Space,
 	Tooltip,
 	Typography,
@@ -32,7 +33,10 @@ import { useAuth } from '../auth/AuthContext';
 import { NotificationBell } from '../components/NotificationBell';
 import { useChatConversations } from '../hooks/useChatConversations';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { useCompanyState } from '../hooks/useCompany';
+import { useOperationOptions } from '../hooks/useOperationOptions';
 import { COLORS } from '../theme/colors';
+import { WIKI_PAGE_OF_ROUTE } from '../constants/wikiPages';
 import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
 
@@ -47,10 +51,13 @@ function AppLayoutInner() {
 	const { meta, setSlot } = usePageHeaderState();
 	const { user, logout, hasPermission, permissionLabel } = useAuth();
 	const location = useLocation();
+	const helpPage = WIKI_PAGE_OF_ROUTE[location.pathname];
 	const navigate = useNavigate();
 	const [collapsed, setCollapsed] = useState(false);
 	const chatConversations = useChatConversations();
 	const push = usePushNotifications();
+	const options = useOperationOptions();
+	const [companyId, setCompanyId] = useCompanyState();
 	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
 	const menuItems = useMemo(
@@ -91,31 +98,32 @@ function AppLayoutInner() {
 				type: 'group' as const,
 				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>NHÂN SỰ & ĐIỀU ĐỘNG</span>,
 				children: [
-					{
-						key: '/employees',
-						icon: <IdcardOutlined style={{ fontSize: 16 }} />,
-						label: <Link to="/employees">Hồ sơ Nhân viên</Link>,
-					},
-					{
-						key: '/employees/positions', icon: <IdcardOutlined />, label: <Link to="/employees/positions">Vị trí & Cấp bậc</Link>,
-					},
-					{
-						key: '/employees/reassign',
-						icon: <SwapOutlined style={{ fontSize: 16 }} />,
-						label: <Link to="/employees/reassign">Điều động Công tác</Link>,
-					},
+					{ key: '/employees', icon: <IdcardOutlined />, label: <Link to="/employees">Hồ sơ Nhân viên</Link> },
+					{ key: '/employees/positions', icon: <IdcardOutlined />, label: <Link to="/employees/positions">Vị trí & Cấp bậc</Link> },
+					{ key: '/employees/reassign', icon: <SwapOutlined />, label: <Link to="/employees/reassign">Điều động Công tác</Link> },
+					{ key: '/team', icon: <IdcardOutlined />, label: <Link to="/team">Đội của tôi</Link> },
+					{ key: '/contracts', icon: <IdcardOutlined />, label: <Link to="/contracts">Hợp đồng</Link> },
+					{ key: '/policy', icon: <SafetyCertificateOutlined />, label: <Link to="/policy">Chính sách</Link> },
 				],
 			},
 			{
 				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>HỒ SƠ & CHẤM CÔNG</span>,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>CHẤM CÔNG & NGHỈ PHÉP</span>,
 				children: [
-					{ key: '/contracts', icon: <IdcardOutlined />, label: <Link to="/contracts">Hợp đồng</Link> },
 					{ key: '/attendance', icon: <DashboardOutlined />, label: <Link to="/attendance">Chấm công</Link> },
+					{ key: '/punch', icon: <DashboardOutlined />, label: <Link to="/punch">Chấm công của tôi</Link> },
+					{ key: '/roster', icon: <SwapOutlined />, label: <Link to="/roster">Lịch ca & đổi ca</Link> },
 					{ key: '/leave', icon: <SwapOutlined />, label: <Link to="/leave">Phép & đơn từ</Link> },
 					{ key: '/workflow', icon: <SafetyCertificateOutlined />, label: <Link to="/workflow">Phê duyệt</Link> },
+				],
+			},
+			{
+				type: 'group' as const,
+				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>LƯƠNG & BÁO CÁO</span>,
+				children: [
 					{ key: '/payroll', icon: <IdcardOutlined />, label: <Link to="/payroll">Bảng lương</Link> },
 					{ key: '/payslips', icon: <IdcardOutlined />, label: <Link to="/payslips">Phiếu lương của tôi</Link> },
+					{ key: '/salary', icon: <IdcardOutlined />, label: <Link to="/salary">Mức lương</Link> },
 					{ key: '/reports', icon: <DashboardOutlined />, label: <Link to="/reports">Báo cáo</Link> },
 				],
 			},
@@ -126,11 +134,9 @@ function AppLayoutInner() {
 					{ key: '/integrations', icon: <SwapOutlined />, label: <Link to="/integrations">Tích hợp</Link> },
 					{ key: '/files', icon: <IdcardOutlined />, label: <Link to="/files">Kho tệp</Link> },
 					{ key: '/catalog', icon: <ApartmentOutlined />, label: <Link to="/catalog">Danh mục & pháp lý</Link> },
-					{ key: '/salary', icon: <IdcardOutlined />, label: <Link to="/salary">Lương & phụ cấp</Link> },
-					{ key: '/iam/admin', icon: <SafetyCertificateOutlined />, label: <Link to="/iam/admin">Quản trị IAM</Link> },
-					{ key: '/settings', icon: <ApartmentOutlined />, label: <Link to="/settings">Cài đặt</Link> },
+					{ key: '/iam/admin', icon: <SafetyCertificateOutlined />, label: <Link to="/iam/admin">Tài khoản & phân quyền</Link> },
 					{ key: '/audit', icon: <SafetyCertificateOutlined />, label: <Link to="/audit">Nhật ký thay đổi</Link> },
-					{ key: '/audit/search', icon: <SafetyCertificateOutlined />, label: <Link to="/audit/search">Tìm kiếm audit</Link> },
+					{ key: '/admin/graph', icon: <ApartmentOutlined />, label: <Link to="/admin/graph">Sức khỏe đồ thị</Link> },
 				],
 			},
 			{
@@ -151,7 +157,7 @@ function AppLayoutInner() {
 				'/catalog': [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE],
 				'/salary': [PERMISSIONS.SALARY_READ], '/payroll': [PERMISSIONS.PAYROLL_READ], '/payslips': [PERMISSIONS.PAYSLIP_VIEW], '/reports': [PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
 				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
-				'/audit/search': [PERMISSIONS.AUDIT_READ],
+				'/team': [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY], '/punch': [PERMISSIONS.ATTENDANCE_PUNCH], '/roster': [PERMISSIONS.ROSTER_READ], '/policy': [PERMISSIONS.POLICY_READ], '/admin/graph': [PERMISSIONS.GRAPH_RECONCILE],
 			};
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
 			if (child.key === '/wiki') return true;
@@ -176,7 +182,7 @@ function AppLayoutInner() {
 						{user?.phone}
 					</Typography.Text>
 					<Typography.Text type="secondary" style={{ fontSize: 12 }}>
-						ID: {user?.id?.slice(0, 8)}...
+						Tài khoản đang đăng nhập
 					</Typography.Text>
 				</div>
 			),
@@ -266,7 +272,7 @@ function AppLayoutInner() {
 						style={{
 							width: 34,
 							height: 34,
-							borderRadius: 8,
+							borderRadius: COLORS.radius.sm,
 							background: COLORS.primary.gradient,
 							display: 'flex',
 							alignItems: 'center',
@@ -274,7 +280,7 @@ function AppLayoutInner() {
 							color: COLORS.text.inverse,
 							fontWeight: 800,
 							fontSize: 18,
-							boxShadow: '0 2px 8px rgba(217, 119, 6, 0.35)',
+							boxShadow: COLORS.primary.shadow,
 							flexShrink: 0,
 						}}
 					>
@@ -302,7 +308,7 @@ function AppLayoutInner() {
 									textTransform: 'uppercase',
 								}}
 							>
-								Enterprise Core
+								Quản trị nhân sự
 							</div>
 						</div>
 					)}
@@ -369,6 +375,18 @@ function AppLayoutInner() {
 						)}
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
+						{options.tenantOptions.length > 1 && (
+							<Select
+								aria-label="Công ty đang thao tác"
+								size="small"
+								value={companyId}
+								onChange={setCompanyId}
+								options={options.tenantOptions}
+								style={{ minWidth: 180 }}
+								placeholder="Chọn công ty"
+							/>
+						)}
+						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: COLORS.text.secondary, fontSize: 13 }}><BookOutlined />Hướng dẫn</Link></Tooltip>}
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button

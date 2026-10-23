@@ -32,7 +32,7 @@ export function BrowserNotificationPrompt() {
 		<Flex
 			align="center"
 			gap={8}
-			style={{ marginTop: 10, padding: '8px 10px', borderRadius: 10, background: COLORS.primary.light }}
+			style={{ marginTop: 10, padding: '8px 10px', borderRadius: COLORS.radius.md, background: COLORS.primary.light }}
 		>
 			<BellOutlined style={{ color: COLORS.primary.main }} />
 			<Typography.Text style={{ flex: 1, fontSize: 12, color: COLORS.text.secondary }}>

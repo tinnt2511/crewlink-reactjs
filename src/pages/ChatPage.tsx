@@ -175,7 +175,7 @@ export function ChatPage() {
 				minHeight: 420,
 				background: COLORS.bg.card,
 				border: `1px solid ${COLORS.border.default}`,
-				borderRadius: 14,
+				borderRadius: COLORS.radius.lg,
 				overflow: 'hidden',
 			}}
 		>

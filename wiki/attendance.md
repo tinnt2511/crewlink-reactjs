@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/attendance` |
-| **Menu** | Hồ sơ & chấm công › Chấm công |
+| **Menu** | Chấm công & nghỉ phép › Chấm công |
 | **Quyền cần có** | `ATTENDANCE_READ` để vào page (mặc định: ADMIN, HR, MANAGER, EMPLOYEE). Từng tab/nút cần thêm quyền riêng, xem mục 2 |
 | **Mã nguồn** | `src/pages/AttendancePage.tsx` (+ `ManualPunchTab.tsx`, `SiteChannelsTab.tsx`, `QrPunchForm.tsx`; tab Công ngày, Duyệt công, Chốt công là component nội bộ của file page) |
 | **Backend** | Module `attendance` — `src/main/java/vn/crewlink/attendance/README.md`, `docs/api-reference.md` mục "Attendance và leave" |
@@ -48,6 +48,10 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 - Hệ thống vẫn kiểm: nhân viên đang hoạt động trong công ty, không ở tương lai (quá 5 phút), không trước ngày vào làm, không lùi quá 366 ngày, tháng chưa chốt. Log tay bỏ qua kiểm geofence/điều động và giới hạn 7 ngày của chấm công thường.
 - Sau mỗi thao tác công ngày được tính lại ngay, thao tác được ghi audit (lý do nằm ở bảng "Lịch sử điều chỉnh", không nằm trong audit) và nhân viên nhận thông báo "bảng công được điều chỉnh" (không kèm lý do/giờ).
 - Không có bước duyệt hai người: HR tự chịu trách nhiệm, kiểm soát bằng lý do + audit + thông báo. Điều chỉnh làm đổi mã băm dữ liệu, nên nếu bảng công đã được tổ trưởng xác nhận thì quản lý/chốt tháng sẽ bị từ chối 409 cho tới khi tổ trưởng xác nhận lại (hệ thống chưa tự trả về).
+- Người có `GRAPH_LINEAGE_QUERY` thấy thêm cảnh báo **ảnh hưởng tới kỳ lương** ngay sau khi nhập, sửa hoặc hủy log (ngày đó đã nằm trong kỳ lương đã khóa nào, ảnh hưởng bao nhiêu dòng lương), và nút **Kiểm tra** ở bảng "Lịch sử điều chỉnh". Kỳ đã khóa không tự tính lại.
+
+### 2.4b. Tín hiệu bất thường (tab "Tín hiệu bất thường", cần `ATTENDANCE_ADJUST`: ADMIN, HR)
+Liệt kê trong khoảng ngày đang chọn (tối đa 32 ngày): nhiều nhân viên chấm GPS trong 2 phút với tọa độ trùng khít (thường là cùng một máy hoặc vị trí giả), và một người chấm ở hai công trình cách nhau chưa tới số phút đã chọn. Chỉ là tín hiệu để hỏi lại, không phải kết luận. Không hiện tọa độ. Chưa phát hiện được chấm hộ bằng máy khác nhau hay chung thiết bị vì hệ thống cố ý không lưu định danh thiết bị.
 
 ### 2.5. Giải trình quên chấm (tab "Giải trình")
 - Nhân viên (`ATTENDANCE_PUNCH`) chọn **Ngày**, nhập **Lý do**, bấm "Gửi duyệt". Đơn đi qua luồng duyệt loại hồ sơ "Giải trình công" (`ATTENDANCE_EXPLANATION`) — xem wiki `workflow`. **Công ty chưa kích hoạt luồng này → 409, đơn không được lưu.** Việc duyệt thực hiện ở page Phê duyệt, không ở tab này; tab chỉ liệt kê (cột Nhân viên, Ngày, Lý do, Trạng thái).
@@ -128,6 +132,7 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 | Chốt tháng / xem bảng công tháng | `POST /month-closures`, `GET /month-closures/{year}/{month}/lines` |
 
 ## 6. Giới hạn đã biết
+- Tín hiệu bất thường chỉ dựa trên tọa độ và công trình của log; không có định danh thiết bị.
 - Nghỉ nửa ngày chưa được mô hình hóa (đơn nghỉ tính theo ngày); giờ nghỉ giữa ca đặt cố định ở giữa ca; làm đêm tính theo thời gian có mặt, chưa tách phần OT không được duyệt.
 - Bất thường chưa được giao cho người xử lý; chưa có thông báo đẩy/Zalo cho tổ trưởng và nhân viên khi có yêu cầu xác nhận (ngoài thông báo "bảng công được điều chỉnh"), chưa tự leo thang khi quá hạn, chưa xác nhận theo cụm nhiều đơn vị.
 - QR không gắn với người quét; chưa có giới hạn tần suất cho `/api/kiosk/qr`; chưa có kiosk cho người không có smartphone. Khóa ký QR mặc định dùng chung `crewlink.jwt.secret` — nên đặt khóa riêng khi triển khai.

@@ -23,6 +23,7 @@ export const contractApi = {
 		(await httpClient.get<ContractDocument[]>(`/contracts/tenants/${tenantId}/documents`, { params: { employeeId } })).data,
 	createDocument: async (tenantId: string, body: { employeeId: string; templateId: string; effectiveFrom: string; effectiveTo?: string | null; parentContractId?: string | null }) =>
 		(await httpClient.post<ContractDocument>(`/contracts/tenants/${tenantId}/documents`, body)).data,
+	document: async (tenantId: string, id: string) => (await httpClient.get<ContractDocument>(`/contracts/tenants/${tenantId}/documents/${id}`)).data,
 	alerts: async (tenantId: string) => (await httpClient.get<ContractAlert[]>(`/contracts/tenants/${tenantId}/expiry-alerts`)).data,
 	requestSignature: async (tenantId: string, id: string, signerUserId: string) =>
 		(await httpClient.post<ContractDocument>(`/contracts/tenants/${tenantId}/documents/${id}/signature-requests`, { signerUserId })).data,
@@ -67,7 +68,12 @@ export interface PunchAdjustment {
 	kind: 'MANUAL' | 'VOID'; punchId: string; replacesPunchId: string | null; employeeId: string; direction: 'IN' | 'OUT';
 	occurredAt: string; reason: string; byUserId: string; at: string;
 }
+export interface PunchAnomalyPerson { employeeId: string; code: string | null; fullName: string | null }
+export interface PunchAnomaly { kind: 'SAME_COORDINATES' | 'SITE_JUMP'; at: string; people: PunchAnomalyPerson[]; workSiteId: string | null; otherWorkSiteId: string | null; gapSeconds: number }
+
 export const attendanceApi = {
+	punchAnomalies: async (tenantId: string, from: string, to: string, jumpMinutes: number) =>
+		(await httpClient.get<PunchAnomaly[]>(`/attendance/tenants/${tenantId}/punches/anomalies`, { params: { from, to, jumpMinutes } })).data,
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
 	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
 		(await httpClient.post<Shift>(`/attendance/tenants/${tenantId}/shifts`, body)).data,
@@ -152,6 +158,8 @@ export const leaveApi = {
 export interface ApprovalRequest {
 	id: string; tenantId: string; flowId: string; documentType: string; documentId: string;
 	requesterUserId: string; currentStep: number; status: string; createdAt: string; completedAt: string | null;
+	/** Người duyệt cấp đang chờ và việc người đang đăng nhập duyệt được (trực tiếp hoặc ủy quyền). */
+	currentApproverUserId?: string | null; canDecide?: boolean;
 }
 export interface ApprovalDecision {
 	id: string; requestId: string; stepOrder: number; approverUserId: string; actorUserId: string;

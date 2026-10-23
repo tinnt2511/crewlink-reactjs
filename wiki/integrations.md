@@ -36,7 +36,7 @@
 - Hệ thống **bỏ qua** các bảng không phải chấm công (OPERLOG, ảnh chấm công, USERINFO…): không lưu ảnh/sinh trắc.
 
 ### 2.3. Nhập sự kiện (tab "Nhập sự kiện", cần `INTEGRATION_INGEST`)
-- Dành cho adapter/hệ thống ngoài đã xác thực nguồn, hoặc kiểm thử. Điền: **Nhân viên** (chọn theo mã · họ tên), **Địa điểm** (chọn theo tên), **Nguồn** (Khuôn mặt, Wifi, Mã QR, Máy chấm công), **Chiều** (`IN`/`OUT`), **Mã sự kiện ngoài**, **Thời gian ISO 8601** (ví dụ `2026-10-01T08:00:00+07:00`) → **Tiếp nhận**. Giữ nguyên mã sự kiện khi gửi lại để không trùng.
+- Dành cho adapter/hệ thống ngoài đã xác thực nguồn, hoặc kiểm thử. Điền: **Nhân viên** (chọn theo mã · họ tên), **Địa điểm** (chọn theo tên), **Nguồn** (Khuôn mặt, Wifi, Mã QR, Máy chấm công), **Chiều** (`IN`/`OUT`), **Mã sự kiện ngoài**, **Thời gian xảy ra** (chọn ngày giờ; hệ thống gửi đúng định dạng ISO 8601 kèm múi giờ) → **Tiếp nhận**. Giữ nguyên mã sự kiện khi gửi lại để không trùng.
 
 ### 2.4. Nhập XLSX (tab "Nhập XLSX", cần `INTEGRATION_INGEST`)
 - File `.xlsx` tối đa 5 MB, **một sheet, tối đa 1000 dòng**, tiêu đề cột cố định: `employeeId`, `workSiteId`, `source`, `direction`, `externalEventId`, `occurredAt`. Ô công thức không được thực thi. **Cả file nằm trong một giao dịch**: một dòng lỗi thì toàn bộ file bị từ chối, không dòng nào được nhập.

@@ -13,7 +13,7 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 
 ## 2. Nghiệp vụ và quy tắc
 - **Tài khoản do quản trị cấp, không có tự đăng ký hay quên mật khẩu** trên giao diện. Số điện thoại đăng nhập là số của bảng tài khoản (`users`), không phải số liên hệ trong hồ sơ nhân viên.
-- **Sai số điện thoại, sai mật khẩu hoặc tài khoản không ở trạng thái ACTIVE (vd bị khóa) đều trả cùng một thông báo** "Sai số điện thoại hoặc mật khẩu" (401) để không lộ tài khoản có tồn tại hay không. Hậu quả: không vào được, phải nhờ quản trị kiểm tra trạng thái tài khoản ở "Quản trị IAM".
+- **Sai số điện thoại, sai mật khẩu hoặc tài khoản không ở trạng thái ACTIVE (vd bị khóa) đều trả cùng một thông báo** "Sai số điện thoại hoặc mật khẩu" (401) để không lộ tài khoản có tồn tại hay không. Hậu quả: không vào được, phải nhờ quản trị kiểm tra trạng thái tài khoản ở "Tài khoản & phân quyền".
 - **Xác thực hai lớp**: nếu tài khoản đã bật 2FA, bước đăng nhập mật khẩu chưa cấp phiên mà trả một *challenge* (HTTP 202). Form chuyển sang ô "Mã xác thực 2 lớp". Theo README backend, challenge dùng một lần, sống 5 phút và tối đa 5 lần nhập sai; quá hạn hoặc quá số lần thì phải đăng nhập lại từ đầu.
 - **Mã TOTP**: đúng 6 chữ số (ô nhập báo "Nhập 6 chữ số" nếu sai định dạng), chu kỳ 30 giây, backend chấp nhận lệch ±1 bước và **không cho dùng lại một mã đã được chấp nhận** — nếu vừa dùng mã đó, hãy chờ mã kế tiếp.
 - **SSO chỉ hiện khi backend báo đã bật** (`enabled`). SSO không tự tạo tài khoản: tài khoản CrewLink phải được liên kết trước với issuer/subject bởi người có quyền `IAM_SSO_LINK`. Chưa liên kết thì đổi mã thất bại và hiện "Đăng nhập SSO không thành công" (hoặc chi tiết lỗi từ server).
@@ -27,7 +27,7 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 ### 3.1. Đăng nhập bằng mật khẩu
 1. Mở `/login`.
 2. Nhập **Số điện thoại** (ví dụ 0912345678) và **Mật khẩu**; cả hai bắt buộc ("Vui lòng nhập số điện thoại", "Vui lòng nhập mật khẩu").
-3. Bấm **Đăng nhập hệ thống**. Thành công: thông báo "Đăng nhập thành công!" và chuyển trang.
+3. Bấm **Đăng nhập**. Thành công: thông báo "Đăng nhập thành công!" và chuyển trang.
 
 ### 3.2. Đăng nhập khi có xác thực hai lớp
 1. Làm bước 3.1; thông báo "Nhập mã xác thực từ ứng dụng của bạn" xuất hiện và form đổi sang ô **Mã xác thực 2 lớp**.
@@ -54,7 +54,7 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
 |---|---|
-| **Đăng nhập hệ thống** | `POST /api/auth/login` (200 = token; 202 = cần 2FA) |
+| **Đăng nhập** | `POST /api/auth/login` (200 = token; 202 = cần 2FA) |
 | **Xác nhận và đăng nhập** | `POST /api/auth/2fa/verify` `{challengeToken, code}` |
 | Kiểm tra có hiện nút SSO | `GET /api/auth/sso/config` |
 | **Đăng nhập bằng SSO** | Chuyển trình duyệt tới `authorizationUrl` do config trả về |

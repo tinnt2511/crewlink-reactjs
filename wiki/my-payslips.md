@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/payslips` |
-| **Menu** | Hồ sơ & chấm công › Phiếu lương của tôi |
+| **Menu** | Lương & báo cáo › Phiếu lương của tôi |
 | **Quyền cần có** | `PAYSLIP_VIEW` (mặc định: ADMIN, HR, MANAGER, EMPLOYEE) |
 | **Mã nguồn** | `src/pages/MyPayslipsPage.tsx` (dùng lại `PayslipLines` từ `PayrollPage.tsx`; ngăn "Vì sao?" ở `src/components/PayslipLineageDrawer.tsx`) |
 | **Backend** | Module `payroll` — endpoint `/me/payslips` và `/employees/{employeeId}/payslips`; module `graph` — endpoint `/payslip-lines/{lineId}/lineage` |

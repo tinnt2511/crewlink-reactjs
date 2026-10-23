@@ -19,7 +19,12 @@ import { AttendancePage } from './pages/AttendancePage';
 import { LeavePage } from './pages/LeavePage';
 import { WorkflowPage } from './pages/WorkflowPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
-import { AuditPage } from './pages/AuditPage';
+import { AuditHubPage } from './pages/AuditHubPage';
+import { GraphHealthPage } from './pages/GraphHealthPage';
+import { PolicyPage } from './pages/PolicyPage';
+import { RosterPage } from './pages/RosterPage';
+import { TeamPage } from './pages/TeamPage';
+import { MyPunchPage } from './pages/MyPunchPage';
 import { FilesPage } from './pages/FilesPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { SalaryPage } from './pages/SalaryPage';
@@ -29,7 +34,6 @@ import { PayrollPage } from './pages/PayrollPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
-import { AuditSearchPage } from './pages/AuditSearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChatPage } from './pages/ChatPage';
 import { ChatRealtimeProvider } from './components/chat/ChatRealtimeProvider';
@@ -61,8 +65,8 @@ export default function App() {
 					<Route path="/leave" element={<RequirePermission permission={PERMISSIONS.LEAVE_READ}><LeavePage /></RequirePermission>} />
 					<Route path="/workflow" element={<RequirePermission permission={PERMISSIONS.WORKFLOW_READ}><WorkflowPage /></RequirePermission>} />
 					<Route path="/integrations" element={<RequirePermission permission={[PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE]}><IntegrationsPage /></RequirePermission>} />
-					<Route path="/audit" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditPage /></RequirePermission>} />
-					<Route path="/audit/search" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditSearchPage /></RequirePermission>} />
+					<Route path="/audit" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditHubPage /></RequirePermission>} />
+					<Route path="/audit/search" element={<RequirePermission permission={PERMISSIONS.AUDIT_READ}><AuditHubPage /></RequirePermission>} />
 					<Route path="/files" element={<RequirePermission permission={[PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE]}><FilesPage /></RequirePermission>} />
 					<Route path="/catalog" element={<RequirePermission permission={[PERMISSIONS.CATALOG_READ, PERMISSIONS.LEGAL_PARAMETER_READ]}><CatalogPage /></RequirePermission>} />
 					<Route path="/salary" element={<RequirePermission permission={PERMISSIONS.SALARY_READ}><SalaryPage /></RequirePermission>} />
@@ -71,6 +75,11 @@ export default function App() {
 					<Route path="/payslips" element={<RequirePermission permission={PERMISSIONS.PAYSLIP_VIEW}><MyPayslipsPage /></RequirePermission>} />
 					<Route path="/iam/admin" element={<RequirePermission permission={PERMISSIONS.IAM_ADMIN}><IamAdminPage /></RequirePermission>} />
 					<Route path="/wiki" element={<Suspense fallback={null}><WikiPage /></Suspense>} />
+					<Route path="/punch" element={<RequirePermission permission={PERMISSIONS.ATTENDANCE_PUNCH}><MyPunchPage /></RequirePermission>} />
+					<Route path="/team" element={<RequirePermission permission={[PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]}><TeamPage /></RequirePermission>} />
+					<Route path="/roster" element={<RequirePermission permission={PERMISSIONS.ROSTER_READ}><RosterPage /></RequirePermission>} />
+					<Route path="/policy" element={<RequirePermission permission={PERMISSIONS.POLICY_READ}><PolicyPage /></RequirePermission>} />
+					<Route path="/admin/graph" element={<RequirePermission permission={PERMISSIONS.GRAPH_RECONCILE}><GraphHealthPage /></RequirePermission>} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>

@@ -19,7 +19,7 @@ export function OperationHeader({ title, description, children, actions }: {
 
 export function OperationCard({ children, title }: { children: React.ReactNode; title?: string }) {
 	return <Card title={title} style={{ background: COLORS.bg.card, border: `1px solid ${COLORS.border.default}`,
-		borderRadius: 12, boxShadow: 'var(--shadow-xs)' }}>{children}</Card>;
+		borderRadius: COLORS.radius.md, boxShadow: 'var(--shadow-xs)' }}>{children}</Card>;
 }
 
 export function TenantPicker({ value, onChange, options, error }: {

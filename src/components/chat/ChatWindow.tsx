@@ -347,11 +347,11 @@ export function ChatWindow({ conversation, meId, otherTyping, connected, onBack,
 					align="center"
 					justify="center"
 					style={{
-						position: 'absolute', inset: 8, zIndex: 10, borderRadius: 14, pointerEvents: 'none',
+						position: 'absolute', inset: 8, zIndex: 10, borderRadius: COLORS.radius.lg, pointerEvents: 'none',
 						border: `2px dashed ${COLORS.primary.main}`, background: COLORS.primary.light,
 					}}
 				>
-					<Typography.Text strong style={{ color: COLORS.primary.main }}>Thả ảnh hoặc tệp để đính kèm (tối đa 10 MB)</Typography.Text>
+					<Typography.Text strong style={{ color: COLORS.primary.text }}>Thả ảnh hoặc tệp để đính kèm (tối đa 10 MB)</Typography.Text>
 				</Flex>
 			)}
 			{/* Đầu khung */}
@@ -415,7 +415,7 @@ export function ChatWindow({ conversation, meId, otherTyping, connected, onBack,
 											onClick={() => jumpTo(m.id)}
 											onKeyDown={(e) => { if (e.key === 'Enter') jumpTo(m.id); }}
 											className="chat-search-hit"
-											style={{ padding: '6px 8px', borderRadius: 8, cursor: 'pointer' }}
+											style={{ padding: '6px 8px', borderRadius: COLORS.radius.sm, cursor: 'pointer' }}
 										>
 											<Flex justify="space-between" gap={8}>
 												<Typography.Text ellipsis style={{ fontSize: 13 }}>
@@ -492,7 +492,7 @@ export function ChatWindow({ conversation, meId, otherTyping, connected, onBack,
 				)}
 				{otherTyping && (
 					<Flex style={{ marginTop: 8 }}>
-						<div style={{ padding: '8px 14px', borderRadius: 14, background: COLORS.bg.muted }}>
+						<div style={{ padding: '8px 14px', borderRadius: COLORS.radius.lg, background: COLORS.bg.muted }}>
 							<Typography.Text style={{ fontSize: 13, color: COLORS.text.secondary, fontStyle: 'italic' }}>
 								{other.fullName} đang nhập...
 							</Typography.Text>
@@ -542,7 +542,7 @@ export function ChatWindow({ conversation, meId, otherTyping, connected, onBack,
 					placeholder={staged.length ? 'Thêm chú thích (không bắt buộc)…' : 'Nhập tin nhắn (Enter để gửi, Shift+Enter xuống dòng)'}
 					autoSize={{ minRows: 1, maxRows: 5 }}
 					maxLength={MAX_MESSAGE_LENGTH}
-					style={{ borderRadius: 12 }}
+					style={{ borderRadius: COLORS.radius.md }}
 				/>
 				<Button type="primary" icon={<SendOutlined />} onClick={submit} disabled={!draft.trim() && !staged.length} aria-label="Gửi">
 					Gửi
@@ -585,7 +585,7 @@ function MessageBubble({ message: m, mine, grouped, highlighted, menu, onRetry }
 					style={{
 						maxWidth: '70%',
 						padding: '8px 12px',
-						borderRadius: 14,
+						borderRadius: COLORS.radius.lg,
 						whiteSpace: 'pre-wrap',
 						wordBreak: 'break-word',
 						fontSize: 14,
@@ -632,12 +632,12 @@ function StagedFile({ file, onRemove }: { file: File; onRemove: () => void }) {
 		<Flex
 			align="center"
 			gap={8}
-			style={{ position: 'relative', padding: 6, paddingRight: 28, borderRadius: 10, border: `1px solid ${COLORS.border.default}`, maxWidth: 220 }}
+			style={{ position: 'relative', padding: 6, paddingRight: 28, borderRadius: COLORS.radius.md, border: `1px solid ${COLORS.border.default}`, maxWidth: 220 }}
 		>
 			{url ? (
-				<img src={url} alt={file.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+				<img src={url} alt={file.name} style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: COLORS.radius.sm, flexShrink: 0 }} />
 			) : (
-				<Flex align="center" justify="center" style={{ width: 40, height: 40, borderRadius: 8, flexShrink: 0, background: COLORS.primary.light, color: COLORS.primary.main }}>
+				<Flex align="center" justify="center" style={{ width: 40, height: 40, borderRadius: COLORS.radius.sm, flexShrink: 0, background: COLORS.primary.light, color: COLORS.primary.main }}>
 					<FileOutlined />
 				</Flex>
 			)}
@@ -707,13 +707,13 @@ function AttachmentContent({ message: m }: { message: MessageView }) {
 					<Image
 						src={src}
 						alt={attachment.fileName}
-						style={{ display: 'block', maxWidth: 240, maxHeight: 240, objectFit: 'cover', borderRadius: 10 }}
+						style={{ display: 'block', maxWidth: 240, maxHeight: 240, objectFit: 'cover', borderRadius: COLORS.radius.md }}
 						preview={onServer}
 						// Link hết hạn khi tab mở lâu: lấy link mới thay vì để ảnh vỡ.
 						onError={() => { if (onServer) void link.refetch(); }}
 					/>
 				) : (
-					<Flex align="center" justify="center" style={{ width: 160, height: 120, borderRadius: 10, background: COLORS.bg.muted }}>
+					<Flex align="center" justify="center" style={{ width: 160, height: 120, borderRadius: COLORS.radius.md, background: COLORS.bg.muted }}>
 						{link.isError ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>Không tải được ảnh</Typography.Text> : <Spin size="small" />}
 					</Flex>
 				)}
@@ -728,7 +728,7 @@ function AttachmentContent({ message: m }: { message: MessageView }) {
 				<Flex
 					align="center"
 					justify="center"
-					style={{ width: 36, height: 36, borderRadius: 10, flexShrink: 0, background: COLORS.primary.light, color: COLORS.primary.main }}
+					style={{ width: 36, height: 36, borderRadius: COLORS.radius.md, flexShrink: 0, background: COLORS.primary.light, color: COLORS.primary.main }}
 				>
 					<FileOutlined />
 				</Flex>

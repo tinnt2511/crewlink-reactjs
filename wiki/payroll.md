@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/payroll` |
-| **Menu** | Hồ sơ & chấm công › Bảng lương |
+| **Menu** | Lương & báo cáo › Bảng lương |
 | **Quyền cần có** | `PAYROLL_READ` để vào page (mặc định: ADMIN, HR). Các nút ghi cần thêm `PAYROLL_RUN` (ADMIN, HR), `PAYROLL_LOCK` (chỉ ADMIN), `PAYROLL_CONFIGURE` (ADMIN, HR), `PAYROLL_EXPORT` (chỉ ADMIN, cho nút **Xuất chuyển khoản**). Tab **Phân tích tác động** cần thêm `GRAPH_PAYROLL_QUERY` (ADMIN, HR); nút **Vì sao?** ở phiếu cần `GRAPH_LINEAGE_QUERY` (ADMIN, HR) |
 | **Mã nguồn** | `src/pages/PayrollPage.tsx` (component con `RunsTab`, `ComponentsTab`, `ImpactTab`, `PayslipLines` nằm cùng file; ngăn "Vì sao?" ở `src/components/PayslipLineageDrawer.tsx`) |
 | **Backend** | Module `payroll` — `src/main/java/vn/crewlink/payroll/README.md`, `docs/api-reference.md` |
@@ -64,7 +64,7 @@ Chọn **Công ty đang thao tác** ở đầu page trước; các tab chỉ hi�
 3. Bấm **Lưu phiên bản**. Bấm mũi tên mở rộng dòng để xem lịch sử phiên bản (Phiên bản, Công thức, Từ ngày, Đến ngày).
 
 ### 3.3. Chạy lương
-1. Tab **Kỳ lương**, thẻ **Chạy lương (dry-run)** (cần `PAYROLL_RUN`): chọn **Kỳ** (mặc định là tháng trước), **Công chuẩn** (mặc định 26), **Cảnh báo lệch (%)** (mặc định 20).
+1. Tab **Kỳ lương**, thẻ **Tính lương nháp** (cần `PAYROLL_RUN`): chọn **Kỳ** (mặc định là tháng trước), **Công chuẩn** (mặc định 26), **Cảnh báo lệch (%)** (mặc định 20).
 2. Bấm **Tính lương**. Thành công: "Đã tính bảng lương nháp", kỳ vừa tính được chọn sẵn, các cảnh báo hiện phía trên bảng.
 3. Ở bảng **Các kỳ lương** xem Trạng thái, Nhân viên, Lỗi, Lệch bất thường, Tổng thực lĩnh. Nếu có lỗi hoặc lệch, xử lý rồi tính lại.
 

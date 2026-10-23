@@ -30,7 +30,7 @@ Trang chào sau khi đăng nhập: cho cái nhìn nhanh về quy mô dữ liệu
 
 ### 3.2. Đi nhanh tới phân hệ
 1. Ở đầu trang, bấm **Sơ đồ Tổ chức** (tới `/organizations/structure`) hoặc **Điều động Nhân sự** (tới `/employees/reassign`).
-2. Hoặc dùng khối **Truy cập Nhanh Phân hệ Điều hành**: **Cơ cấu Tổ chức** ("Mở sơ đồ tổ chức"), **Địa điểm & Công trình** ("Quản lý công trình"), **Hồ sơ Nhân sự** ("Xem danh sách nhân sự"), **Điều động Công tác** ("Tạo lệnh điều động").
+2. Hoặc dùng khối **Cần xử lý hôm nay**: mỗi dòng cho biết số bất thường chấm công trong tháng, số đơn vị chờ bạn xác nhận bảng công, số yêu cầu đang chờ duyệt; bấm vào dòng để đến trang xử lý. Dòng nào chỉ hiện khi tài khoản có quyền tương ứng.
 
 ### 3.3. Kiểm tra phiên và quyền của mình
 1. Xem khối **Phiên Làm việc & Bảo mật**: avatar (2 số cuối điện thoại), số điện thoại và 16 ký tự đầu của ID tài khoản.
@@ -40,9 +40,9 @@ Trang chào sau khi đăng nhập: cho cái nhìn nhanh về quy mô dữ liệu
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
 | Thẻ hiện "..." | Đang tải | Chờ |
-| Thẻ hiện 0 hoặc số nhỏ bất thường | Không có dữ liệu, thiếu quyền đọc hoặc phạm vi hẹp; page không hiện thông báo lỗi riêng | Kiểm tra quyền/phạm vi ở "Quản trị IAM", hoặc mở trang chi tiết để xem lỗi |
+| Thẻ hiện 0 hoặc số nhỏ bất thường | Không có dữ liệu, thiếu quyền đọc hoặc phạm vi hẹp; page không hiện thông báo lỗi riêng | Kiểm tra quyền/phạm vi ở "Tài khoản & phân quyền", hoặc mở trang chi tiết để xem lỗi |
 | Bấm lối tắt bị chặn | Thiếu quyền của trang đích | Nhờ quản trị cấp quyền phù hợp |
-| Tỷ lệ khả dụng 100% khi chưa có nhân sự | Quy ước khi mẫu số bằng 0 | Không cần xử lý |
+| Hồ sơ đang hoạt động 100% khi chưa có nhân sự | Quy ước khi mẫu số bằng 0 | Không cần xử lý |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
@@ -54,7 +54,7 @@ Trang chào sau khi đăng nhập: cho cái nhìn nhanh về quy mô dữ liệu
 
 ## 6. Giới hạn đã biết
 - Chưa có xử lý lỗi/hiển thị lỗi tải ở page: nếu một API lỗi (vd 403), thẻ tương ứng chỉ hiện 0.
-- Dòng "Đang vận hành trực tuyến", nhãn "ONLINE" và "Hệ thống CrewLink v0.0.1" là chữ cố định, không phản ánh tình trạng hệ thống hay phiên bản thực.
+- Dòng "Đang vận hành", nhãn "Đang hoạt động" và "Hệ thống CrewLink v0.0.1" là chữ cố định, không phản ánh tình trạng hệ thống hay phiên bản thực.
 - Các số liệu đếm toàn bộ danh sách trả về (không lọc theo ngày hiệu lực); chưa xác minh danh sách có phân trang phía server hay không.
 - Không có biểu đồ, thống kê chấm công, nghỉ phép hay lương trên page này.
 - Page gọi các API này không truyền `tenantId`; chưa xác minh hành vi khi hệ thống có nhiều công ty (số liệu có thể gộp hoặc theo công ty mặc định).

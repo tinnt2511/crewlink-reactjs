@@ -3,6 +3,7 @@ import { App, Button, Flex, Input, Select, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { attendanceApi } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
+import { COLORS } from '../theme/colors';
 
 /** Phần tối thiểu của Barcode Detection API (chưa có trong lib DOM của TypeScript). */
 interface BarcodeDetectorLike { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> }
@@ -52,7 +53,7 @@ export function QrPunchForm({ tenantId }: { tenantId: string }) {
 			{Detector && <Button onClick={() => scanning ? stop() : setScanning(true)}>{scanning ? 'Dừng quét' : 'Quét bằng camera'}</Button>}
 			<Button type="primary" disabled={!token.trim()} loading={punch.isPending} onClick={() => punch.mutate()}>Chấm công QR</Button>
 		</Flex>
-		{scanning && <video ref={video} muted playsInline style={{ width: 280, borderRadius: 12 }} />}
+		{scanning && <video ref={video} muted playsInline style={{ width: 280, borderRadius: COLORS.radius.md }} />}
 		<Typography.Text type="secondary">Mã hết hạn sau khoảng 30–60 giây; nếu báo hết hạn hãy quét lại mã đang hiển thị. Chấm bằng Wifi cần ứng dụng điện thoại (trình duyệt không đọc được BSSID).</Typography.Text>
 	</Flex>;
 }

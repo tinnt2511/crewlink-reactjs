@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Row, Select, Space, Table } from 'antd';
+import { MessageButton } from '../components/MessageButton';
+import { iamDirectoryApi } from '../api/operationsApi';
+import { App, Button, Card, Checkbox, Col, DatePicker, Descriptions, Drawer, Flex, Form, Input, Modal, Row, Select, Space, Table, Tabs } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -27,11 +29,16 @@ interface ProfileValues {
 }
 
 function EmployeeDetail({ id }: { id: string }) {
-	const { hasPermission } = useAuth();
+	const { hasPermission, user } = useAuth();
+	const account = useQuery({ queryKey: ['employee-account', id], queryFn: () => iamDirectoryApi.usersOfEmployees([id]), staleTime: 60_000, retry: false });
+	const accountUserId = account.data?.[id];
 	const query = useQuery({ queryKey: ['employee-detail', id], queryFn: () => employeeApi.getEmployee(id), gcTime: 0, retry: false });
 	const history = useQuery({ queryKey: ['assignment-history', id], queryFn: () => assignmentsApi.history(id), enabled: !!id });
+	const orgUnits = useQuery({ queryKey: ['employee-org-units', query.data?.tenantId], queryFn: () => organizationApi.listOrgUnits(query.data?.tenantId), enabled: !!query.data });
 	return <><QueryError error={query.error} retry={() => query.refetch()} /><Card loading={query.isPending}>
-		{query.data && <Descriptions column={1} items={[
+		{query.data && accountUserId && accountUserId !== user?.id && <div style={{ marginBottom: 12 }}><MessageButton userId={accountUserId}>Nhắn tin cho {query.data.fullName}</MessageButton></div>}
+		{query.data && <Tabs items={[
+			{ key: 'info', label: 'Thông tin', children: <><Descriptions column={1} items={[
 			{ key: 'code', label: 'Mã nhân viên', children: query.data.code },
 			{ key: 'name', label: 'Họ tên', children: query.data.fullName },
 			{ key: 'birth', label: 'Ngày sinh', children: query.data.birthDate ? dayjs(query.data.birthDate).format('DD/MM/YYYY') : '—' },
@@ -40,12 +47,11 @@ function EmployeeDetail({ id }: { id: string }) {
 			{ key: 'phone', label: 'Điện thoại', children: query.data.phone ?? '—' },
 			{ key: 'email', label: 'Email', children: query.data.email ?? '—' },
 			{ key: 'status', label: 'Trạng thái', children: statuses.find(s => s.value === query.data?.status)?.label ?? query.data.status },
+		]} />{hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <SocialVisibilityPanel employeeId={id} />}</> },
+			{ key: 'family', label: 'Gia đình & liên hệ', children: <><DependentsPanel employeeId={id} />{hasPermission(PERMISSIONS.EMPLOYEE_EMERGENCY_CONTACT_READ) && <EmergencyContactsPanel employeeId={id} />}</> },
+			...(hasPermission(PERMISSIONS.EMPLOYEE_BANK_ACCOUNT_READ) ? [{ key: 'bank', label: 'Ngân hàng', children: <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} /> }] : []),
+			{ key: 'assignments', label: 'Công tác', children: <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} scroll={{ x: 'max-content' }} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType', render: (v: string) => v === 'PRIMARY' ? 'Chính thức' : v === 'TEMPORARY_TRANSFER' ? 'Biệt phái / Tạm thời' : v }, { title: 'Đơn vị', dataIndex: 'orgUnitId', render: (v: string) => orgUnits.data?.find(u => u.id === v)?.name ?? 'Đơn vị đã ngừng hoạt động' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card> },
 		]} />}
-	{query.data && <DependentsPanel employeeId={id} />}
-		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_EMERGENCY_CONTACT_READ) && <EmergencyContactsPanel employeeId={id} />}
-		{query.data && hasPermission(PERMISSIONS.EMPLOYEE_BANK_ACCOUNT_READ) && <BankAccountsPanel employeeId={id} employeeName={query.data.fullName} />}
-	{query.data && hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <SocialVisibilityPanel employeeId={id} />}
-	{query.data && <Card title="Lịch sử điều chuyển" size="small" style={{ marginTop: 16 }}><Table rowKey="id" dataSource={history.data ?? []} loading={history.isLoading} pagination={false} scroll={{ x: 'max-content' }} columns={[{ title: 'Từ ngày', dataIndex: 'effectiveFrom' }, { title: 'Đến ngày', dataIndex: 'effectiveTo', render: v => v ?? 'Hiện tại' }, { title: 'Loại', dataIndex: 'assignmentType' }, { title: 'Đơn vị', dataIndex: 'orgUnitId' }, { title: 'Lý do', dataIndex: 'reason' }]} /></Card>}
 	</Card></>;
 }
 
@@ -112,7 +118,7 @@ export function EmployeesPage() {
 	const detailDrawerSize = useResponsiveDrawerSize('wide');
 	const tenants = useQuery({ queryKey: ['tenants'], queryFn: organizationApi.listTenants, enabled: hasPermission(PERMISSIONS.ORG_UNIT_READ) });
 	const employees = useQuery({ queryKey: ['employees', tenantId, keyword, status], queryFn: () => employeeApi.listEmployees({ tenantId, keyword: keyword || undefined, status }) });
-	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: 12 }}>
+	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: COLORS.radius.md }}>
 		<PageHeader title="Hồ sơ Nhân viên" description="Danh sách nhân viên trong phạm vi được cấp quyền."
 			actions={hasPermission(PERMISSIONS.EMPLOYEE_WRITE) && <Button type="primary" disabled={!tenants.data?.length} onClick={() => { setEditing(null); setEditorOpen(true); }}>Thêm nhân viên</Button>} />
 		<QueryError error={tenants.error} retry={() => tenants.refetch()} />

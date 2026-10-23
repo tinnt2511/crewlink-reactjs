@@ -8,8 +8,10 @@ export const COLORS = {
 	primary: {
 		main: '#059669',
 		hover: '#047857',
+		text: '#047857',
 		light: '#def8ed',
 		dark: '#064e3b',
+		contrast: '#ffffff',
 		gradient: 'linear-gradient(135deg, #34d399 0%, #059669 100%)',
 		shadow: '0 4px 14px rgba(5, 150, 105, 0.35)',
 		glow: 'rgba(5, 150, 105, 0.15)',
@@ -63,8 +65,16 @@ export const COLORS = {
 	status: {
 		success: '#059669',
 		warning: '#f59e0b',
+		warningBackground: '#fef3c7',
 		error: '#dc2626',
 		info: '#2563eb',
+	},
+
+	radius: {
+		sm: 6,
+		md: 10,
+		lg: 14,
+		xl: 18,
 	},
 } as const;
 

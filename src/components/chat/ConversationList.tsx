@@ -71,7 +71,7 @@ export function ConversationList({ conversations, loading, selectedId, meId, typ
 									alignItems: 'center',
 									gap: 12,
 									padding: '10px 12px',
-									borderRadius: 10,
+									borderRadius: COLORS.radius.md,
 									cursor: 'pointer',
 									background: active ? COLORS.primary.light : 'transparent',
 									marginBottom: 2,

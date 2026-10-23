@@ -64,7 +64,7 @@ Page dùng để bổ nhiệm hoặc điều chuyển một nhân viên sang đ�
 - Không có bước phê duyệt; điều động có hiệu lực ngay ở backend.
 - Chưa xác minh: hành vi khi chọn **Ngày bắt đầu hiệu lực** sớm hơn hoặc bằng ngày bắt đầu của dòng hiện tại (dòng cũ bị đóng với ngày kết thúc không lớn hơn ngày bắt đầu; kết quả phụ thuộc ràng buộc DB và có thể là lỗi 409/400). Cũng chưa xác minh trường hợp nhân viên đã có sẵn một dòng tương lai đã đóng.
 - Giao diện lấy toàn bộ nhân viên, đơn vị, công trình, vị trí về trình duyệt rồi lọc cục bộ; chưa có tìm kiếm phía server cho dữ liệu lớn. Các ô chọn nhân viên không lọc theo công ty đang thao tác.
-- Biên nhận hiển thị chuỗi kỹ thuật như "Event EmployeeAssignmentChanged đã được phát tán đến đồ thị Neo4j và IAM" và nhãn "Modulith Event-Driven"; đây là chữ cố định trên giao diện, không phản ánh trạng thái xử lý thực tế của sự kiện ở backend (không có theo dõi kết quả projector).
+- Biên nhận hiển thị câu cố định "Thông tin điều động đã được cập nhật cho cơ cấu tổ chức và phân quyền"; câu này không phản ánh trạng thái xử lý thực tế của sự kiện ở backend (không có theo dõi kết quả projector).
 - Ô **Người quản lý trực tiếp** cho chọn mọi nhân viên (kể cả khác công ty hoặc đã thôi việc).
 - Cảnh báo vượt định biên không có trên page này.
 
