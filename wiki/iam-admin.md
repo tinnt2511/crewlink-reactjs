@@ -9,7 +9,7 @@
 | **Backend** | Module `iam` — mục "Quản trị IAM" và "DataScopeService" trong `src/main/java/vn/crewlink/iam/README.md`; `docs/api-reference.md` |
 
 ## 1. Mục đích
-Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quyền trên **hai tab**: **Tài khoản & vai trò** (danh sách tài khoản, khóa/mở tài khoản, tạo vai trò, gán/thu hồi vai trò của từng người theo phạm vi và ngày hiệu lực) và **Quyền theo vai trò** (xem và sửa quyền của từng vai trò).
+Cho quản trị viên quản lý tài khoản đăng nhập, liên kết hồ sơ nhân viên, vai trò và quyền trên **hai tab**: **Tài khoản & vai trò** (danh sách/tạo tài khoản, liên kết/gỡ liên kết nhân viên, khóa/mở tài khoản, tạo vai trò, gán/thu hồi vai trò của từng người theo phạm vi và ngày hiệu lực) và **Quyền theo vai trò** (xem và sửa quyền của từng vai trò).
 
 ## 2. Nghiệp vụ và quy tắc
 - Mô hình phân quyền: **User** (đăng nhập bằng số điện thoại) được **gán Role**; mỗi Role chứa nhiều **Permission** (mã quyền như `EMPLOYEE_READ`). Role hệ thống: ADMIN, HR, MANAGER, EMPLOYEE.
@@ -25,35 +25,52 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 - Thu hồi vai trò đặt ngày hết hiệu lực (không xóa bản ghi); dòng đã hết hạn hiện thẻ **Đã thu hồi**.
 - Quyền mới của vai trò có hiệu lực với token mới: người dùng đang đăng nhập nhận quyền khi token được làm mới hoặc đăng nhập lại.
 - Mật khẩu không bao giờ được trả về; tạo user yêu cầu mật khẩu tối thiểu 12 ký tự (API).
+- Có thể liên kết hoặc đổi hồ sơ nhân viên cho tài khoản bằng cách chọn **mã · họ tên**; không nhập mã kỹ thuật. Một hồ sơ nhân viên chỉ được liên kết với tối đa một tài khoản. Danh sách lựa chọn ẩn các nhân viên đã liên kết với tài khoản khác; **Gỡ liên kết** chỉ bỏ quan hệ tài khoản–nhân viên, không xóa dữ liệu hai bên.
+- Thao tác liên kết/gỡ liên kết cần `IAM_ADMIN`; để chọn nhân viên trên giao diện, tài khoản quản trị cần thêm `EMPLOYEE_READ` và phạm vi xem nhân viên phù hợp. API chỉ trả `userId` và `employeeId` khi liên kết thành công, không trả thông tin tài khoản khác.
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem danh sách tài khoản
-1. Mở **Tài khoản & phân quyền**, tab **Tài khoản & vai trò**. Bảng liệt kê tài khoản với các cột **Số điện thoại**, **Mã nhân viên**, **Trạng thái**, **Thao tác**.
+1. Mở **Tài khoản & phân quyền**, tab **Tài khoản & vai trò**. Bảng liệt kê tài khoản với các cột **Số điện thoại**, **Nhân viên**, **Trạng thái**, **Thao tác**. Nhân viên đã liên kết hiện theo dạng **mã · họ tên**; tài khoản chưa liên kết hiện **Chưa liên kết**.
 
-### 3.2. Khóa hoặc mở lại tài khoản
+### 3.2. Tạo tài khoản
+1. Ở tab **Tài khoản & vai trò**, bấm **Tạo tài khoản** ở thanh tiêu đề page.
+2. Có thể chọn hồ sơ nhân viên trước theo **mã · họ tên** nếu có quyền xem nhân viên; hồ sơ đã liên kết với tài khoản khác không xuất hiện. Nếu hồ sơ có số điện thoại, trường đăng nhập sẽ tự điền số đó và vẫn có thể chỉnh sửa.
+3. Nhập số điện thoại đăng nhập (nếu chưa tự điền) và mật khẩu ban đầu (12–200 ký tự).
+4. Bấm **Tạo tài khoản**. Thành công, tài khoản xuất hiện trong danh sách. Sau đó bấm **Vai trò** ở dòng tài khoản để gán vai trò và phạm vi truy cập.
+
+### 3.3. Khóa hoặc mở lại tài khoản
 1. Ở dòng tài khoản, chọn giá trị ở cột **Thao tác**: **Đang hoạt động** hoặc **Đã khóa**.
 2. Thành công: "Đã cập nhật trạng thái"; thẻ trạng thái đổi màu (xanh/đỏ). Tài khoản không `ACTIVE` bị từ chối khi đăng nhập (backend kiểm tra trạng thái ở bước đăng nhập).
 
-### 3.3. Tạo vai trò
-1. Ở tab **Tài khoản & vai trò**, bấm **Tạo vai trò** (nút nằm cùng hàng với tiêu đề **Tài khoản & phân quyền**, bên phải; chỉ hiện ở tab này).
+### 3.4. Tạo vai trò
+1. Ở tab **Tài khoản & vai trò**, bấm **Tạo vai trò** ở thanh tiêu đề page.
 2. Nhập **Mã vai trò** (ví dụ `HR_PAYROLL`) và **Tên vai trò**, bấm **Tạo**.
 3. Thành công: "Đã tạo vai trò". Muốn role có quyền, sửa ở tab **Quyền theo vai trò**.
 
-### 3.4. Xem quyền của vai trò
+### 3.5. Xem quyền của vai trò
 1. Mở tab **Quyền theo vai trò**, chọn vai trò ở danh sách bên trái (hiện tên vai trò và `số quyền đã có/tổng`).
 2. Dùng ô **Tất cả nhóm** để chỉ xem một nhóm và ô **Tìm quyền...** để lọc theo mã hoặc tên quyền (kết hợp được). Dấu ✓ là vai trò có quyền, dấu – là không.
 
-### 3.5. Sửa quyền của vai trò
+### 3.6. Sửa quyền của vai trò
 1. Bấm **Chỉnh sửa**; các quyền chuyển thành checkbox, mỗi nhóm có checkbox chọn/bỏ cả nhóm.
 2. Tick hoặc bỏ tick quyền; có thể chuyển qua lại giữa các vai trò, thay đổi được giữ đến khi lưu hoặc hủy. Vai trò có thay đổi hiện thẻ **Đã sửa**.
 3. Bấm **Lưu (N vai trò)**. Thành công: "Đã cập nhật quyền". Bấm **Hủy** để bỏ thay đổi.
 
-### 3.6. Gán vai trò cho người dùng
+### 3.7. Gán vai trò cho người dùng
 1. Ở tab **Tài khoản & vai trò**, bấm **Vai trò** ở dòng tài khoản; hộp thoại **Vai trò của <số điện thoại>** mở ra: phía trên là biểu mẫu gán, phía dưới liệt kê các vai trò đã gán.
 2. Chọn **Vai trò**, **Phạm vi dữ liệu**, chọn **Đơn vị** hoặc **Địa điểm** nếu phạm vi yêu cầu, chọn **Hiệu lực từ**, bấm **Gán vai trò**. Thành công: "Đã gán vai trò".
 
-### 3.7. Thu hồi vai trò
+### 3.8. Thu hồi vai trò
 1. Trong hộp thoại **Vai trò của ...**, ở dòng vai trò cần thu hồi bấm **Thu hồi** rồi xác nhận. Thành công: "Đã thu hồi vai trò".
+
+### 3.9. Liên kết hoặc đổi nhân viên
+1. Ở dòng tài khoản bấm **Liên kết nhân viên** hoặc **Đổi nhân viên**.
+2. Chọn nhân viên theo **mã · họ tên**, rồi bấm **Lưu liên kết**. Nhân viên đã gắn với tài khoản khác không xuất hiện trong danh sách.
+3. Thành công: "Đã liên kết nhân viên với tài khoản"; bảng hiển thị mã và họ tên mới.
+
+### 3.10. Gỡ liên kết nhân viên
+1. Ở tài khoản đã liên kết, bấm **Gỡ liên kết** và xác nhận.
+2. Thành công: "Đã gỡ liên kết nhân viên"; tài khoản hiện **Chưa liên kết**. Hồ sơ nhân viên và tài khoản vẫn được giữ nguyên.
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
@@ -70,7 +87,10 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 | Hành động trên giao diện | Endpoint |
 |---|---|
 | Danh sách tài khoản | `GET /api/iam/admin/users` |
-| Mã nhân viên của tài khoản | `GET /api/employees` |
+| Tạo tài khoản | `POST /api/iam/admin/users` (body: `phone`, `password`, tùy chọn `employeeId`) |
+| Danh sách nhân viên để hiển thị/chọn | `GET /api/employees` |
+| Liên kết hoặc đổi nhân viên | `PUT /api/iam/admin/users/{id}/employee` (body: `employeeId`) |
+| Gỡ liên kết nhân viên | `DELETE /api/iam/admin/users/{id}/employee` |
 | Đổi trạng thái | `PUT /api/iam/admin/users/{id}/status` |
 | Tạo vai trò | `POST /api/iam/admin/roles` |
 | Tải vai trò kèm quyền | `GET /api/iam/admin/roles` |
@@ -81,8 +101,8 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 
 ## 6. Giới hạn đã biết
 - Quyền thuộc nhóm mới phải thêm tên nhóm vào `PERMISSION_GROUP_LABELS`, nếu không cột **Nhóm** hiện mã tiền tố.
-- Cột **Mã nhân viên** lấy từ danh sách nhân viên (`GET /api/employees`) nên cần quyền `EMPLOYEE_READ` và nhân viên nằm trong phạm vi bạn xem được; ngược lại, hoặc tài khoản chưa gắn nhân viên, cột hiện dấu —.
-- Chưa có giao diện tạo user (API `POST /users` đã có).
+- Cột **Nhân viên** lấy từ danh sách nhân viên (`GET /api/employees`) nên cần quyền `EMPLOYEE_READ` và nhân viên nằm trong phạm vi bạn xem được; khi không có dữ liệu trong phạm vi, giao diện báo không thể tra hồ sơ. Tài khoản chưa gắn nhân viên hiện **Chưa liên kết**.
+- Nếu không có quyền xem danh sách nhân viên, vẫn có thể xem các tài khoản và liên kết hiện có, nhưng giao diện không cho chọn nhân viên để thêm/thay liên kết.
 - Các thay đổi mới (lưu quyền của vai trò, danh sách toàn bộ quyền) chưa có test tự động và chưa kiểm chứng với backend thật; giao diện chỉ được xem thử với dữ liệu giả.
 - Lệnh `./crew upgrade` có thể gắn lại quyền mặc định đã gỡ (chưa kiểm chứng cách nó ghi `role_permissions`).
 - Phạm vi `COMPANY` luôn là toàn bộ công ty, chưa có ô chọn một công ty cụ thể khi gán.
@@ -103,3 +123,5 @@ Cho quản trị viên quản lý tài khoản đăng nhập, vai trò và quy�
 | 2026-10-17 | Nút **Tạo vai trò** chuyển lên hàng tiêu đề page (bên phải), chỉ hiện ở tab Tài khoản & vai trò | — |
 | 2026-10-17 | UI không hiện mã kỹ thuật: trạng thái tài khoản hiện nhãn tiếng Việt; vai trò và quyền hiện tên (mã quyền chỉ xem khi rê chuột) | — |
 | 2026-10-17 | Gán vai trò: chọn đơn vị/địa điểm theo tên, bảng hiện tên phạm vi; SELF không cần Scope ID; thêm endpoint `/iam/directory/employees-of-users` | — |
+| 2026-10-24 | Thêm liên kết/đổi/gỡ hồ sơ nhân viên từ tài khoản bằng lựa chọn mã · họ tên | — |
+| 2026-10-24 | Thêm hành động tạo tài khoản với hồ sơ nhân viên đứng trước và tự điền số điện thoại khi có | — |

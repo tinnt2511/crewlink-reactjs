@@ -393,7 +393,7 @@ function AppLayoutInner() {
 								/>
 							</div>
 						)}
-						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: COLORS.text.secondary, fontSize: 13 }}><BookOutlined />Hướng dẫn</Link></Tooltip>}
+						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary }}><BookOutlined /></Link></Tooltip>}
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button

@@ -16,6 +16,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 ### Mẫu
 - Mẫu được **đánh phiên bản theo (công ty, Mã mẫu)**. Bấm **Lưu mẫu** với một mã đã tồn tại không sửa mẫu cũ mà tạo **phiên bản mới** (v1, v2...); hợp đồng đã tạo luôn gắn với đúng phiên bản đã dùng. Muốn "sửa" mẫu: lưu lại cùng mã với nội dung mới.
 - **Mã mẫu** chỉ gồm chữ HOA, số và dấu gạch dưới, dài 2–80 ký tự (ví dụ `HDLD_CHINH_THUC`); sai thì lỗi 400. **Nội dung mẫu** tối đa 100.000 ký tự.
+- Có thể tải tệp **DOCX hoặc PDF** để trích xuất văn bản vào ô **Nội dung mẫu** bằng nút **Chọn tệp DOCX hoặc PDF**. Tệp tối đa 10 MB; định dạng phải hợp lệ. Đây chỉ là trích xuất văn bản thuần, không giữ bố cục/trình bày; PDF scan không có lớp văn bản cần OCR trước. Nội dung sau trích xuất có thể chỉnh sửa và cần kiểm tra lại trước khi lưu.
 - Nội dung là văn bản nhiều dòng, chỉ được dùng các biến: `${employeeName}`, `${employeeCode}`, `${tenantName}`, `${effectiveFrom}`, `${effectiveTo}`, `${today}`. Biến lạ làm **tạo hợp đồng thất bại** ("Biến mẫu chưa được thay thế", 400): lỗi này chỉ xuất hiện lúc tạo hợp đồng chứ không lúc lưu mẫu (chưa xác minh backend có kiểm tra sớm hơn hay không).
 
 ### Hợp đồng và phụ lục
@@ -47,8 +48,9 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 
 ### 3.2. Tạo mẫu hợp đồng
 1. Mở tab **Mẫu**.
-2. Nhập **Mã mẫu**, **Tên mẫu**, **Nội dung mẫu** (dùng các biến `${...}` ở mục 2).
-3. Bấm **Lưu mẫu** ("Đã tạo phiên bản mẫu"). Bảng bên dưới liệt kê **Mã**, **Tên**, **Phiên bản**.
+2. Nhập **Mã mẫu**, **Tên mẫu**. Có thể bấm **Chọn tệp DOCX hoặc PDF** để trích xuất nội dung vào ô **Nội dung mẫu**, hoặc nhập/dán nội dung trực tiếp.
+3. Kiểm tra và chỉnh sửa **Nội dung mẫu** (dùng các biến `${...}` ở mục 2), sau đó bấm **Lưu mẫu**.
+4. Thành công: "Đã tạo phiên bản mẫu". Bảng bên dưới liệt kê **Mã**, **Tên**, **Phiên bản**.
 
 ### 3.3. Tạo hợp đồng hoặc phụ lục
 1. Chọn nhân viên (mục 3.1), mở tab **Hợp đồng**.
@@ -82,6 +84,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 |---|---|
 | Xem danh sách mẫu | `GET /contracts/tenants/{tenantId}/templates` |
 | Lưu mẫu | `POST /contracts/tenants/{tenantId}/templates` |
+| Trích xuất nội dung từ tệp mẫu | `POST /contracts/tenants/{tenantId}/templates/parse` (multipart field `file`; DOCX/PDF tối đa 10 MB) |
 | Xem hợp đồng của nhân viên | `GET /contracts/tenants/{tenantId}/documents?employeeId=` |
 | Tạo hồ sơ | `POST /contracts/tenants/{tenantId}/documents` |
 | Sắp hết hạn | `GET /contracts/tenants/{tenantId}/expiry-alerts` |
@@ -96,6 +99,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 - Ô **Hợp đồng gốc** hiện ngày hiệu lực và 8 ký tự đầu mã.
 - Thời hạn cảnh báo (`contract.expiry.warning_days`) là cài đặt công ty; chưa xác minh nó có chỉnh được từ page Cài đặt hay chỉ qua API cài đặt.
 - Không hỗ trợ mẫu có định dạng Word phức tạp: mẫu chỉ là văn bản nhiều dòng với các biến liệt kê.
+- Trích xuất PDF không thực hiện OCR; tệp scan không có lớp văn bản sẽ báo lỗi hướng dẫn nhận dạng OCR trước khi tải lên.
 - Chưa xác minh trường hợp nhân viên thường (chỉ `CONTRACT_READ`) mở tab **Sắp hết hạn**: backend yêu cầu phạm vi COMPANY nên có thể báo 403.
 
 ## 7. Nhật ký thay đổi
@@ -106,3 +110,4 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-17 | Ô chọn công ty không còn ô nhập UUID dự phòng; Trạng thái hiện nhãn tiếng Việt | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
+| 2026-10-24 | Thêm tải DOCX/PDF để trích xuất văn bản mẫu, giới hạn 10 MB | — |

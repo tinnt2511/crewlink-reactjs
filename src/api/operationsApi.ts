@@ -4,6 +4,7 @@ import { httpClient } from './httpClient';
 export interface ContractTemplate {
 	id: string; tenantId: string; code: string; version: number; name: string; body: string;
 }
+export interface ParsedContractTemplate { body: string }
 export interface ContractDocument {
 	id: string; tenantId: string; employeeId: string; templateId: string; parentContractId: string | null;
 	kind: 'CONTRACT' | 'ADDENDUM'; effectiveFrom: string; effectiveTo: string | null;
@@ -19,6 +20,11 @@ export const contractApi = {
 	templates: async (tenantId: string) => (await httpClient.get<ContractTemplate[]>(`/contracts/tenants/${tenantId}/templates`)).data,
 	createTemplate: async (tenantId: string, body: { code: string; name: string; body: string }) =>
 		(await httpClient.post<ContractTemplate>(`/contracts/tenants/${tenantId}/templates`, body)).data,
+	parseTemplate: async (tenantId: string, file: File) => {
+		const form = new FormData();
+		form.append('file', file);
+		return (await httpClient.post<ParsedContractTemplate>(`/contracts/tenants/${tenantId}/templates/parse`, form)).data;
+	},
 	documents: async (tenantId: string, employeeId: string) =>
 		(await httpClient.get<ContractDocument[]>(`/contracts/tenants/${tenantId}/documents`, { params: { employeeId } })).data,
 	createDocument: async (tenantId: string, body: { employeeId: string; templateId: string; effectiveFrom: string; effectiveTo?: string | null; parentContractId?: string | null }) =>
@@ -289,13 +295,19 @@ export const salaryApi = {
 };
 
 export interface AdminUser { id: string; employeeId: string | null; phone: string; status: string }
+export interface AdminEmployeeLink { userId: string; employeeId: string }
+export interface CreateAdminUserRequest { employeeId?: string | null; phone: string; password: string }
 export interface PermissionItem { id: string; code: string; name: string }
 export interface RoleWithPermissions { id: string; code: string; name: string; permissions: PermissionItem[] }
 export interface RoleAssignmentView { id: string; userId: string; roleId: string; scopeType: string; scopeId: string | null; validFrom: string; validTo: string | null }
 export interface ScopeGrant { type: string; scopeId: string | null; employeeId: string | null }
 export const iamAdminApi = {
 	users: async () => (await httpClient.get<AdminUser[]>('/iam/admin/users')).data,
+	createUser: async (body: CreateAdminUserRequest) => (await httpClient.post<AdminUser>('/iam/admin/users', body)).data,
 	setStatus: async (id: string, status: string) => (await httpClient.put<AdminUser>(`/iam/admin/users/${id}/status`, { status })).data,
+	linkEmployee: async (id: string, employeeId: string) =>
+		(await httpClient.put<AdminEmployeeLink>(`/iam/admin/users/${id}/employee`, { employeeId })).data,
+	unlinkEmployee: async (id: string) => { await httpClient.delete(`/iam/admin/users/${id}/employee`); },
 	roles: async () => (await httpClient.get<{ id: string; code: string; name: string }[]>('/iam/admin/roles')).data,
 	permissions: async () => (await httpClient.get<{ id: string; code: string; name: string }[]>('/iam/admin/permissions')).data,
 	createRole: async (body: { code: string; name: string }) => (await httpClient.post('/iam/admin/roles', body)).data,

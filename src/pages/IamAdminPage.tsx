@@ -1,6 +1,6 @@
 import { getApiErrorMessage } from '../api/errors';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Flex, Form, Input, Modal, Popconfirm, Table, Tabs, Tag, Typography } from 'antd';
+import { App, Button, Card, Flex, Form, Input, Modal, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { useAuth } from '../auth/AuthContext';
@@ -12,16 +12,139 @@ import { RolePermissionEditor, UserRolesModal } from './IamPermissionTabs';
 import { statusLabel } from '../constants/labels';
 import { PageHeader } from '../layout/PageHeader';
 
-function AccountsTab({ allRoles }: { allRoles: RoleWithPermissions[] }) {
+interface CreateAccountValues { phone: string; password: string; employeeId?: string }
+
+function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
+	allRoles: RoleWithPermissions[];
+	createOpen: boolean;
+	onCloseCreate: () => void;
+}) {
 	const client = useQueryClient(); const { message } = App.useApp();
 	const { hasPermission } = useAuth();
-	// Mã nhân viên lấy từ API nhân viên (module iam không phụ thuộc employee); thiếu quyền EMPLOYEE_READ thì hiện dấu —.
-	const employees = useQuery({ queryKey: ['iam-employee-codes'], queryFn: () => employeeApi.listEmployees(), enabled: hasPermission(PERMISSIONS.EMPLOYEE_READ), staleTime: 5 * 60_000 });
-	const employeeCodes = new Map((employees.data ?? []).map(e => [e.id, e.code]));
+	// IAM độc lập với employee; chỉ tải danh sách chọn/nhãn khi có quyền xem nhân viên.
+	const employees = useQuery({ queryKey: ['iam-employee-options'], queryFn: () => employeeApi.listEmployees(), enabled: hasPermission(PERMISSIONS.EMPLOYEE_READ), staleTime: 5 * 60_000 });
+	const employeeLabels = new Map((employees.data ?? []).map(e => [e.id, `${e.code} · ${e.fullName}`]));
 	const users = useQuery({ queryKey: ['iam-admin-users'], queryFn: iamAdminApi.users });
 	const [rolesOf, setRolesOf] = useState<AdminUser | null>(null);
+	const [linkingUser, setLinkingUser] = useState<AdminUser | null>(null);
+	const [createForm] = Form.useForm<CreateAccountValues>();
+	const [linkForm] = Form.useForm<{ employeeId: string }>();
+	const createUser = useMutation({
+		mutationFn: (values: CreateAccountValues) => iamAdminApi.createUser({
+			phone: values.phone.trim(),
+			password: values.password,
+			employeeId: values.employeeId || null,
+		}),
+		onSuccess: () => {
+			client.invalidateQueries({ queryKey: ['iam-admin-users'] });
+			createForm.resetFields();
+			onCloseCreate();
+			message.success('Đã tạo tài khoản');
+		},
+		onError: error => message.error(getApiErrorMessage(error, 'Không thể tạo tài khoản. Vui lòng kiểm tra số điện thoại và thử lại.')),
+	});
 	const status = useMutation({ mutationFn: ({ id, value }: { id: string; value: string }) => iamAdminApi.setStatus(id, value), onSuccess: () => { client.invalidateQueries({ queryKey: ['iam-admin-users'] }); message.success('Đã cập nhật trạng thái'); } });
-	return <><QueryError error={users.error} retry={() => users.refetch()} /><Table rowKey="id" dataSource={users.data ?? []} loading={users.isLoading} columns={[{ title: 'Số điện thoại', dataIndex: 'phone' }, { title: 'Mã nhân viên', dataIndex: 'employeeId', render: (id: string | null) => id ? (employeeCodes.get(id) ?? <Typography.Text style={{ color: COLORS.text.muted }}>—</Typography.Text>) : <Typography.Text style={{ color: COLORS.text.muted }}>—</Typography.Text> }, { title: 'Trạng thái', dataIndex: 'status', render: v => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{statusLabel(v)}</Tag> }, { title: 'Thao tác', render: (_, row) => <Flex gap={8}><Button onClick={() => setRolesOf(row)}>Vai trò</Button><Popconfirm title={row.status === 'ACTIVE' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'} description={row.status === 'ACTIVE' ? 'Người dùng sẽ không đăng nhập được nữa.' : 'Người dùng có thể đăng nhập lại.'} okText={row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'} cancelText="Hủy" onConfirm={() => status.mutate({ id: row.id, value: row.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' })}><Button danger={row.status === 'ACTIVE'}>{row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</Button></Popconfirm></Flex> }]} /><UserRolesModal user={rolesOf} roles={allRoles} onClose={() => setRolesOf(null)} /></>;
+	const linkEmployee = useMutation({
+		mutationFn: ({ id, employeeId }: { id: string; employeeId: string }) => iamAdminApi.linkEmployee(id, employeeId),
+		onSuccess: () => { client.invalidateQueries({ queryKey: ['iam-admin-users'] }); setLinkingUser(null); linkForm.resetFields(); message.success('Đã liên kết nhân viên với tài khoản'); },
+		onError: error => message.error(getApiErrorMessage(error, 'Không thể liên kết nhân viên với tài khoản.')),
+	});
+	const unlinkEmployee = useMutation({
+		mutationFn: iamAdminApi.unlinkEmployee,
+		onSuccess: () => { client.invalidateQueries({ queryKey: ['iam-admin-users'] }); message.success('Đã gỡ liên kết nhân viên'); },
+		onError: error => message.error(getApiErrorMessage(error, 'Không thể gỡ liên kết nhân viên.')),
+	});
+	const linkedEmployeeIds = new Set((users.data ?? []).flatMap(user => user.employeeId ? [user.employeeId] : []));
+	const employeeOptions = (employees.data ?? [])
+		.filter(employee => !linkedEmployeeIds.has(employee.id) || employee.id === linkingUser?.employeeId)
+		.map(employee => ({ value: employee.id, label: `${employee.code} · ${employee.fullName}` }));
+	return <>
+		<QueryError error={users.error} retry={() => users.refetch()} />
+		{hasPermission(PERMISSIONS.EMPLOYEE_READ) && <QueryError error={employees.error} retry={() => employees.refetch()} />}
+		{!hasPermission(PERMISSIONS.EMPLOYEE_READ) && <Typography.Paragraph type="secondary">Cần quyền xem danh sách nhân viên để liên kết tài khoản với hồ sơ nhân viên.</Typography.Paragraph>}
+		<Modal
+			title="Tạo tài khoản"
+			open={createOpen}
+			onCancel={() => { createForm.resetFields(); onCloseCreate(); }}
+			onOk={() => createForm.submit()}
+			okText="Tạo tài khoản"
+			cancelText="Hủy"
+			confirmLoading={createUser.isPending}
+			destroyOnHidden
+		>
+			<Form
+				form={createForm}
+				layout="vertical"
+				onValuesChange={(changed: Partial<CreateAccountValues>) => {
+					if (!('employeeId' in changed)) return;
+					const selectedEmployee = employees.data?.find(employee => employee.id === changed.employeeId);
+					if (selectedEmployee?.phone) createForm.setFieldValue('phone', selectedEmployee.phone);
+				}}
+				onFinish={values => createUser.mutate(values)}
+			>
+				{hasPermission(PERMISSIONS.EMPLOYEE_READ) && (
+					<Form.Item name="employeeId" label="Hồ sơ nhân viên (không bắt buộc)">
+						<Select
+							allowClear
+							showSearch
+							optionFilterProp="label"
+							loading={employees.isLoading}
+							disabled={employees.isError}
+							placeholder="Chọn theo mã hoặc họ tên"
+							options={(employees.data ?? [])
+								.filter(employee => !linkedEmployeeIds.has(employee.id))
+								.map(employee => ({ value: employee.id, label: `${employee.code} · ${employee.fullName}` }))}
+						/>
+					</Form.Item>
+				)}
+				<Form.Item
+					name="phone"
+					label="Số điện thoại đăng nhập"
+					extra="Tự điền từ hồ sơ nhân viên nếu hồ sơ có số điện thoại; bạn có thể chỉnh sửa."
+					rules={[
+						{ required: true, whitespace: true, message: 'Nhập số điện thoại' },
+						{ pattern: /^[0-9+() -]{8,30}$/, message: 'Số điện thoại phải có 8–30 ký tự và chỉ gồm chữ số, dấu +, ngoặc hoặc khoảng trắng' },
+					]}
+				>
+					<Input autoComplete="tel" maxLength={30} />
+				</Form.Item>
+				<Form.Item
+					name="password"
+					label="Mật khẩu ban đầu"
+					extra="Mật khẩu phải có từ 12 đến 200 ký tự."
+					rules={[
+						{ required: true, whitespace: true, message: 'Nhập mật khẩu ban đầu' },
+						{ min: 12, max: 200, message: 'Mật khẩu phải có từ 12 đến 200 ký tự' },
+					]}
+				>
+					<Input.Password autoComplete="new-password" maxLength={200} />
+				</Form.Item>
+				<Typography.Text type="secondary">Sau khi tạo, bạn có thể gán vai trò và phạm vi truy cập trong mục Vai trò.</Typography.Text>
+			</Form>
+		</Modal>
+		<Table rowKey="id" dataSource={users.data ?? []} loading={users.isLoading} columns={[
+			{ title: 'Số điện thoại', dataIndex: 'phone' },
+			{ title: 'Nhân viên', dataIndex: 'employeeId', render: (id: string | null) => id
+				? employeeLabels.get(id) ?? <Typography.Text style={{ color: COLORS.text.muted }}>{!hasPermission(PERMISSIONS.EMPLOYEE_READ) ? 'Không có quyền xem hồ sơ' : employees.isLoading ? 'Đang tải…' : 'Không có hồ sơ trong phạm vi xem'}</Typography.Text>
+				: <Typography.Text style={{ color: COLORS.text.muted }}>Chưa liên kết</Typography.Text> },
+			{ title: 'Trạng thái', dataIndex: 'status', render: v => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{statusLabel(v)}</Tag> },
+			{ title: 'Thao tác', render: (_, row) => <Flex gap={8} wrap>
+				<Button onClick={() => setRolesOf(row)}>Vai trò</Button>
+				<Button disabled={!hasPermission(PERMISSIONS.EMPLOYEE_READ) || employees.isLoading || employees.isError} onClick={() => { const isVisible = row.employeeId && employees.data?.some(employee => employee.id === row.employeeId); linkForm.setFieldsValue({ employeeId: isVisible ? row.employeeId! : undefined }); setLinkingUser(row); }}>{row.employeeId ? 'Đổi nhân viên' : 'Liên kết nhân viên'}</Button>
+				{row.employeeId && <Popconfirm title="Gỡ liên kết nhân viên?" description="Tài khoản sẽ không còn gắn với hồ sơ nhân viên này." okText="Gỡ liên kết" cancelText="Hủy" onConfirm={() => unlinkEmployee.mutate(row.id)}><Button danger loading={unlinkEmployee.isPending}>Gỡ liên kết</Button></Popconfirm>}
+				<Popconfirm title={row.status === 'ACTIVE' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'} description={row.status === 'ACTIVE' ? 'Người dùng sẽ không đăng nhập được nữa.' : 'Người dùng có thể đăng nhập lại.'} okText={row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'} cancelText="Hủy" onConfirm={() => status.mutate({ id: row.id, value: row.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' })}><Button danger={row.status === 'ACTIVE'}>{row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</Button></Popconfirm>
+			</Flex> },
+		]} />
+		<UserRolesModal user={rolesOf} roles={allRoles} onClose={() => setRolesOf(null)} />
+		<Modal title={linkingUser?.employeeId ? 'Đổi nhân viên liên kết' : 'Liên kết nhân viên'} open={!!linkingUser} onCancel={() => { setLinkingUser(null); linkForm.resetFields(); }} onOk={() => linkForm.submit()} okText="Lưu liên kết" cancelText="Hủy" confirmLoading={linkEmployee.isPending} destroyOnHidden>
+			<Form form={linkForm} layout="vertical" onFinish={({ employeeId }) => linkingUser && linkEmployee.mutate({ id: linkingUser.id, employeeId })}>
+				<Form.Item name="employeeId" label="Nhân viên" rules={[{ required: true, message: 'Chọn nhân viên cần liên kết' }]}>
+					<Select showSearch optionFilterProp="label" loading={employees.isLoading} disabled={!hasPermission(PERMISSIONS.EMPLOYEE_READ)} placeholder="Chọn theo mã hoặc họ tên" options={employeeOptions} />
+				</Form.Item>
+				<Typography.Text type="secondary">Nhân viên đã liên kết với tài khoản khác không xuất hiện trong danh sách.</Typography.Text>
+			</Form>
+		</Modal>
+	</>;
 }
 
 function CreateRoleModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -32,13 +155,16 @@ function CreateRoleModal({ open, onClose }: { open: boolean; onClose: () => void
 
 export function IamAdminPage() {
 	const roles = useQuery({ queryKey: ['iam-admin-roles-permissions'], queryFn: iamAdminApi.rolesWithPermissions });
-	const [tab, setTab] = useState('accounts'); const [roleOpen, setRoleOpen] = useState(false);
+	const [tab, setTab] = useState('accounts'); const [roleOpen, setRoleOpen] = useState(false); const [accountOpen, setAccountOpen] = useState(false);
 	return <Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: COLORS.radius.md }}>
 		<PageHeader title="Tài khoản & phân quyền" description="Quản lý tài khoản, vai trò và quyền truy cập."
-			actions={tab === 'accounts' && <Button type="primary" onClick={() => setRoleOpen(true)}>Tạo vai trò</Button>} />
+			actions={tab === 'accounts' && <Flex gap={8}>
+				<Button type="primary" onClick={() => setAccountOpen(true)}>Tạo tài khoản</Button>
+				<Button onClick={() => setRoleOpen(true)}>Tạo vai trò</Button>
+			</Flex>} />
 		<QueryError error={roles.error} retry={() => roles.refetch()} />
 		<Tabs activeKey={tab} onChange={setTab} items={[
-			{ key: 'accounts', label: 'Tài khoản & vai trò', children: <AccountsTab allRoles={roles.data ?? []} /> },
+			{ key: 'accounts', label: 'Tài khoản & vai trò', children: <AccountsTab allRoles={roles.data ?? []} createOpen={accountOpen} onCloseCreate={() => setAccountOpen(false)} /> },
 			{ key: 'matrix', label: 'Quyền theo vai trò', children: <RolePermissionEditor roles={roles.data ?? []} loading={roles.isLoading} /> },
 		]} />
 		<CreateRoleModal open={roleOpen} onClose={() => setRoleOpen(false)} />

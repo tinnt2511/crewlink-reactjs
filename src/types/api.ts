@@ -313,6 +313,10 @@ export interface EmployeeAssignmentResponse {
 	effectiveFrom: string;
 	effectiveTo: string | null;
 	reason: string | null;
+	status: 'ACTIVE' | 'CANCELED';
+	canceledAt: string | null;
+	canceledBy: string | null;
+	cancellationReason: string | null;
 }
 
 export interface SalaryRecordView {

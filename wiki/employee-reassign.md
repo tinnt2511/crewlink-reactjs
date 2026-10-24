@@ -9,11 +9,13 @@
 | **Backend** | Module `employee` (package `internal.assignment`) — README mục "Scope và điều động"; `docs/api-reference.md` mục Employee |
 
 ## 1. Mục đích
-Page dùng để bổ nhiệm hoặc điều chuyển một nhân viên sang đơn vị/vị trí/công trình/người quản lý mới kể từ một ngày cụ thể. Ai dùng: HR, quản lý được giao quyền điều động. Điều động được lưu như **một dòng thời gian (timeline) không ghi đè**: dòng công tác cũ được đóng lại, dòng mới được mở, lịch sử luôn còn nguyên. Xem lịch sử ở page [Hồ sơ Nhân viên](./employees.md) (drawer **Chi tiết**, bảng **Lịch sử điều chuyển**); page này chỉ có phiếu điều động và biên nhận.
+Page dùng để bổ nhiệm, điều chuyển, sửa thông tin quyết định hoặc hủy lệnh điều động. Ai dùng: HR, quản lý được giao quyền điều động. Điều động được lưu như **một dòng thời gian (timeline)**: mọi thay đổi/hủy đều có audit và lệnh hủy vẫn còn trong history. Chọn nhân viên để xem lịch sử ngay tại panel bên phải.
 
 ## 2. Nghiệp vụ và quy tắc
 - **Hiệu lực theo ngày, khoảng nửa mở**: mỗi lần công tác có hiệu lực trong `[Ngày bắt đầu, Ngày kết thúc)`. Ngày kết thúc của dòng cũ chính là **Ngày bắt đầu hiệu lực** của dòng mới, nên ngày điều động là ngày đầu tiên ở đơn vị mới.
-- **Không ghi đè**: điều động đóng dòng công tác đang mở (chưa có ngày kết thúc) của nhân viên tại ngày hiệu lực rồi tạo dòng mới. Bản ghi cũ không bị sửa hay xóa. Có thể đặt ngày hiệu lực trong tương lai (ví dụ +7 ngày): dòng cũ sẽ được đóng đúng vào ngày đó.
+- **Hiệu chỉnh có kiểm toán**: sửa thông tin đơn vị/vị trí/công trình/quản lý/hình thức/lý do ngay trên dòng history. Không sửa `effectiveFrom` để tránh làm xáo trộn khoảng liền kề; audit ghi actor và danh sách trường đổi.
+- **Hủy không xóa**: cần xác nhận và nhập lý do. Lệnh chuyển trạng thái `CANCELED`, lưu thời điểm/người/lý do hủy và vẫn hiển thị trong history; lệnh hủy không còn được tính là assignment hiệu lực. Nếu có dòng ACTIVE liền trước, hệ thống khôi phục ngày kết thúc của dòng đó về ngày kết thúc của lệnh bị hủy.
+- **Không ghi đè khi tạo**: điều động đóng dòng ACTIVE đang hiệu lực tại ngày chọn rồi tạo dòng mới. Dòng cũ đóng lại vẫn được giữ. Có thể đặt ngày hiệu lực trong tương lai.
 - **Điều động có hiệu lực ngay khi bấm xác nhận**: hiện chưa có bước phê duyệt workflow (backend ghi chú "Sprint 0 chưa có Workflow Core"). Vì vậy kiểm tra kỹ trước khi bấm.
 - **Kiêm nhiệm bị chặn**: một nhân viên tại một thời điểm chỉ được ở **một** dòng công tác, không chồng lấn (ràng buộc ở cơ sở dữ liệu). Cả hai hình thức **Chính thức** lẫn **Biệt phái / Tạm thời** cùng nằm trên một timeline nên biệt phái cũng thay thế dòng hiện tại chứ không chạy song song. Nếu thao tác tạo ra khoảng chồng lấn, backend trả **409** "Dữ liệu trùng hoặc đang được tham chiếu" và không lưu gì.
 - **Biệt phái không tự quay về**: hệ thống không có ngày kết thúc cho biệt phái; muốn đưa nhân viên về đơn vị cũ phải tạo thêm một lệnh điều động mới (loại Chính thức) vào đúng ngày quay về.
@@ -33,13 +35,14 @@ Page dùng để bổ nhiệm hoặc điều chuyển một nhân viên sang đ�
 3. Chọn **Đơn vị / Phòng ban tiếp nhận** (chỉ liệt kê đơn vị cùng công ty với nhân viên).
 4. Chọn **Vị trí / Chức danh** (chỉ liệt kê vị trí của đơn vị vừa chọn; đổi nhân viên hoặc đơn vị sẽ xóa lựa chọn vị trí).
 5. Tùy chọn: **Địa điểm / Công trình** (chỉ các công trình `ACTIVE` của công ty đó) và **Người quản lý trực tiếp**.
-6. Chọn **Hình thức điều động**: "Chính thức (PRIMARY)" là bổ nhiệm/chuyển công tác chính thức; "Biệt phái / Tạm thời (TEMPORARY_TRANSFER)" là điều động tạm thời phục vụ dự án công trình.
+6. Chọn **Hình thức điều động**: **Chính thức** là bổ nhiệm/chuyển công tác chính thức; **Biệt phái / Tạm thời** là điều động tạm thời phục vụ dự án công trình.
 7. Chọn **Ngày bắt đầu hiệu lực** (mặc định hôm nay) và nhập **Lý do / Quyết định điều động** (tối đa 500 ký tự, nên ghi số quyết định).
-8. Bấm **Xác nhận & Ban hành Quyết định Điều động**. Thành công: thông báo "Điều động nhân sự thành công!" và khung **Biên Nhận & Trạng Thái Điều Động** hiện Mã lệnh (rút gọn), Nhân viên, Đơn vị tiếp nhận, Vị trí, Công trình, Quản lý trực tiếp, Loại hình, Ngày hiệu lực, Lý do.
+8. Bấm **Xác nhận & Ban hành Quyết định Điều động**. Thành công: thông báo "Điều động nhân sự thành công!" và khung **Biên Nhận & Trạng Thái Điều Động** hiện Nhân viên, Đơn vị tiếp nhận, Vị trí, Công trình, Quản lý trực tiếp, Loại hình, Ngày hiệu lực, Lý do.
 
-### 3.2. Kiểm tra kết quả
-1. Vào **Hồ sơ Nhân viên**, bấm **Chi tiết** nhân viên đó.
-2. Xem bảng **Lịch sử điều chuyển**: dòng mới có **Đến ngày** là "Hiện tại"; dòng cũ có **Đến ngày** bằng ngày hiệu lực vừa nhập.
+### 3.2. Sửa hoặc hủy lệnh trong lịch sử
+1. Chọn nhân viên, tùy chọn khoảng **Từ ngày – Đến ngày** để lọc, rồi tìm dòng cần xử lý ở panel **Lịch sử điều động**. Bỏ trống khoảng ngày để xem toàn bộ lịch sử.
+2. Bấm **Sửa** để cập nhật thông tin quyết định; ngày hiệu lực hiển thị nhưng không chỉnh sửa được.
+3. Bấm **Hủy**, nhập lý do hủy và xác nhận. Lệnh được đánh dấu **Đã hủy**, không bị xóa; lịch sử tự tải lại.
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
@@ -50,17 +53,20 @@ Page dùng để bổ nhiệm hoặc điều chuyển một nhân viên sang đ�
 | "Đơn vị và địa điểm phải thuộc cùng công ty với nhân viên" (400) | Đơn vị/công trình khác công ty | Chọn lại đúng công ty |
 | "Dữ liệu trùng hoặc đang được tham chiếu" (409) | Thời gian hiệu lực chồng lấn với dòng công tác khác của nhân viên | Kiểm tra lịch sử điều chuyển, chọn ngày hiệu lực hợp lý |
 | "Ngoài phạm vi dữ liệu được cấp quyền" (403) | Không được điều động nhân viên này hoặc tới nơi đó | Nhờ ADMIN cấp scope |
+| Không thể sửa lệnh điều động đã hủy / lệnh đã được hủy (409) | Lệnh đã ở trạng thái CANCELED | Chọn một dòng ACTIVE khác |
 | "Điều động thất bại" | Lỗi không có chi tiết từ máy chủ | Thử lại, báo dev kèm mã trace |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
 |---|---|
 | Xác nhận & Ban hành Quyết định Điều động | `POST /employees/{employeeId}/assignments` (body: orgUnitId, positionId, workSiteId, managerId, assignmentType, effectiveFrom, reason) |
+| Sửa thông tin lệnh | `PUT /employees/{employeeId}/assignments/{assignmentId}` (body không có effectiveFrom) |
+| Hủy lệnh (reason bắt buộc) | `POST /employees/{employeeId}/assignments/{assignmentId}/cancel` |
 | Nạp danh sách nhân viên / đơn vị / công trình / vị trí cho các ô chọn | `GET /employees`, `GET /organizations/units`, `GET /organizations/worksites`, `GET /employees/positions` |
-| Xem lịch sử (ở page Hồ sơ Nhân viên) | `GET /employees/{employeeId}/assignments?from=&to=` |
+| Xem/lọc lịch sử | `GET /employees/{employeeId}/assignments?from=&to=` (hai ngày tùy chọn, định dạng `YYYY-MM-DD`) |
 
 ## 6. Giới hạn đã biết
-- Page chỉ **tạo** điều động; không có danh sách, sửa, hủy hay xem lịch sử tại đây. Điều động đã ban hành không có thao tác hoàn tác trên giao diện (muốn sửa phải tạo lệnh mới).
+- Không cho sửa ngày hiệu lực; nếu cần đổi mốc ngày, tạo quyết định mới phù hợp và/hoặc hủy quyết định cũ với lý do.
 - Không có bước phê duyệt; điều động có hiệu lực ngay ở backend.
 - Chưa xác minh: hành vi khi chọn **Ngày bắt đầu hiệu lực** sớm hơn hoặc bằng ngày bắt đầu của dòng hiện tại (dòng cũ bị đóng với ngày kết thúc không lớn hơn ngày bắt đầu; kết quả phụ thuộc ràng buộc DB và có thể là lỗi 409/400). Cũng chưa xác minh trường hợp nhân viên đã có sẵn một dòng tương lai đã đóng.
 - Giao diện lấy toàn bộ nhân viên, đơn vị, công trình, vị trí về trình duyệt rồi lọc cục bộ; chưa có tìm kiếm phía server cho dữ liệu lớn. Các ô chọn nhân viên không lọc theo công ty đang thao tác.
@@ -72,3 +78,4 @@ Page dùng để bổ nhiệm hoặc điều chuyển một nhân viên sang đ�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-24 | Thêm history tại panel, lọc ngày, hiệu chỉnh có audit và hủy mềm có lý do | — |
