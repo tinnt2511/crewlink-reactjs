@@ -5,7 +5,7 @@
 | **Đường dẫn** | `/groups` |
 | **Menu** | Nhân sự & điều động › Nhóm |
 | **Quyền cần có** | `GROUP_READ` (xem nhóm, mọi vai trò); `GROUP_CREATE` (tạo nhóm: ADMIN, HR, MANAGER); `GROUP_JOIN` (tham gia, rời nhóm, quản lý nhóm mình phụ trách) |
-| **Mã nguồn** | `src/pages/GroupsPage.tsx`, `src/pages/GroupSuggestions.tsx`, `src/api/groupApi.ts`, `src/api/socialApi.ts` |
+| **Mã nguồn** | `src/pages/GroupsPage.tsx`, `src/pages/GroupSuggestions.tsx`, `src/pages/GroupCalendarCard.tsx`, `src/api/groupApi.ts`, `src/api/socialApi.ts` |
 | **Backend** | Module `groups` — `src/main/java/vn/crewlink/groups/README.md`; gợi ý nhóm ở module `graph` (mục 2h) |
 
 ## 1. Mục đích
@@ -23,6 +23,8 @@ Tổ chức nhân viên thành nhóm theo phòng ban, dự án hoặc sở thíc
 - Xóa nhóm là xóa mềm: nhóm biến mất khỏi danh sách, lịch sử vai trò vẫn được giữ.
 - **Khác với Đội của tôi** (`/team`): Nhóm do người dùng tự lập và quản lý thành viên; Đội không tạo thủ công mà tính từ cây tổ chức (trưởng đơn vị + nhân viên được điều động vào). Xem bài `team`, mục 3.0.
 - **Cây nhóm**: một nhóm có thể thuộc một nhóm cha (ví dụ Khối Kỹ thuật › Phòng Phần mềm › Dự án A), tối đa **5 cấp**. Muốn gắn nhóm vào nhóm cha, bạn phải là chủ nhóm hoặc quản trị nhóm của **cả hai** nhóm. Không chuyển được nhóm vào chính nó hay nhóm con của nó. Nhóm còn nhóm con thì chưa xóa được.
+- **Thông báo**: chủ nhóm/quản trị nhóm được báo khi có yêu cầu tham gia nhóm riêng tư; người gửi được báo khi được duyệt hoặc bị từ chối; người được thêm thẳng được báo "… đã thêm bạn vào nhóm …". Bấm thông báo sẽ mở đúng nhóm.
+- **Lịch của nhóm**: thành viên nhóm thấy các buổi sự kiện của nhóm trong 30 ngày tới ngay trên trang Nhóm.
 - **Gợi ý nhóm**: hệ thống gợi ý các nhóm **công khai** bạn chưa tham gia mà có người quen của bạn (cùng đơn vị, cùng nhóm khác, hay cùng tham dự sự kiện). Nhóm riêng tư không bao giờ được gợi ý. Khi chưa có ai quen, hệ thống gợi ý nhóm công khai đông thành viên.
 
 ## 3. Hướng dẫn sử dụng
@@ -42,6 +44,9 @@ Khi chưa chọn nhóm nào, khung **Gợi ý nhóm cho bạn** ở bên phải 
 1. Chọn **Cây nhóm** ở đầu **Danh sách nhóm** để xem các nhóm theo cấp cha–con (số trong ngoặc là số thành viên).
 2. Khi mở một nhóm, dòng đường dẫn phía trên mô tả cho biết nhóm thuộc nhóm nào; **Nhóm con** liệt kê các nhóm trực thuộc (bấm để mở).
 3. Chủ nhóm/quản trị nhóm bấm **Chuyển nhóm**, chọn nhóm cha mới hoặc **Không thuộc nhóm nào (đưa lên gốc)** rồi bấm **Chuyển**. Nhóm con đi theo.
+
+### 3.2d. Xem lịch của nhóm
+Mở một nhóm bạn đang tham gia: khung **Lịch của nhóm (30 ngày tới)** liệt kê các buổi kèm trả lời của bạn. Bấm tên buổi để mở trang **Lịch sự kiện** ở đúng ngày đó.
 
 ### 3.3. Duyệt yêu cầu tham gia (chủ nhóm, quản trị nhóm)
 Mở nhóm, ở khung **Yêu cầu tham gia** bấm **Duyệt** hoặc **Từ chối**.
@@ -83,12 +88,13 @@ Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nh
 | Cây nhóm | `GET /api/groups/tenants/{tenantId}/groups/tree` |
 | Chuyển nhóm | `PUT .../{groupId}/parent` |
 | Gợi ý nhóm | `GET /api/graph/tenants/{tenantId}/me/group-suggestions?limit=5` |
+| Lịch của nhóm | `GET /api/events/tenants/{tenantId}/groups/{groupId}/calendar?from=&to=` |
 | Thành viên / thêm / đổi vai trò / xóa | `GET` / `POST .../{groupId}/members`, `PUT .../members/{employeeId}/role`, `DELETE .../members/{employeeId}` |
 
 ## 6. Giới hạn đã biết
 - Người gửi yêu cầu chỉ hiện "mã · họ tên" khi tài khoản duyệt có quyền xem danh sách nhân viên; nếu không thì hiện "Nhân viên".
 - Ô chọn nhân viên ở **+ Thêm thành viên** chỉ có danh sách khi tài khoản có quyền xem hồ sơ nhân viên (`EMPLOYEE_READ`).
-- Chưa có thông báo cho người được thêm vào nhóm hoặc được duyệt.
+- Chưa có thông báo khi bị xóa khỏi nhóm hoặc khi vai trò thay đổi.
 - Gợi ý nhóm cập nhật sau vài giây khi có người vào/rời nhóm (đồng bộ đồ thị chạy nền). Neo4j không chạy thì chỉ còn gợi ý nhóm đông thành viên.
 - Ô chọn nhóm cha chỉ liệt kê nhóm bạn đang quản lý; danh sách này tải sau danh sách nhóm vài giây.
 
@@ -98,4 +104,5 @@ Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nh
 | 2026-10-25 | Tạo trang Nhóm: danh sách, tham gia, duyệt yêu cầu, vai trò, sửa/xóa nhóm | — |
 | 2026-10-25 | Khóa nút tham gia khi đang chờ duyệt; chủ nhóm/quản trị nhóm thêm thành viên trực tiếp | — |
 | 2026-10-25 | Ghi chú phân biệt Nhóm với Đội | — |
+| 2026-10-25 | Thông báo yêu cầu/duyệt/thêm vào nhóm; lịch của nhóm trên trang Nhóm; mở nhóm qua `?group=` | — |
 | 2026-10-25 | Cây nhóm cha–con, chuyển nhóm; gợi ý nhóm theo người quen (Neo4j) | — |

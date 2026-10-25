@@ -4,6 +4,7 @@ import type { DataNode } from 'antd/es/tree';
 import { isAxiosError } from 'axios';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { groupApi, type Group, type GroupJoinRequest, type GroupMember, type GroupRole, type GroupTreeNode, type GroupType, type GroupVisibility } from '../api/groupApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
@@ -12,6 +13,7 @@ import { QueryError } from '../components/QueryError';
 import { PERMISSIONS } from '../constants/permissions';
 import { useCompanyState } from '../hooks/useCompany';
 import { useOperationOptions } from '../hooks/useOperationOptions';
+import { GroupCalendarCard } from './GroupCalendarCard';
 import { GroupSuggestions } from './GroupSuggestions';
 
 const TYPE: Record<GroupType, string> = { DEPARTMENT: 'Phòng ban', PROJECT: 'Dự án', INTEREST: 'Sở thích' };
@@ -60,7 +62,15 @@ export function GroupsPage() {
 	const [tenantId, setTenantId] = useCompanyState();
 	const [scope, setScope] = useState<Scope>('all');
 	const [search, setSearch] = useState('');
-	const [selectedId, setSelectedId] = useState<string>();
+	// `?group=` (từ thông báo hoặc liên kết) mở sẵn một nhóm; đổi tham số khi đang ở trang cũng mở nhóm mới.
+	const [searchParams] = useSearchParams();
+	const groupParam = searchParams.get('group');
+	const [selectedId, setSelectedId] = useState<string | undefined>(groupParam ?? undefined);
+	const [lastGroupParam, setLastGroupParam] = useState(groupParam);
+	if (groupParam !== lastGroupParam) {
+		setLastGroupParam(groupParam);
+		if (groupParam) setSelectedId(groupParam);
+	}
 	const [editing, setEditing] = useState<Group | 'new'>();
 	const [busy, setBusy] = useState(false);
 	const [adding, setAdding] = useState(false);
@@ -231,6 +241,8 @@ export function GroupsPage() {
 								</Popconfirm>}
 							</Space>
 						</OperationCard>
+
+						{myRole && tenantId && <GroupCalendarCard tenantId={tenantId} groupId={selected.id} />}
 
 						{canManage && !!requests.data?.length && <OperationCard title={`Yêu cầu tham gia (${requests.data.length})`}>
 							<QueryError error={requests.error} retry={() => requests.refetch()} />

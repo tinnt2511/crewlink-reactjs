@@ -1,12 +1,30 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Checkbox, DatePicker, Descriptions, Drawer, Empty, Modal, Popconfirm, Space, Table, Tag, Typography } from 'antd';
+import { App, Button, Checkbox, DatePicker, Descriptions, Drawer, Empty, Flex, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useState } from 'react';
 import { eventApi, type Attendee, type CalendarEventDetail, type Occurrence } from '../api/eventApi';
 import { getApiErrorMessage } from '../api/errors';
+import { groupApi } from '../api/groupApi';
+import { EmployeeSelect } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import { useResponsiveDrawerSize } from '../hooks/useResponsiveDrawerSize';
 import { AUDIENCE, EVENT_TYPE, REMINDERS, RSVP, fmtRange, ruleLabel } from './eventLabels';
+
+/** Tải danh sách trả lời dạng CSV (có BOM để Excel đọc đúng tiếng Việt). */
+function downloadAttendees(title: string, start: string, rows: Attendee[]) {
+	const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+	const lines = [['Mã NV', 'Họ tên', 'Trả lời', 'Có mặt'],
+		...rows.map(a => [a.code ?? '', a.fullName ?? '', RSVP[a.status].label, a.checkedIn ? 'Có' : ''])];
+	const csv = '\uFEFF' + lines.map(l => l.map(cell).join(',')).join('\r\n');
+	const slug = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+		.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'su-kien';
+	const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+	const link = document.createElement('a');
+	link.href = url;
+	link.download = `tham-du-${slug}-${dayjs(start).format('YYYYMMDD-HHmm')}.csv`;
+	link.click();
+	URL.revokeObjectURL(url);
+}
 
 /** Chi tiết một buổi: thông tin sự kiện, danh sách trả lời, điểm danh và các thao tác của người quản lý. */
 export function EventDetailDrawer({ tenantId, occurrence, onClose, onEdit }: {
@@ -18,6 +36,7 @@ export function EventDetailDrawer({ tenantId, occurrence, onClose, onEdit }: {
 	const [busy, setBusy] = useState(false);
 	const [moving, setMoving] = useState(false);
 	const [newRange, setNewRange] = useState<[Dayjs, Dayjs] | null>(null);
+	const [walkIn, setWalkIn] = useState<string>();
 	const eventId = occurrence?.eventId;
 	const key = occurrence?.occurrenceKey;
 
@@ -27,6 +46,17 @@ export function EventDetailDrawer({ tenantId, occurrence, onClose, onEdit }: {
 		enabled: !!eventId && !!key, retry: false,
 	});
 	const canManage = !!detail.data?.canManage;
+	// Người điểm danh được dù chưa trả lời: thành viên nhóm (cả nhóm), hoặc người được mời và người quản lý nhóm (chỉ người được mời).
+	const groupId = detail.data?.groupId;
+	const groupMembers = useQuery({
+		queryKey: ['group-members', tenantId, groupId], queryFn: () => groupApi.members(tenantId, groupId!),
+		enabled: canManage && !!groupId, retry: false,
+	});
+	const answered = new Set((attendees.data ?? []).map(a => a.employeeId));
+	const walkInOptions = (groupMembers.data ?? [])
+		.filter(m => detail.data?.audience === 'GROUP' || detail.data?.inviteeIds.includes(m.employeeId) || m.role !== 'MEMBER')
+		.filter(m => !answered.has(m.employeeId))
+		.map(m => ({ value: m.employeeId, label: m.fullName ?? 'Thành viên' }));
 	// Giống backend: chỉ điểm danh từ 30 phút trước giờ bắt đầu.
 	const canCheckIn = canManage && !!occurrence && dayjs(occurrence.startAt).subtract(30, 'minute').isBefore(dayjs());
 
@@ -78,12 +108,16 @@ export function EventDetailDrawer({ tenantId, occurrence, onClose, onEdit }: {
 			</Space>}
 
 			<div>
-				<Typography.Title level={5}>Trả lời tham dự buổi này</Typography.Title>
+				<Flex justify="space-between" align="center" gap={8} style={{ marginBottom: 8 }}>
+					<Typography.Title level={5} style={{ margin: 0 }}>Trả lời tham dự buổi này</Typography.Title>
+					{canManage && !!attendees.data?.length
+						&& <Button size="small" onClick={() => downloadAttendees(d.title, occurrence.startAt, attendees.data!)}>Xuất CSV</Button>}
+				</Flex>
 				<QueryError error={attendees.error} retry={() => attendees.refetch()} />
 				<Table<Attendee> rowKey="employeeId" size="small" pagination={false} loading={attendees.isLoading} dataSource={attendees.data ?? []}
 					locale={{ emptyText: <Empty description="Chưa có ai trả lời" /> }}
 					columns={[
-						{ title: 'Nhân viên', render: (_, a) => a.fullName ?? 'Nhân viên' },
+						{ title: 'Nhân viên', render: (_, a) => <span>{a.fullName ?? 'Nhân viên'}{a.code && <Typography.Text type="secondary"> · {a.code}</Typography.Text>}</span> },
 						{ title: 'Trả lời', render: (_, a) => <Tag color={RSVP[a.status].color}>{RSVP[a.status].label}</Tag> },
 						{ title: 'Có mặt', render: (_, a) => canCheckIn
 							? <Checkbox checked={a.checkedIn} disabled={busy}
@@ -91,6 +125,15 @@ export function EventDetailDrawer({ tenantId, occurrence, onClose, onEdit }: {
 							: a.checkedIn ? <Tag color="green">Có mặt</Tag> : <Typography.Text type="secondary">—</Typography.Text> },
 					]} />
 				{canManage && !canCheckIn && <Typography.Text type="secondary">Điểm danh được từ 30 phút trước giờ bắt đầu.</Typography.Text>}
+				{canCheckIn && <Flex gap={8} wrap align="center" style={{ marginTop: 12 }}>
+					{d.audience === 'COMPANY'
+						? <EmployeeSelect tenantId={tenantId} value={walkIn} onChange={setWalkIn} style={{ flex: 1 }} placeholder="Người có mặt nhưng chưa trả lời" />
+						: <Select showSearch optionFilterProp="label" allowClear value={walkIn} onChange={setWalkIn} style={{ flex: 1, minWidth: 220 }}
+							loading={groupMembers.isLoading} options={walkInOptions} placeholder="Người có mặt nhưng chưa trả lời"
+							notFoundContent="Mọi người trong đối tượng đã có trong danh sách" />}
+					<Button disabled={!walkIn || busy} onClick={() => run(() => eventApi.attendance(tenantId, d.id, occurrence.occurrenceKey, walkIn!, true),
+						'Đã điểm danh có mặt', () => setWalkIn(undefined))}>Điểm danh có mặt</Button>
+				</Flex>}
 			</div>
 		</Space>}
 
