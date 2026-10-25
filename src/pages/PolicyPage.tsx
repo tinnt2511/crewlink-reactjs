@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { Alert, App, Button, DatePicker, Empty, Flex, Form, Input, Modal, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
@@ -10,12 +11,18 @@ import { useAuth } from '../auth/AuthContext';
 import { EmployeeSelect, OperationCard, OperationHeader, TenantPicker, useEmployeeLabel } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import { PERMISSIONS } from '../constants/permissions';
+import { COLORS } from '../theme/colors';
 import { useCompanyState } from '../hooks/useCompany';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 
 const TYPE_LABEL: Record<string, string> = { SALARY: 'Lương', OVERTIME: 'Làm thêm', ALLOWANCE: 'Phụ cấp', LEAVE: 'Quỹ phép' };
 const LEVEL_LABEL: Record<string, string> = { TENANT: 'Công ty', ORG_UNIT: 'Đơn vị', POSITION: 'Vị trí', EMPLOYEE: 'Cá nhân' };
 const TYPE_COLOR: Record<string, string> = { SALARY: 'blue', OVERTIME: 'cyan', ALLOWANCE: 'gold', LEAVE: 'green' };
+const CONFLICT_MESSAGE = {
+	create: 'Đã có chính sách cùng loại với tên này. Hãy đặt tên khác.',
+	assign: 'Đối tượng này đã có chính sách cùng loại áp dụng trong khoảng ngày bị trùng. Hãy chọn khoảng ngày khác hoặc kết thúc lượt gán cũ trước.',
+	end: 'Chỉ được rút ngắn hiệu lực, không kéo dài. Hãy chọn ngày nằm trong khoảng hiệu lực hiện tại.',
+} as const;
 const fmt = (d?: string | null) => (d ? dayjs(d).format('DD/MM/YYYY') : '');
 const range = (a: { effectiveFrom: string; effectiveTo: string | null }) => `${fmt(a.effectiveFrom)} → ${a.effectiveTo ? fmt(a.effectiveTo) : 'không thời hạn'}`;
 
@@ -38,12 +45,13 @@ export function PolicyPage() {
 	const [ending, setEnding] = useState<{ policy: Policy; assignment: PolicyAssignment }>();
 	const [createForm] = Form.useForm(); const [assignForm] = Form.useForm(); const [endForm] = Form.useForm();
 	const [saving, setSaving] = useState(false);
-	async function save(task: () => Promise<unknown>, ok: string, done: () => void) {
+	async function save(task: () => Promise<unknown>, ok: string, done: () => void, conflict?: keyof typeof CONFLICT_MESSAGE) {
 		setSaving(true);
 		try { await task(); message.success(ok); await client.invalidateQueries({ queryKey: ['policies'] }); done(); }
-		catch (e) { message.error(getApiErrorMessage(e)); } finally { setSaving(false); }
+		catch (e) { message.error(conflict && isAxiosError(e) && e.response?.status === 409 ? CONFLICT_MESSAGE[conflict] : getApiErrorMessage(e)); } finally { setSaving(false); }
 	}
-	const policies = useQuery({ queryKey: ['policies', tenantId], queryFn: () => policyApi.list(tenantId!), enabled: !!tenantId });
+	const [typeFilter, setTypeFilter] = useState<string>();
+		const policies = useQuery({ queryKey: ['policies', tenantId], queryFn: () => policyApi.list(tenantId!), enabled: !!tenantId });
 	const orgUnits = useQuery({ queryKey: ['policy-org-units', tenantId], queryFn: () => organizationApi.listOrgUnits(tenantId), enabled: !!tenantId });
 	const positions = useQuery({ queryKey: ['policy-positions'], queryFn: () => employeeApi.listPositions(), enabled: !!tenantId && hasPermission(PERMISSIONS.EMPLOYEE_READ) });
 	const targetName = (a: PolicyAssignment) => {
@@ -70,8 +78,10 @@ export function PolicyPage() {
 		{!tenantId ? <Alert type="info" showIcon title="Chọn công ty để xem chính sách." /> : <Flex gap={16} wrap align="start">
 			<div style={{ flex: '2 1 520px', minWidth: 0 }}>
 				<OperationCard title="Danh sách chính sách">
+						<Select allowClear placeholder="Tất cả loại" value={typeFilter} onChange={setTypeFilter} style={{ minWidth: 180, marginBottom: 12 }} options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))} />
 					<QueryError error={policies.error} retry={() => policies.refetch()} />
-					<Table<Policy> rowKey="id" size="small" loading={policies.isLoading} dataSource={policies.data ?? []} locale={{ emptyText: <Empty description="Công ty chưa có chính sách nào" /> }} scroll={{ x: 560 }}
+					<Table<Policy> rowKey="id" size="small" loading={policies.isLoading} dataSource={(policies.data ?? []).filter(p => !typeFilter || p.type === typeFilter)} locale={{ emptyText: <Empty description="Công ty chưa có chính sách nào" /> }} scroll={{ x: 560 }}
+							expandable={{ rowExpandable: p => !!p.value && Object.keys(p.value).length > 0, expandedRowRender: p => <pre style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 12.5, color: COLORS.text.secondary }}>{JSON.stringify(p.value, null, 2)}</pre> }}
 						columns={[
 							{ title: 'Loại', dataIndex: 'type', render: (v: string) => <Tag color={TYPE_COLOR[v]}>{TYPE_LABEL[v] ?? v}</Tag> },
 							{ title: 'Tên', dataIndex: 'name' },
@@ -92,7 +102,7 @@ export function PolicyPage() {
 						<Flex gap={24} wrap style={{ marginBottom: 12 }}>
 							<Statistic title="Nhân viên đang làm việc" value={coverage.data.activeEmployees} />
 							{(['EMPLOYEE', 'POSITION', 'ORG_UNIT', 'TENANT'] as const).map(l => <Statistic key={l} title={`Theo cấp ${LEVEL_LABEL[l].toLowerCase()}`} value={coverage.data!.byLevel[l] ?? 0} />)}
-							<Statistic title="Chưa có chính sách" value={coverage.data.uncovered} styles={{ content: coverage.data.uncovered ? { color: '#b45309' } : undefined }} />
+							<Statistic title="Chưa có chính sách" value={coverage.data.uncovered} styles={{ content: coverage.data.uncovered ? { color: COLORS.status.warning } : undefined }} />
 						</Flex>
 						{coverage.data.uncovered > 0 && <Alert type="warning" showIcon title={`${coverage.data.uncovered} nhân viên chưa chịu chính sách ${TYPE_LABEL[coverType].toLowerCase()} nào`}
 							description={<>{coverage.data.uncoveredEmployeeIds.map(id => <Tag key={id}>{employeeLabel(id)}</Tag>)}{coverage.data.uncovered > coverage.data.uncoveredEmployeeIds.length && <Typography.Text type="secondary"> … và {coverage.data.uncovered - coverage.data.uncoveredEmployeeIds.length} người nữa</Typography.Text>}</>} />}
@@ -111,10 +121,10 @@ export function PolicyPage() {
 						{resolveError ? <Alert type="error" showIcon title={getApiErrorMessage(resolveError, 'Không tra cứu được. Dịch vụ đồ thị có thể đang tạm ngưng.')} /> : null}
 						{resolution?.none && <Alert type="info" showIcon title="Không có chính sách loại này áp dụng cho người này vào ngày đã chọn." />}
 						{resolution?.data && <Flex vertical gap={8}>
-							{resolution.data.candidates.map((c, i) => <div key={c.assignmentId} style={{ border: `1px solid ${i === 0 ? '#059669' : '#e5e7eb'}`, background: i === 0 ? '#def8ed' : undefined, opacity: i === 0 ? 1 : 0.75, borderRadius: 6, padding: '10px 12px' }}>
+							{resolution.data.candidates.map((c, i) => <div key={c.assignmentId} style={{ border: `1px solid ${i === 0 ? COLORS.primary.main : COLORS.border.default}`, background: i === 0 ? COLORS.primary.light : undefined, opacity: i === 0 ? 1 : 0.75, borderRadius: 6, padding: '10px 12px' }}>
 								<Typography.Text strong>{c.policyName}</Typography.Text> {i === 0 && <Tag color="green">Đang áp dụng</Tag>}
-								<div style={{ fontSize: 12.5, color: '#4b5563' }}>
-									{i === 0 ? `Cấp ${LEVEL_LABEL[c.level]?.toLowerCase() ?? c.level}${c.level === 'ORG_UNIT' ? (c.depth === 0 ? ' của chính người này' : `, cách ${c.depth} cấp`) : ''} · từ ${fmt(c.effectiveFrom)}` : `Cấp ${LEVEL_LABEL[c.level]?.toLowerCase() ?? c.level}. Bị thay bởi chính sách cụ thể hơn.`}
+								<div style={{ fontSize: 12.5, color: COLORS.text.secondary }}>
+									{i === 0 ? `Cấp ${LEVEL_LABEL[c.level]?.toLowerCase() ?? c.level}: ${targetName({ targetType: c.level as PolicyAssignment['targetType'], targetId: c.targetId } as PolicyAssignment)}${c.level === 'ORG_UNIT' ? (c.depth === 0 ? ' (đơn vị của chính người này)' : `, cách ${c.depth} cấp`) : ''} · ${range(c)}` : `Cấp ${LEVEL_LABEL[c.level]?.toLowerCase() ?? c.level}: ${targetName({ targetType: c.level as PolicyAssignment['targetType'], targetId: c.targetId } as PolicyAssignment)} · ${range(c)}. Bị thay bởi chính sách cụ thể hơn.`}
 								</div>
 							</div>)}
 						</Flex>}
@@ -126,7 +136,7 @@ export function PolicyPage() {
 			<Form form={createForm} layout="vertical" initialValues={{ type: 'OVERTIME', value: '{}' }} onFinish={(v: { type: string; name: string; value: string }) => {
 				let value: Record<string, unknown> | null = null;
 				try { value = v.value?.trim() ? JSON.parse(v.value) : null; } catch { message.error('Giá trị phải là JSON hợp lệ'); return; }
-				return save(() => policyApi.create(tenantId!, { type: v.type, name: v.name, value }), 'Đã tạo chính sách', () => { setCreateOpen(false); createForm.resetFields(); });
+				return save(() => policyApi.create(tenantId!, { type: v.type, name: v.name, value }), 'Đã tạo chính sách', () => { setCreateOpen(false); createForm.resetFields(); }, 'create');
 			}}>
 				<Form.Item name="type" label="Loại" rules={[{ required: true }]}><Select options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))} /></Form.Item>
 				<Form.Item name="name" label="Tên (không trùng trong cùng loại)" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
@@ -135,7 +145,7 @@ export function PolicyPage() {
 		</Modal>
 		<Modal open={!!assigning} onCancel={() => setAssigning(undefined)} title={`Gán chính sách: ${assigning?.name ?? ''}`} okText="Gán" cancelText="Hủy" onOk={() => assignForm.submit()} confirmLoading={saving} destroyOnHidden>
 			<Form form={assignForm} layout="vertical" initialValues={{ targetType: 'TENANT' }} onFinish={(v: { targetType: PolicyAssignment['targetType']; targetId?: string; from: dayjs.Dayjs; to?: dayjs.Dayjs }) =>
-				save(() => policyApi.assign(tenantId!, assigning!.id, { targetType: v.targetType, targetId: v.targetType === 'TENANT' ? tenantId! : v.targetId ?? null, effectiveFrom: v.from.format('YYYY-MM-DD'), effectiveTo: v.to ? v.to.format('YYYY-MM-DD') : null }), 'Đã gán chính sách', () => setAssigning(undefined))}>
+				save(() => policyApi.assign(tenantId!, assigning!.id, { targetType: v.targetType, targetId: v.targetType === 'TENANT' ? tenantId! : v.targetId ?? null, effectiveFrom: v.from.format('YYYY-MM-DD'), effectiveTo: v.to ? v.to.format('YYYY-MM-DD') : null }), 'Đã gán chính sách', () => setAssigning(undefined), 'assign')}>
 				<Form.Item name="targetType" label="Áp dụng cho" rules={[{ required: true }]}><Select options={Object.entries(LEVEL_LABEL).map(([value, label]) => ({ value, label }))} onChange={() => assignForm.setFieldValue('targetId', undefined)} /></Form.Item>
 				<Form.Item noStyle shouldUpdate={(a, b) => a.targetType !== b.targetType}>{({ getFieldValue }) => {
 					const t = getFieldValue('targetType');
@@ -153,7 +163,7 @@ export function PolicyPage() {
 		</Modal>
 		<Modal open={!!ending} onCancel={() => setEnding(undefined)} title="Kết thúc lượt gán" okText="Kết thúc" cancelText="Hủy" okButtonProps={{ danger: true }} onOk={() => endForm.submit()} confirmLoading={saving} destroyOnHidden>
 			<Alert type="info" showIcon style={{ marginBottom: 12 }} title="Chỉ rút ngắn được hiệu lực, không kéo dài" description={ending ? `${ending.policy.name} · ${LEVEL_LABEL[ending.assignment.targetType]}: ${targetName(ending.assignment)}, từ ${fmt(ending.assignment.effectiveFrom)}` : ''} />
-			<Form form={endForm} layout="vertical" onFinish={(v: { to: dayjs.Dayjs }) => save(() => policyApi.endAssignment(tenantId!, ending!.policy.id, ending!.assignment.id, v.to.format('YYYY-MM-DD')), 'Đã kết thúc lượt gán', () => setEnding(undefined))}>
+			<Form form={endForm} layout="vertical" onFinish={(v: { to: dayjs.Dayjs }) => save(() => policyApi.endAssignment(tenantId!, ending!.policy.id, ending!.assignment.id, v.to.format('YYYY-MM-DD')), 'Đã kết thúc lượt gán', () => setEnding(undefined), 'end')}>
 				<Form.Item name="to" label="Hết hiệu lực từ ngày" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" /></Form.Item>
 			</Form>
 		</Modal>
