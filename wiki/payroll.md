@@ -38,8 +38,9 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 
 **Phân tích tác động và thứ tự tính (đồ thị)**
 - Dữ liệu lấy từ đồ thị Neo4j, được cập nhật từ các thay đổi công thức qua sự kiện; sau khi sửa công thức có thể trễ vài giây mới thấy.
-- Chọn một **thành phần lương** hoặc một **biến đầu vào** để xem những thành phần nào phụ thuộc vào nó, trực tiếp hay gián tiếp (bảng **Cấp phụ thuộc**), và số nhân viên bị ảnh hưởng. Hiện thành phần áp cho cả công ty nên số nhân viên là toàn bộ nhân viên đang làm việc.
-- **Thứ tự tính hiện hành** là thứ tự engine lương sẽ tính các thành phần (thành phần được dùng đến luôn tính trước), theo phiên bản công thức đang hiệu lực hôm nay.
+- Chọn một **thành phần lương** hoặc một **biến đầu vào** để xem những thành phần nào phụ thuộc vào nó, trực tiếp hay gián tiếp (bảng **Cấp phụ thuộc**), và số nhân viên bị ảnh hưởng. Ô **Ngày áp dụng** (mặc định hôm nay) chọn phiên bản công thức và chính sách hiệu lực tại ngày đó, nên xem được tác động của cấu hình cũ hoặc sắp có hiệu lực.
+- Với **biến lấy từ chính sách** (hệ số làm thêm giờ, phụ cấp theo chính sách, hệ số lương), số nhân viên bị ảnh hưởng chỉ gồm người có chính sách áp dụng tại ngày đó, và bảng **Nhóm nhân viên** chia theo cấp gán (công ty, đơn vị, vị trí, cá nhân) kèm tên chính sách và số người. Với thành phần/biến còn lại, số nhân viên vẫn là toàn bộ nhân viên đang làm việc; nếu không công thức nào dùng mục đó tại ngày đã chọn thì là 0.
+- **Thứ tự tính tại ngày đã chọn** là thứ tự engine lương sẽ tính các thành phần (thành phần được dùng đến luôn tính trước), theo phiên bản công thức hiệu lực tại ngày đó; cảnh báo vòng cũng xét theo ngày này.
 - Thẻ đỏ/xanh ở đầu tab cho biết đồ thị phụ thuộc có **vòng** hay không. Khi lưu công thức, hệ thống đã chặn vòng lặp (400), nên thẻ đỏ chỉ xuất hiện nếu dữ liệu đồ thị bị lệch.
 - **Vì sao?** (ngăn chi tiết phiếu, cần `GRAPH_LINEAGE_QUERY`): với mỗi dòng lương cho biết công thức và phiên bản đã dùng, bảng công tháng đã chốt, các ngày công, log chấm công và đơn đã duyệt tạo nên giá trị đầu vào. Chỉ hiển thị nguồn gốc, số tiền vẫn lấy từ phiếu. Chỉ có với kỳ **đã khóa** (đồ thị truy vết được dựng lúc khóa kỳ).
 
@@ -151,3 +152,4 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 | 2026-10-14 | Thêm nút **Xuất chuyển khoản** (xem trước người bị loại, tải Excel/CSV, quyền `PAYROLL_EXPORT`); báo cáo chi phí/BHXH chuyển sang trang Báo cáo | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
 | 2026-10-20 | Thêm tab **Phân tích tác động** (tác động của biến/thành phần, thứ tự tính, cảnh báo vòng) và nút **Vì sao?** ở phiếu lương (nguồn gốc dòng lương) | [#19](https://github.com/SiteForceOS/crewlink-reactjs/pull/19), [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
+| 2026-10-25 | Tab **Phân tích tác động**: thêm ô chọn ngày áp dụng, nhóm nhân viên bị ảnh hưởng theo chính sách và cấp gán | |

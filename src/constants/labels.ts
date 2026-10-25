@@ -27,3 +27,7 @@ export const auditActionLabel = make({
 });
 
 export const toOptions = (values: string[], label: (value?: string | null) => string) => values.map(value => ({ value, label: label(value) }));
+
+/** Cấp gán chính sách và loại chính sách, dùng khi hiển thị nhóm nhân viên bị ảnh hưởng. */
+export const policyLevelLabel = make({ TENANT: 'Công ty', ORG_UNIT: 'Đơn vị', POSITION: 'Vị trí', EMPLOYEE: 'Cá nhân' });
+export const policyTypeLabel = make({ SALARY: 'Lương', OVERTIME: 'Làm thêm', ALLOWANCE: 'Phụ cấp', LEAVE: 'Quỹ phép' });

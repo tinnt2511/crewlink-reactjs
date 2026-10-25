@@ -383,8 +383,8 @@ export const lineageApi = {
 /** Phân tích đồ thị công thức lương (read model Neo4j): thứ tự tính, vòng lặp, tác động của một biến/thành phần. */
 export const formulaGraphApi = {
 	order: async (tenantId: string, date?: string) => (await httpClient.get<import('../types/api').FormulaOrder>(`/graph/tenants/${tenantId}/payroll/order`, { params: { date } })).data,
-	cycles: async (tenantId: string) => (await httpClient.get<import('../types/api').FormulaCycle[]>(`/graph/tenants/${tenantId}/payroll/cycles`)).data,
-	impact: async (tenantId: string, code: string) => (await httpClient.get<import('../types/api').FormulaImpact>(`/graph/tenants/${tenantId}/payroll/impact`, { params: { code } })).data,
+	cycles: async (tenantId: string, date?: string) => (await httpClient.get<import('../types/api').FormulaCycle[]>(`/graph/tenants/${tenantId}/payroll/cycles`, { params: { date } })).data,
+	impact: async (tenantId: string, code: string, date?: string) => (await httpClient.get<import('../types/api').FormulaImpact>(`/graph/tenants/${tenantId}/payroll/impact`, { params: { code, date } })).data,
 };
 
 /** Màn hình kiosk không có JWT: gọi bằng axios trần với key của kiosk, tránh interceptor đăng nhập/refresh. */

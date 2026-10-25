@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { formulaGraphApi, payrollApi, saveBlob } from '../api/operationsApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { policyLevelLabel, policyTypeLabel } from '../constants/labels';
 import { PERMISSIONS } from '../constants/permissions';
+import { organizationApi } from '../api/organizationApi';
 import { OperationCard, OperationHeader, TenantPicker } from '../components/OperationScope';
 import { PayslipLineageDrawer } from '../components/PayslipLineageDrawer';
 import { QueryError } from '../components/QueryError';
@@ -218,11 +220,14 @@ function ComponentsTab({ tenantId }: { tenantId: string }) {
  */
 function ImpactTab({ tenantId }: { tenantId: string }) {
 	const [code, setCode] = useState<string>();
+	const [date, setDate] = useState(() => dayjs());
+	const day = date.format('YYYY-MM-DD');
+	const units = useQuery({ queryKey: ['orgUnits', tenantId], queryFn: () => organizationApi.listOrgUnits(tenantId) });
 	const components = useQuery({ queryKey: ['payroll-components', tenantId], queryFn: () => payrollApi.components(tenantId) });
 	const variables = useQuery({ queryKey: ['payroll-variables', tenantId], queryFn: () => payrollApi.variables(tenantId) });
-	const impact = useQuery({ queryKey: ['formula-impact', tenantId, code], queryFn: () => formulaGraphApi.impact(tenantId, code!), enabled: !!code });
-	const order = useQuery({ queryKey: ['formula-order', tenantId], queryFn: () => formulaGraphApi.order(tenantId), retry: false });
-	const cycles = useQuery({ queryKey: ['formula-cycles', tenantId], queryFn: () => formulaGraphApi.cycles(tenantId) });
+	const impact = useQuery({ queryKey: ['formula-impact', tenantId, code, day], queryFn: () => formulaGraphApi.impact(tenantId, code!, day), enabled: !!code });
+	const order = useQuery({ queryKey: ['formula-order', tenantId, day], queryFn: () => formulaGraphApi.order(tenantId, day), retry: false });
+	const cycles = useQuery({ queryKey: ['formula-cycles', tenantId, day], queryFn: () => formulaGraphApi.cycles(tenantId, day) });
 	const nameOf = (c: string) => components.data?.find(x => x.code === c)?.name ?? variables.data?.find(v => v.name === c)?.description ?? c;
 	const options = [
 		{ label: 'Thành phần lương', options: (components.data ?? []).map(c => ({ value: c.code, label: c.name })) },
@@ -235,13 +240,25 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 			: cycles.data && <Alert type="success" showIcon title="Không có vòng phụ thuộc giữa các thành phần lương" />}
 		<OperationCard title="Đổi gì thì ảnh hưởng gì">
 			<Flex vertical gap={12}>
-				<Select showSearch optionFilterProp="label" placeholder="Chọn thành phần hoặc biến đầu vào" style={{ maxWidth: 480 }} options={options}
-					loading={components.isLoading || variables.isLoading} value={code} onChange={setCode} />
+				<Flex gap={12} wrap>
+					<Select showSearch optionFilterProp="label" placeholder="Chọn thành phần hoặc biến đầu vào" style={{ width: 'min(480px, 100%)' }} options={options}
+						loading={components.isLoading || variables.isLoading} value={code} onChange={setCode} />
+					<DatePicker allowClear={false} format="DD/MM/YYYY" value={date} onChange={d => d && setDate(d)} aria-label="Ngày áp dụng" />
+				</Flex>
+				<Typography.Text type="secondary">Công thức và chính sách được lấy theo phiên bản hiệu lực tại ngày đã chọn (mặc định hôm nay).</Typography.Text>
 				{impact.error && <QueryError error={impact.error} />}
 				{impact.data && <>
 					<Descriptions size="small" bordered column={1} items={[
 						{ key: 'n', label: 'Thành phần bị ảnh hưởng', children: impact.data.components.length },
-						{ key: 'e', label: 'Nhân viên bị ảnh hưởng', children: `${impact.data.employeesAffected} (toàn bộ nhân viên đang làm việc của công ty)` }]} />
+						{ key: 'e', label: 'Nhân viên bị ảnh hưởng', children: impact.data.scope === 'POLICY'
+							? `${impact.data.employeesAffected} (theo chính sách ${policyTypeLabel(impact.data.policyType).toLowerCase()} đang áp dụng)`
+							: impact.data.scope === 'NONE' ? '0 (không có công thức nào dùng mục này tại ngày đã chọn)'
+								: `${impact.data.employeesAffected} (toàn bộ nhân viên đang làm việc của công ty)` }]} />
+					{impact.data.scope === 'POLICY' && <Table size="small" rowKey={g => `${g.policyId}-${g.level}-${g.targetId}`} pagination={false} dataSource={impact.data.groups}
+						locale={{ emptyText: 'Chưa có chính sách nào áp cho nhân viên tại ngày này' }}
+						columns={[{ title: 'Nhóm nhân viên', render: (_, g) => <><Tag>{policyLevelLabel(g.level)}</Tag>{g.level === 'ORG_UNIT' ? units.data?.find(u => u.id === g.targetId)?.name ?? '' : ''}</> },
+							{ title: 'Chính sách', dataIndex: 'policyName' },
+							{ title: 'Số nhân viên', dataIndex: 'employees', align: 'right', width: 130 }]} />}
 					<Table size="small" rowKey="code" pagination={false} loading={impact.isFetching} dataSource={impact.data.components}
 						locale={{ emptyText: 'Không có thành phần nào phụ thuộc vào mục này' }}
 						columns={[{ title: 'Cấp phụ thuộc', dataIndex: 'depth', width: 140, render: d => d === 1 ? 'Trực tiếp' : `Gián tiếp (cấp ${d})` },
@@ -250,7 +267,7 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 				</>}
 			</Flex>
 		</OperationCard>
-		<OperationCard title="Thứ tự tính hiện hành">
+		<OperationCard title="Thứ tự tính tại ngày đã chọn">
 			{order.error ? <QueryError error={order.error} /> : <Table size="small" rowKey="code" pagination={false} loading={order.isLoading} dataSource={order.data?.order ?? []}
 				columns={[{ title: '#', width: 56, render: (_, __, i) => i + 1 }, { title: 'Thành phần', dataIndex: 'name' },
 					{ title: 'Loại', render: (_, s) => s.kind ? <Tag>{KIND_LABEL[s.kind]}</Tag> : '—' },
