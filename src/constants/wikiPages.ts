@@ -1,6 +1,6 @@
 /** Đường dẫn trang → tên bài hướng dẫn trong thư mục wiki/ (không có đuôi .md). */
 export const WIKI_PAGE_OF_ROUTE: Record<string, string> = {
-	'/': 'dashboard', '/chat': 'chat', '/account/security': 'account-security',
+	'/': 'dashboard', '/chat': 'chat', '/account/security': 'account-security', '/account/permissions': 'account-permissions',
 	'/organizations/tenants': 'tenants', '/organizations/structure': 'org-structure', '/organizations/worksites': 'work-sites',
 	'/employees': 'employees', '/employees/positions': 'positions', '/employees/reassign': 'employee-reassign',
 	'/contracts': 'contracts', '/attendance': 'attendance', '/punch': 'punch', '/roster': 'roster', '/team': 'team', '/groups': 'groups', '/events': 'events', '/leave': 'leave', '/workflow': 'workflow',

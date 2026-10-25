@@ -21,6 +21,7 @@ Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn kh�
 | Kiosk chấm công (QR động) | `/kiosk` | [kiosk.md](./kiosk.md) |
 | Tổng quan (Dashboard) | `/` | [dashboard.md](./dashboard.md) |
 | Bảo mật tài khoản | `/account/security` | [account-security.md](./account-security.md) |
+| Quyền hạn của tôi | `/account/permissions` | [account-permissions.md](./account-permissions.md) |
 | Tin nhắn | `/chat` và `/chat/:conversationId` | [chat.md](./chat.md) |
 | Cơ cấu Tổ chức | `/organizations/structure` | [org-structure.md](./org-structure.md) |
 | Địa điểm & Công trình | `/organizations/worksites` | [work-sites.md](./work-sites.md) |

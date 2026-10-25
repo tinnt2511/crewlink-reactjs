@@ -7,6 +7,7 @@ import { RequirePermission } from './auth/RequirePermission';
 import { RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layout/AppLayout';
 import { DashboardPage } from './pages/DashboardPage';
+import { AccountPermissionsPage } from './pages/AccountPermissionsPage';
 import { AccountSecurityPage } from './pages/AccountSecurityPage';
 import { EmployeeReassignPage } from './pages/EmployeeReassignPage';
 import { EmployeesPage } from './pages/EmployeesPage';
@@ -55,6 +56,7 @@ export default function App() {
 				<Route element={<ChatRealtimeProvider><AppLayout /></ChatRealtimeProvider>}>
 					<Route path="/" element={<DashboardPage />} />
 					<Route path="/account/security" element={<AccountSecurityPage />} />
+					<Route path="/account/permissions" element={<AccountPermissionsPage />} />
 					<Route path="/chat" element={<ChatPage />} />
 					<Route path="/chat/:conversationId" element={<ChatPage />} />
 					<Route path="/organizations/structure" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><OrgStructurePage /></RequirePermission>} />

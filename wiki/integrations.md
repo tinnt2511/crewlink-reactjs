@@ -8,7 +8,7 @@
 | **Mã nguồn** | `src/pages/IntegrationsPage.tsx` (+ `src/pages/ZkDevicesPanel.tsx`) |
 | **Backend** | Module `integration` — `src/main/java/vn/crewlink/integration/README.md`, `docs/api-reference.md` mục "Integration, webhook và audit" |
 
-> **Đang tắt tạm thời (chưa có thiết bị):** tab **Máy chấm công ZKTeco** bị ẩn. Bật lại bằng cờ build `VITE_FEATURE_ZKTECO=true` (xem `src/config/features.ts`). Các mục mô tả ZKTeco bên dưới chỉ áp dụng khi cờ được bật; các tab Nhập sự kiện, Xuất XLSX, Webhook vẫn dùng bình thường.
+> **Đang tắt tạm thời:** tab **Máy chấm công ZKTeco** (chưa có thiết bị) bị ẩn. Bật lại bằng cờ build `VITE_FEATURE_ZKTECO=true` (xem `src/config/features.ts`). Các mục mô tả ZKTeco bên dưới chỉ áp dụng khi cờ được bật; tab **Nhập sự kiện** cũng đang bị ẩn, bật lại bằng cờ `VITE_FEATURE_INGEST_EVENT=true`; các tab Xuất XLSX, Webhook vẫn dùng bình thường.
 
 ## 1. Mục đích
 Đưa dữ liệu chấm công từ hệ thống ngoài vào CrewLink và đưa ra ngoài: kết nối **máy chấm công ZKTeco** (giao thức push ADMS/iclock), nhập từng sự kiện chuẩn hóa, nhập hàng loạt bằng file XLSX, xuất lượt chấm công ra XLSX và đăng ký **webhook** để hệ thống khác nhận thông báo mỗi khi có lượt chấm công mới. Người dùng chính là quản trị viên/HR phụ trách tích hợp. Page cần chọn **Công ty** trước; chưa chọn thì chỉ hiện "Chọn công ty để thao tác tích hợp."
@@ -111,3 +111,4 @@
 | 2026-10-17 | Nhập sự kiện: chọn nhân viên theo mã thay vì nhập UUID | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-17 | Địa điểm chọn theo tên thay vì nhập UUID; ô chọn công ty/công trình không còn ô nhập UUID dự phòng | — |
+| 2026-10-25 | Tạm ẩn tab Nhập sự kiện (cờ tính năng `VITE_FEATURE_INGEST_EVENT`) | — |

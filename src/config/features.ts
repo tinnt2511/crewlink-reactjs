@@ -12,4 +12,6 @@ export const FEATURES = {
 	kioskQr: enabled('VITE_FEATURE_KIOSK_QR'),
 	/** Quét mã QR bằng camera để chấm công (form chấm công QR ở tab Điểm danh). */
 	qrScan: enabled('VITE_FEATURE_QR_SCAN'),
+	/** Tab "Nhập sự kiện" (nhập tay sự kiện chấm công) ở trang Tích hợp. Tạm ẩn. */
+	ingestEvent: enabled('VITE_FEATURE_INGEST_EVENT'),
 } as const;

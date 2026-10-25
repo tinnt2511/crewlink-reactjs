@@ -20,6 +20,7 @@ import {
 	IdcardOutlined,
 	LogoutOutlined,
 	MessageOutlined,
+	QuestionCircleOutlined,
 	SafetyCertificateOutlined,
 	ScheduleOutlined,
 	SettingOutlined,
@@ -32,7 +33,6 @@ import {
 import {
 	Avatar,
 	Badge,
-	Button,
 	Dropdown,
 	Flex,
 	Layout,
@@ -67,7 +67,7 @@ export function AppLayout() {
 
 function AppLayoutInner() {
 	const { meta, setSlot } = usePageHeaderState();
-	const { user, logout, hasPermission, permissionLabel } = useAuth();
+	const { user, logout, hasPermission } = useAuth();
 	const location = useLocation();
 	const helpPage = WIKI_PAGE_OF_ROUTE[location.pathname];
 	const navigate = useNavigate();
@@ -199,24 +199,18 @@ function AppLayoutInner() {
 		{
 			key: 'permissions',
 			icon: <SafetyCertificateOutlined />,
-			label: (
-				<Tooltip
-					title={
-						<div>
-							<div style={{ fontWeight: 600, marginBottom: 4 }}>Quyền hạn đã cấp:</div>
-							{user?.permissions.map((p) => (
-								<div key={p} style={{ fontSize: 11 }} title={p}>• {permissionLabel(p)}</div>
-							))}
-						</div>
-					}
-				>
-					<span>Quyền hạn ({user?.permissions.length || 0})</span>
-				</Tooltip>
-			),
+			label: `Quyền hạn (${user?.permissions.length ?? 0})`,
+			onClick: () => navigate('/account/permissions'),
 		},
 		{
 			type: 'divider',
 		},
+		...(push.available && push.permission === 'default' ? [{
+			key: 'enable-push',
+			icon: <BellOutlined />,
+			label: 'Bật thông báo đẩy',
+			onClick: () => void push.enable(),
+		}] : []),
 		{
 			key: 'security',
 			icon: <SafetyCertificateOutlined />,
@@ -319,6 +313,23 @@ function AppLayoutInner() {
 					)}
 				</Flex>
 
+				{/* Công ty đang thao tác: ngữ cảnh toàn cục, chỉ hiện khi có nhiều hơn một công ty */}
+				{!collapsed && options.tenantOptions.length > 1 && (
+					<div style={{ flexShrink: 0, padding: '12px 16px', borderBottom: `1px solid ${COLORS.border.default}` }}>
+						<div style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em', marginBottom: 6 }}>CÔNG TY ĐANG THAO TÁC</div>
+						<Select
+							showSearch
+							optionFilterProp="label"
+							aria-label="Công ty đang thao tác"
+							value={companyId}
+							onChange={setCompanyId}
+							options={options.tenantOptions}
+							style={{ width: '100%' }}
+							placeholder="Chọn công ty"
+						/>
+					</div>
+				)}
+
 				{/* Sidebar Menu */}
 				<div className="app-sidebar-menu" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '12px 8px' }}>
 					<Menu
@@ -363,42 +374,21 @@ function AppLayoutInner() {
 						height: 64,
 					}}
 				>
-					{/* Tiêu đề và mô tả của page đang mở */}
-					<div style={{ minWidth: 0, lineHeight: 1.25 }}>
-						{meta ? <>
-							<Typography.Text strong ellipsis style={{ display: 'block', fontSize: 17, fontWeight: 800, color: COLORS.text.main }}>{meta.title}</Typography.Text>
-							{meta.description && <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12.5 }}>{meta.description}</Typography.Text>}
-						</> : <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>CrewLink</Typography.Text>}
-					</div>
+					{/* Tiêu đề và mô tả của page đang mở, kèm link hướng dẫn của page */}
+					<Flex align="center" gap={10} style={{ minWidth: 0, flex: 1 }}>
+						<div style={{ minWidth: 0, lineHeight: 1.25 }}>
+							{meta ? <>
+								<Typography.Text strong ellipsis style={{ display: 'block', fontSize: 17, fontWeight: 800, color: COLORS.text.main }}>{meta.title}</Typography.Text>
+								{meta.description && <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12.5 }}>{meta.description}</Typography.Text>}
+							</> : <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>CrewLink</Typography.Text>}
+						</div>
+						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary, flexShrink: 0 }}><QuestionCircleOutlined /></Link></Tooltip>}
+					</Flex>
 
 					{/* Right User Actions */}
-					<Space size={16} align="center">
-						{push.available && push.permission === 'default' && (
-							<Tooltip title="Nhận thông báo đẩy (tin nhắn, phê duyệt...) cả khi đang ở tab khác hoặc đã đóng tab">
-								<Button icon={<BellOutlined />} onClick={() => void push.enable()}>
-									Bật thông báo
-								</Button>
-							</Tooltip>
-						)}
+					<Space size={16} align="center" style={{ flexShrink: 0 }}>
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
-						{options.tenantOptions.length > 0 && (
-							<div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-								<span style={{ fontSize: 12, fontWeight: 600, color: COLORS.text.secondary, whiteSpace: 'nowrap' }}>Công ty đang thao tác</span>
-								<Select
-									showSearch
-									optionFilterProp="label"
-									aria-label="Công ty đang thao tác"
-									value={companyId}
-									onChange={setCompanyId}
-									options={options.tenantOptions}
-									disabled={options.tenantOptions.length === 1}
-									style={{ width: 'clamp(160px, 22vw, 280px)' }}
-									placeholder="Chọn công ty"
-								/>
-							</div>
-						)}
-						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary }}><BookOutlined /></Link></Tooltip>}
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button

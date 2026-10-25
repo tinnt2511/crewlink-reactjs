@@ -67,7 +67,7 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 
 ### 3.1. Tìm và xem hồ sơ
 1. Vào **Nhân sự & Điều động › Hồ sơ Nhân viên**.
-2. Nhập vào ô **Tìm nhân viên** (tên, mã nhân viên hoặc số điện thoại) rồi Enter; chọn **Công ty** và **Trạng thái** để lọc. Công ty được nhớ giữa các page.
+2. Nhập vào ô **Tìm nhân viên** (tên, mã nhân viên hoặc số điện thoại) rồi Enter; chọn **Trạng thái** để lọc. Công ty được chọn ở ô **Công ty đang thao tác** trên sidebar (nhớ giữa các page), page không có ô lọc công ty riêng.
 3. Bấm **Chi tiết** ở dòng cần xem: drawer **Hồ sơ nhân viên** hiện thông tin cơ bản, rồi các panel Người phụ thuộc, Liên hệ khẩn cấp, Tài khoản ngân hàng, Hiển thị trên Social và bảng **Lịch sử điều chuyển** (các cột Từ ngày, Đến ngày, Loại, Đơn vị, Lý do).
 
 ### 3.2. Thêm nhân viên
@@ -118,7 +118,7 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 | Người phụ thuộc | `GET/POST /employees/{id}/dependents` (`?atDate=`), `GET/PUT/DELETE .../dependents/{depId}` |
 | Liên hệ khẩn cấp | `GET/POST /employees/{id}/emergency-contacts`, `PUT/DELETE .../emergency-contacts/{cId}`, `PUT .../{cId}/primary` |
 | Hiển thị trên Social | `GET/PUT /employees/{id}/social-visibility` |
-| Danh sách công ty cho bộ lọc | `organizationApi.listTenants` (module organization) |
+| Danh sách công ty cho form thêm nhân viên | `organizationApi.listTenants` (module organization) |
 
 ## 6. Giới hạn đã biết
 - Bảng **Lịch sử điều chuyển** trong drawer hiện cột **Đơn vị** là mã UUID của đơn vị và cột **Loại** là mã thô (`PRIMARY`, `TEMPORARY_TRANSFER`), chưa quy ra tên.
@@ -134,3 +134,4 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-25 | Bỏ ô lọc **Công ty** trong page vì trùng với ô **Công ty đang thao tác** trên sidebar | — |

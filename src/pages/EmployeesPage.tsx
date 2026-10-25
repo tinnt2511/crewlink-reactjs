@@ -109,7 +109,7 @@ function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: Em
 export function EmployeesPage() {
 	const { hasPermission } = useAuth();
 	const navigate = useNavigate();
-	const [tenantId, setTenantId] = useCompanyState();
+	const [tenantId] = useCompanyState();
 	const [keyword, setKeyword] = useState('');
 	const [status, setStatus] = useState<string>();
 	const [editing, setEditing] = useState<EmployeeResponse | null>(null);
@@ -125,7 +125,6 @@ export function EmployeesPage() {
 		<QueryError error={employees.error} retry={() => employees.refetch()} />
 		<Flex wrap gap={12} style={{ marginBottom: 20 }}>
 			<Input.Search aria-label="Tìm nhân viên" placeholder="Tên, mã nhân viên, số điện thoại" allowClear onSearch={setKeyword} style={{ width: 320 }} />
-			<Select aria-label="Công ty" allowClear placeholder="Tất cả công ty" value={tenantId} onChange={setTenantId} style={{ width: 230 }} options={tenants.data?.map(t => ({ label: t.name, value: t.id }))} />
 			<Select aria-label="Trạng thái" allowClear placeholder="Tất cả trạng thái" value={status} onChange={setStatus} options={statuses} style={{ width: 190 }} />
 		</Flex>
 		<Table<EmployeeResponse> rowKey="id" dataSource={employees.data ?? []} loading={employees.isPending} scroll={{ x: 850 }} columns={[
