@@ -1,0 +1,68 @@
+# Lịch sự kiện
+
+| | |
+|---|---|
+| **Đường dẫn** | `/events` |
+| **Menu** | Nhân sự & điều động › Lịch sự kiện |
+| **Quyền cần có** | `EVENT_READ` (xem lịch, trả lời tham dự, quản lý sự kiện của nhóm mình phụ trách — mọi vai trò); `EVENT_COMPANY_MANAGE` (sự kiện toàn công ty: ADMIN, HR) |
+| **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts` |
+| **Backend** | Module `events` — `src/main/java/vn/crewlink/events/README.md` |
+
+## 1. Mục đích
+Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy lịch của các nhóm mình tham gia, các sự kiện mình được mời và sự kiện toàn công ty; trả lời tham dự từng buổi và nhận nhắc lịch.
+
+## 2. Nghiệp vụ và quy tắc
+- **Ai tham gia** có 3 kiểu: **Cả nhóm** (mọi thành viên nhóm thấy và trả lời), **Chỉ người được mời** (chọn thành viên của nhóm), **Toàn công ty** (mọi nhân viên thấy; chỉ ADMIN/HR tạo). Không đổi được sau khi tạo.
+- Sự kiện của nhóm chỉ **chủ nhóm** hoặc **quản trị nhóm** tạo, sửa, huỷ, dời buổi và điểm danh.
+- Không tạo sự kiện bắt đầu trong quá khứ; một buổi không dài quá 31 ngày.
+- **Lặp lại** hằng ngày / hằng tuần / hằng tháng, có thể cách nhau nhiều ngày/tuần/tháng, kết thúc **sau số buổi** (tối đa 500) hoặc **đến ngày** (tối đa 2 năm). Lặp theo tháng từ ngày 31 sẽ rơi vào ngày cuối tháng ở tháng ngắn hơn.
+- Có thể **huỷ** hoặc **dời** riêng một buổi của chuỗi lặp; các buổi khác giữ nguyên. Đổi giờ hoặc cách lặp của cả chuỗi sẽ xoá các thay đổi riêng từng buổi và các trả lời từ hôm nay trở đi.
+- Trả lời **Tham dự / Có thể / Không tham dự** theo từng buổi. Buổi có **giới hạn người** và đã đủ thì nút **Tham dự** bị khoá. Buổi đã kết thúc không trả lời được.
+- Nhận **Tham dự** khi đã có buổi khác cũng **Tham dự** trùng giờ: vẫn lưu, hệ thống hiện cảnh báo "Trùng giờ với: …".
+- **Nhắc lịch**: người trả lời Tham dự hoặc Có thể nhận thông báo trước giờ bắt đầu theo thời gian đã chọn.
+- **Điểm danh** từ 30 phút trước giờ bắt đầu, chỉ người quản lý sự kiện.
+- Nhóm bị xoá thì mọi sự kiện của nhóm bị huỷ. Rời nhóm thì các trả lời tham dự và lời mời từ lúc rời bị gỡ.
+
+## 3. Hướng dẫn sử dụng
+### 3.1. Xem lịch và trả lời tham dự
+1. Chọn ngày trên lịch tháng; khung bên phải liệt kê sự kiện trong ngày.
+2. Bấm **Tham dự**, **Có thể** hoặc **Không tham dự** ở sự kiện đó.
+
+### 3.2. Tạo sự kiện (chủ nhóm, quản trị nhóm, ADMIN/HR)
+1. Bấm **+ Tạo sự kiện** ở thanh trên cùng.
+2. Nhập **Tiêu đề**, chọn **Loại**, **Ai tham gia**, **Nhóm tổ chức** (và **Người được mời** nếu chọn "Chỉ người được mời").
+3. Chọn **Thời gian**, **Lặp lại** (nếu có), **Địa điểm**, **Link họp online**, **Giới hạn người tham dự**, **Nhắc lịch** → **Tạo sự kiện**.
+
+### 3.3. Xem chi tiết, sửa, huỷ, dời buổi, điểm danh
+Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; người quản lý có **Sửa sự kiện**, **Dời buổi này**, **Huỷ buổi này**, **Huỷ sự kiện** và ô **Có mặt** để điểm danh.
+
+## 4. Trạng thái và thông báo thường gặp
+| Tình huống | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| "Buổi này đã đủ N người tham dự" | Hết chỗ | Chọn Có thể hoặc nhờ người quản lý tăng giới hạn |
+| "Trùng giờ với: …" | Bạn đã nhận tham dự buổi khác cùng giờ | Đổi trả lời ở một trong hai buổi nếu cần |
+| "Chỉ chủ nhóm hoặc quản trị nhóm được tạo sự kiện của nhóm" | Không đủ vai trò trong nhóm | Nhờ chủ nhóm tạo hoặc cấp quyền quản trị nhóm |
+| "Cần quyền quản lý sự kiện toàn công ty" | Tạo sự kiện toàn công ty khi không phải ADMIN/HR | Nhờ HR tạo |
+| "Chỉ điểm danh được từ 30 phút trước giờ bắt đầu" | Điểm danh quá sớm | Đợi gần giờ bắt đầu |
+
+## 5. API liên quan
+| Hành động trên giao diện | Endpoint |
+|---|---|
+| Lịch tháng | `GET /api/events/tenants/{tenantId}/calendar?from=&to=` |
+| Tạo / sửa / huỷ sự kiện | `POST .../events`, `PUT` / `DELETE .../events/{eventId}` |
+| Chi tiết | `GET .../events/{eventId}` |
+| Dời / huỷ một buổi | `PUT .../events/{eventId}/occurrences` |
+| Trả lời tham dự | `PUT .../events/{eventId}/rsvp` |
+| Danh sách trả lời / điểm danh | `GET .../events/{eventId}/attendees?occurrence=`, `PUT .../events/{eventId}/attendance` |
+| Nhóm mình quản lý (để tạo sự kiện) | `GET /api/groups/tenants/{tenantId}/groups/mine`, `GET .../groups/{groupId}/membership` |
+
+## 6. Giới hạn đã biết
+- Sự kiện kéo dài nhiều ngày chỉ hiện ở ô ngày bắt đầu trên lịch tháng.
+- Chưa có lịch dạng tuần/giờ, chưa xem lịch riêng của một nhóm trên trang Nhóm (API `GET .../groups/{groupId}/calendar` đã có).
+- Chỉ điểm danh được người đã trả lời; chưa thêm người có mặt mà không trả lời trước.
+- Chưa có gợi ý sự kiện/người cùng tham dự từ đồ thị (EVT-09).
+
+## 7. Nhật ký thay đổi
+| Ngày | Thay đổi | PR |
+|---|---|---|
+| 2026-10-25 | Tạo trang Lịch sự kiện: lịch tháng, trả lời tham dự, lặp lại, dời/huỷ buổi, nhắc lịch, điểm danh | — |

@@ -24,6 +24,7 @@ import { GraphHealthPage } from './pages/GraphHealthPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { CompanyDocumentsPage } from './pages/CompanyDocumentsPage';
 import { GroupsPage } from './pages/GroupsPage';
+import { EventsPage } from './pages/EventsPage';
 import { RosterPage } from './pages/RosterPage';
 import { TeamPage } from './pages/TeamPage';
 import { MyPunchPage } from './pages/MyPunchPage';
@@ -81,6 +82,7 @@ export default function App() {
 					<Route path="/team" element={<RequirePermission permission={[PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]}><TeamPage /></RequirePermission>} />
 					<Route path="/roster" element={<RequirePermission permission={PERMISSIONS.ROSTER_READ}><RosterPage /></RequirePermission>} />
 					<Route path="/groups" element={<RequirePermission permission={PERMISSIONS.GROUP_READ}><GroupsPage /></RequirePermission>} />
+					<Route path="/events" element={<RequirePermission permission={PERMISSIONS.EVENT_READ}><EventsPage /></RequirePermission>} />
 					<Route path="/documents" element={<RequirePermission permission={PERMISSIONS.DOCUMENT_READ}><CompanyDocumentsPage /></RequirePermission>} />
 					<Route path="/policy" element={<RequirePermission permission={PERMISSIONS.POLICY_READ}><PolicyPage /></RequirePermission>} />
 					<Route path="/admin/graph" element={<RequirePermission permission={PERMISSIONS.GRAPH_RECONCILE}><GraphHealthPage /></RequirePermission>} />
