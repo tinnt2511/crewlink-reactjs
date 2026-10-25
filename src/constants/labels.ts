@@ -17,6 +17,15 @@ export const requestKindLabel = make({
 	EARLY: 'Về sớm có đơn', EXPLANATION: 'Giải trình quên chấm công',
 });
 
+/** Đầu vào của dòng lương lấy từ hồ sơ lương / tham số pháp lý trong cây nguồn gốc ("Vì sao?"). */
+export const lineageInputLabel = make({
+	luong_cb: 'Lương cơ bản', phu_cap: 'Phụ cấp', tl_bhxh_nv: 'Tỷ lệ BHXH người lao động', tl_bhxh_dn: 'Tỷ lệ BHXH doanh nghiệp', THUE_LUY_TIEN: 'Biểu thuế lũy tiến',
+});
+/** Mã tham số pháp lý (catalog) → tên hiển thị. */
+export const legalParameterLabel = make({
+	SOCIAL_INSURANCE_EMPLOYEE_RATE: 'Tỷ lệ BHXH người lao động', SOCIAL_INSURANCE_EMPLOYER_RATE: 'Tỷ lệ BHXH doanh nghiệp', PERSONAL_INCOME_TAX_BRACKET: 'Bậc thuế thu nhập cá nhân',
+});
+
 export const fileKindLabel = make({ AVATAR: 'Ảnh đại diện', DOCUMENT: 'Tài liệu', CONTRACT: 'Hợp đồng', MEDIA_IMAGE: 'Hình ảnh', MEDIA_VIDEO: 'Video' });
 
 export const auditActionLabel = make({

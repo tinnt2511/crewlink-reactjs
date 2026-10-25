@@ -31,8 +31,8 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 
 ### 3.2. Xem nguồn gốc một dòng lương ("Vì sao?")
 1. Mở một kỳ trong danh sách, bấm **Vì sao?** ở dòng cần hỏi.
-2. Ngăn bên phải hiện cây: **Công thức** (phiên bản), **Bảng công tháng đã chốt**, các **Công ngày** và bên dưới là **Log chấm công**, **Đơn đã duyệt**, **Lịch phân ca** của ngày đó. Bấm mũi tên để mở/thu từng nhánh.
-3. Dòng chỉ dùng lương cơ bản hoặc phụ cấp chỉ có nhánh công thức.
+2. Ngăn bên phải hiện cây: **Công thức** (phiên bản), **Hồ sơ lương** hiệu lực cuối kỳ (cho lương cơ bản, phụ cấp), **Tham số pháp lý** đã áp dụng (tỷ lệ BHXH, biểu thuế, kèm ngày hiệu lực), **Bảng công tháng đã chốt**, các **Công ngày** và bên dưới là **Log chấm công**, **Đơn đã duyệt**, **Lịch phân ca** của ngày đó. Bấm mũi tên để mở/thu từng nhánh.
+3. Dòng chỉ dùng lương cơ bản/phụ cấp/tỷ lệ pháp lý chỉ có nhánh công thức và nhánh hồ sơ lương/tham số pháp lý tương ứng. Ngày công có ghi "suy ra" nghĩa là nguồn được dựng lại từ dữ liệu hiện có vì tháng đó chốt trước khi hệ thống ghi nhận nguồn lúc tính công. Ngăn chỉ hiện khóa tham chiếu và ngày hiệu lực, không hiện số tiền của hồ sơ lương.
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
@@ -66,3 +66,4 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Mặc định tải phiếu theo công ty của người đăng nhập; người có `PAYROLL_READ` có thêm bộ lọc Công ty và Nhân viên; thêm endpoint `/employees/{employeeId}/payslips` | — |
 | 2026-10-20 | Thêm nút **Vì sao?** ở từng dòng phiếu lương (cây nguồn gốc: công thức, bảng công đã chốt, ngày công, log, đơn) | [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |
+| 2026-10-25 | Ngăn **Vì sao?** thêm nhánh **Hồ sơ lương** và **Tham số pháp lý** (BHXH, thuế), đánh dấu ngày công "suy ra" | — |
