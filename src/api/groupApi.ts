@@ -13,6 +13,8 @@ export interface GroupInput { name: string; description?: string; type: GroupTyp
 export interface GroupUpdate { name?: string; description?: string; visibility?: GroupVisibility }
 /** Quan hệ của tài khoản đang đăng nhập với nhóm: `role` null nếu chưa vào nhóm. */
 export interface MyMembership { role: GroupRole | null; pendingRequestId: string | null }
+/** Một nút của cây nhóm; `parentId` null nếu là gốc. */
+export interface GroupTreeNode { id: string; name: string; type: GroupType; visibility: GroupVisibility; parentId: string | null; memberCount: number }
 /** `joined = false`: nhóm riêng tư, yêu cầu `requestId` đang chờ duyệt. */
 export interface JoinResult { joined: boolean; requestId: string | null }
 
@@ -21,6 +23,9 @@ const base = (t: string) => `/groups/tenants/${t}/groups`;
 export const groupApi = {
 	list: async (t: string, q?: string) => (await httpClient.get<Group[]>(base(t), { params: { q: q || undefined } })).data,
 	mine: async (t: string) => (await httpClient.get<Group[]>(`${base(t)}/mine`)).data,
+	tree: async (t: string) => (await httpClient.get<GroupTreeNode[]>(`${base(t)}/tree`)).data,
+	/** `parentId = null`: đưa nhóm lên gốc. */
+	move: async (t: string, id: string, parentId: string | null) => (await httpClient.put<Group>(`${base(t)}/${id}/parent`, { parentId })).data,
 	create: async (t: string, body: GroupInput) => (await httpClient.post<Group>(base(t), body)).data,
 	update: async (t: string, id: string, body: GroupUpdate) => (await httpClient.put<Group>(`${base(t)}/${id}`, body)).data,
 	remove: async (t: string, id: string) => { await httpClient.delete(`${base(t)}/${id}`); },

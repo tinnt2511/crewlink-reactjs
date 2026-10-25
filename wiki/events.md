@@ -5,8 +5,8 @@
 | **Đường dẫn** | `/events` |
 | **Menu** | Nhân sự & điều động › Lịch sự kiện |
 | **Quyền cần có** | `EVENT_READ` (xem lịch, trả lời tham dự, quản lý sự kiện của nhóm mình phụ trách — mọi vai trò); `EVENT_COMPANY_MANAGE` (sự kiện toàn công ty: ADMIN, HR) |
-| **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts` |
-| **Backend** | Module `events` — `src/main/java/vn/crewlink/events/README.md` |
+| **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/EventSuggestions.tsx`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts`, `src/api/socialApi.ts` |
+| **Backend** | Module `events` — `src/main/java/vn/crewlink/events/README.md`; gợi ý ở module `graph` (mục 2h) |
 
 ## 1. Mục đích
 Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy lịch của các nhóm mình tham gia, các sự kiện mình được mời và sự kiện toàn công ty; trả lời tham dự từng buổi và nhận nhắc lịch.
@@ -22,6 +22,8 @@ Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy l�
 - **Nhắc lịch**: người trả lời Tham dự hoặc Có thể nhận thông báo trước giờ bắt đầu theo thời gian đã chọn.
 - **Điểm danh** từ 30 phút trước giờ bắt đầu, chỉ người quản lý sự kiện.
 - Nhóm bị xoá thì mọi sự kiện của nhóm bị huỷ. Rời nhóm thì các trả lời tham dự và lời mời từ lúc rời bị gỡ.
+- **Gợi ý cho bạn**: các sự kiện trong 30 ngày tới mà bạn **xem được** nhưng chưa trả lời, sự kiện có nhiều người quen (cùng đơn vị, cùng nhóm, hay cùng tham dự) nhận tham dự xếp trước. Sự kiện bạn đã trả lời buổi gần nhất không được gợi ý.
+- **Hay cùng tham dự với bạn**: những người cùng nhận tham dự nhiều sự kiện (chưa huỷ) với bạn nhất.
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem lịch và trả lời tham dự
@@ -32,6 +34,9 @@ Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy l�
 1. Bấm **+ Tạo sự kiện** ở thanh trên cùng.
 2. Nhập **Tiêu đề**, chọn **Loại**, **Ai tham gia**, **Nhóm tổ chức** (và **Người được mời** nếu chọn "Chỉ người được mời").
 3. Chọn **Thời gian**, **Lặp lại** (nếu có), **Địa điểm**, **Link họp online**, **Giới hạn người tham dự**, **Nhắc lịch** → **Tạo sự kiện**.
+
+### 3.2b. Gợi ý cho bạn
+Ở cột bên phải, dưới danh sách trong ngày, khung **Gợi ý cho bạn** liệt kê tối đa 5 buổi kèm lý do. Bấm **Tham dự** để nhận luôn, hoặc **Xem trên lịch** để chuyển lịch tới ngày đó. Khung **Hay cùng tham dự với bạn** hiện tên và số sự kiện chung.
 
 ### 3.3. Xem chi tiết, sửa, huỷ, dời buổi, điểm danh
 Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; người quản lý có **Sửa sự kiện**, **Dời buổi này**, **Huỷ buổi này**, **Huỷ sự kiện** và ô **Có mặt** để điểm danh.
@@ -54,15 +59,18 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 | Dời / huỷ một buổi | `PUT .../events/{eventId}/occurrences` |
 | Trả lời tham dự | `PUT .../events/{eventId}/rsvp` |
 | Danh sách trả lời / điểm danh | `GET .../events/{eventId}/attendees?occurrence=`, `PUT .../events/{eventId}/attendance` |
+| Gợi ý sự kiện / người hay cùng tham dự | `GET /api/graph/tenants/{tenantId}/me/event-suggestions?limit=5`, `GET .../me/co-attendees?limit=8` |
 | Nhóm mình quản lý (để tạo sự kiện) | `GET /api/groups/tenants/{tenantId}/groups/mine`, `GET .../groups/{groupId}/membership` |
 
 ## 6. Giới hạn đã biết
 - Sự kiện kéo dài nhiều ngày chỉ hiện ở ô ngày bắt đầu trên lịch tháng.
 - Chưa có lịch dạng tuần/giờ, chưa xem lịch riêng của một nhóm trên trang Nhóm (API `GET .../groups/{groupId}/calendar` đã có).
 - Chỉ điểm danh được người đã trả lời; chưa thêm người có mặt mà không trả lời trước.
-- Chưa có gợi ý sự kiện/người cùng tham dự từ đồ thị (EVT-09).
+- Gợi ý và "Hay cùng tham dự" cập nhật sau vài giây (đồng bộ đồ thị chạy nền). Neo4j không chạy thì gợi ý chỉ xếp theo giờ và khung người cùng tham dự để trống.
+- "Hay cùng tham dự" tính theo số sự kiện (cả chuỗi lặp tính là một), gồm cả buổi sắp tới đã nhận tham dự.
 
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-25 | Tạo trang Lịch sự kiện: lịch tháng, trả lời tham dự, lặp lại, dời/huỷ buổi, nhắc lịch, điểm danh | — |
+| 2026-10-25 | Gợi ý sự kiện theo người quen và danh sách người hay cùng tham dự (Neo4j) | — |

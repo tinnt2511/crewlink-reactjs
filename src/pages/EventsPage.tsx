@@ -14,6 +14,7 @@ import { useOperationOptions } from '../hooks/useOperationOptions';
 import { COLORS } from '../theme/colors';
 import { EventDetailDrawer } from './EventDetailDrawer';
 import { EventFormModal } from './EventFormModal';
+import { EventSuggestions } from './EventSuggestions';
 import { AUDIENCE, EVENT_TYPE, RSVP, fmtTime } from './eventLabels';
 
 const dayKey = (d: Dayjs | string) => dayjs(d).format('YYYY-MM-DD');
@@ -71,14 +72,16 @@ export function EventsPage() {
 			message.success(`Đã trả lời: ${RSVP[status].label}`);
 			if (result.conflicts.length)
 				message.warning(`Trùng giờ với: ${result.conflicts.map(c => `${c.title} (${fmtTime(c.startAt)})`).join(', ')}`, 6);
-			await Promise.all([client.invalidateQueries({ queryKey: ['event-calendar'] }), client.invalidateQueries({ queryKey: ['event-attendees'] })]);
+			await Promise.all([client.invalidateQueries({ queryKey: ['event-calendar'] }), client.invalidateQueries({ queryKey: ['event-attendees'] }),
+				client.invalidateQueries({ queryKey: ['event-suggestions'] }), client.invalidateQueries({ queryKey: ['co-attendees'] })]);
 		} catch (e) { message.error(getApiErrorMessage(e)); } finally { setBusy(false); }
 	}
 
 	async function saved() {
 		setEditing(undefined);
 		setOpened(undefined);
-		await Promise.all([client.invalidateQueries({ queryKey: ['event-calendar'] }), client.invalidateQueries({ queryKey: ['event'] })]);
+		await Promise.all([client.invalidateQueries({ queryKey: ['event-calendar'] }), client.invalidateQueries({ queryKey: ['event'] }),
+			client.invalidateQueries({ queryKey: ['event-suggestions'] })]);
 	}
 
 	return <>
@@ -103,7 +106,7 @@ export function EventsPage() {
 						}} />
 				</OperationCard>
 			</div>
-			<div style={{ flex: '0 1 380px', minWidth: 300 }}>
+			<Flex vertical gap={16} style={{ flex: '0 1 380px', minWidth: 300 }}>
 				<OperationCard title={`Ngày ${selectedDate.format('DD/MM/YYYY')}`}>
 					{calendar.isLoading && <div className="loading-line">Đang tải lịch…</div>}
 					{!calendar.isLoading && !dayItems.length && <Empty description="Không có sự kiện trong ngày này" />}
@@ -143,7 +146,8 @@ export function EventsPage() {
 						})}
 					</Space>
 				</OperationCard>
-			</div>
+				{tenantId && <EventSuggestions tenantId={tenantId} onOpen={startAt => setSelectedDate(dayjs(startAt))} />}
+			</Flex>
 		</Flex>
 
 		{tenantId && <EventDetailDrawer tenantId={tenantId} occurrence={opened} onClose={() => setOpened(undefined)}
