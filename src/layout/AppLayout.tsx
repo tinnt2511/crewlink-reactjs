@@ -1,18 +1,33 @@
 import {
 	ApartmentOutlined,
+	ApiOutlined,
+	AuditOutlined,
+	BankOutlined,
+	BarChartOutlined,
 	BellOutlined,
+	BookOutlined,
+	CalendarOutlined,
+	CarryOutOutlined,
+	ClockCircleOutlined,
+	ClusterOutlined,
 	DashboardOutlined,
+	DatabaseOutlined,
+	DollarOutlined,
+	EnvironmentOutlined,
+	FileTextOutlined,
+	FolderOpenOutlined,
+	HistoryOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
 	MessageOutlined,
-	BookOutlined,
-	CalendarOutlined,
 	SafetyCertificateOutlined,
-	FolderOpenOutlined,
+	ScheduleOutlined,
+	SettingOutlined,
 	ShopOutlined,
 	SwapOutlined,
 	TeamOutlined,
 	UserOutlined,
+	WalletOutlined,
 } from '@ant-design/icons';
 import {
 	Avatar,
@@ -29,7 +44,7 @@ import {
 } from 'antd';
 
 import type { MenuProps } from 'antd';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
@@ -63,16 +78,78 @@ function AppLayoutInner() {
 	const [companyId, setCompanyId] = useCompanyState();
 	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
-	const menuItems = useMemo(
-		() => [
+	const menuItems = useMemo<MenuProps['items']>(() => {
+		const leaf = (to: string, icon: ReactNode, label: ReactNode, perms?: string[]) => ({ key: to, icon, label: <Link to={to}>{label}</Link>, perms });
+		const groups = [
 			{
-				key: '/',
-				icon: <DashboardOutlined style={{ fontSize: 16 }} />,
-				label: <Link to="/">Tổng quan</Link>,
+				key: 'g-org', icon: <ApartmentOutlined />, label: 'Tổ chức',
+				children: [
+					leaf('/organizations/tenants', <BankOutlined />, 'Công ty & pháp nhân', [PERMISSIONS.ORG_UNIT_READ]),
+					leaf('/organizations/structure', <ClusterOutlined />, 'Cơ cấu tổ chức', [PERMISSIONS.ORG_UNIT_READ]),
+					leaf('/organizations/worksites', <ShopOutlined />, 'Địa điểm & công trình', [PERMISSIONS.WORKSITE_READ]),
+				],
 			},
 			{
+				key: 'g-hr', icon: <IdcardOutlined />, label: 'Nhân sự',
+				children: [
+					leaf('/employees', <UserOutlined />, 'Hồ sơ nhân viên', [PERMISSIONS.EMPLOYEE_READ]),
+					leaf('/employees/positions', <IdcardOutlined />, 'Vị trí & cấp bậc', [PERMISSIONS.EMPLOYEE_READ]),
+					leaf('/employees/reassign', <SwapOutlined />, 'Điều động', [PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE]),
+					leaf('/contracts', <FileTextOutlined />, 'Hợp đồng', [PERMISSIONS.CONTRACT_READ]),
+					leaf('/documents', <FolderOpenOutlined />, 'Hồ sơ công ty', [PERMISSIONS.DOCUMENT_READ]),
+					leaf('/policy', <SafetyCertificateOutlined />, 'Chính sách', [PERMISSIONS.POLICY_READ]),
+				],
+			},
+			{
+				key: 'g-team', icon: <TeamOutlined />, label: 'Đội nhóm',
+				children: [
+					leaf('/team', <UserOutlined />, 'Đội của tôi', [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]),
+					leaf('/groups', <TeamOutlined />, 'Nhóm', [PERMISSIONS.GROUP_READ]),
+					leaf('/events', <CalendarOutlined />, 'Lịch sự kiện', [PERMISSIONS.EVENT_READ]),
+				],
+			},
+			{
+				key: 'g-time', icon: <ClockCircleOutlined />, label: 'Chấm công & phép',
+				children: [
+					leaf('/attendance', <ClockCircleOutlined />, 'Chấm công', [PERMISSIONS.ATTENDANCE_READ]),
+					leaf('/punch', <EnvironmentOutlined />, 'Chấm công của tôi', [PERMISSIONS.ATTENDANCE_PUNCH]),
+					leaf('/roster', <ScheduleOutlined />, 'Lịch ca & đổi ca', [PERMISSIONS.ROSTER_READ]),
+					leaf('/leave', <CarryOutOutlined />, 'Phép & đơn từ', [PERMISSIONS.LEAVE_READ]),
+					leaf('/workflow', <AuditOutlined />, 'Phê duyệt', [PERMISSIONS.WORKFLOW_READ]),
+				],
+			},
+			{
+				key: 'g-pay', icon: <WalletOutlined />, label: 'Lương & báo cáo',
+				children: [
+					leaf('/payroll', <WalletOutlined />, 'Bảng lương', [PERMISSIONS.PAYROLL_READ]),
+					leaf('/payslips', <FileTextOutlined />, 'Phiếu lương của tôi', [PERMISSIONS.PAYSLIP_VIEW]),
+					leaf('/salary', <DollarOutlined />, 'Mức lương', [PERMISSIONS.SALARY_READ]),
+					leaf('/reports', <BarChartOutlined />, 'Báo cáo', [PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT]),
+				],
+			},
+			{
+				key: 'g-sys', icon: <SettingOutlined />, label: 'Hệ thống',
+				children: [
+					leaf('/iam/admin', <SafetyCertificateOutlined />, 'Tài khoản & phân quyền', [PERMISSIONS.IAM_ADMIN]),
+					leaf('/catalog', <DatabaseOutlined />, 'Danh mục & pháp lý', [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE]),
+					leaf('/integrations', <ApiOutlined />, 'Tích hợp', [PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE]),
+					leaf('/files', <FolderOpenOutlined />, 'Kho tệp', [PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE]),
+					leaf('/audit', <HistoryOutlined />, 'Nhật ký thay đổi', [PERMISSIONS.AUDIT_READ]),
+					leaf('/admin/graph', <ClusterOutlined />, 'Sức khỏe đồ thị', [PERMISSIONS.GRAPH_RECONCILE]),
+				],
+			},
+		];
+		const visibleGroups = groups
+			.map(({ children, ...group }) => ({
+				...group,
+				children: children.filter(({ perms }) => perms?.some(hasPermission)).map(({ perms: _perms, ...item }) => item),
+			}))
+			.filter((group) => group.children.length > 0);
+		return [
+			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/">Tổng quan</Link> },
+			{
 				key: '/chat',
-				icon: <MessageOutlined style={{ fontSize: 16 }} />,
+				icon: <MessageOutlined />,
 				label: (
 					<Link to="/chat" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 						Tin nhắn
@@ -80,97 +157,19 @@ function AppLayoutInner() {
 					</Link>
 				),
 			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>TỔ CHỨC & VẬN HÀNH</span>,
-				children: [
-					{ key: '/organizations/tenants', icon: <ApartmentOutlined />, label: <Link to="/organizations/tenants">Công ty & Pháp nhân</Link> },
-					{
-						key: '/organizations/structure',
-						icon: <ApartmentOutlined style={{ fontSize: 16 }} />,
-						label: <Link to="/organizations/structure">Cơ cấu Tổ chức</Link>,
-					},
-					{
-						key: '/organizations/worksites',
-						icon: <ShopOutlined style={{ fontSize: 16 }} />,
-						label: <Link to="/organizations/worksites">Địa điểm & Công trình</Link>,
-					},
-				],
-			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>NHÂN SỰ & ĐIỀU ĐỘNG</span>,
-				children: [
-					{ key: '/employees', icon: <IdcardOutlined />, label: <Link to="/employees">Hồ sơ Nhân viên</Link> },
-					{ key: '/employees/positions', icon: <IdcardOutlined />, label: <Link to="/employees/positions">Vị trí & Cấp bậc</Link> },
-					{ key: '/employees/reassign', icon: <SwapOutlined />, label: <Link to="/employees/reassign">Điều động Công tác</Link> },
-					{ key: '/team', icon: <IdcardOutlined />, label: <Link to="/team">Đội của tôi</Link> },
-					{ key: '/groups', icon: <TeamOutlined />, label: <Link to="/groups">Nhóm</Link> },
-					{ key: '/events', icon: <CalendarOutlined />, label: <Link to="/events">Lịch sự kiện</Link> },
-					{ key: '/contracts', icon: <IdcardOutlined />, label: <Link to="/contracts">Hợp đồng</Link> },
-					{ key: '/documents', icon: <FolderOpenOutlined />, label: <Link to="/documents">Hồ sơ công ty</Link> },
-					{ key: '/policy', icon: <SafetyCertificateOutlined />, label: <Link to="/policy">Chính sách</Link> },
-				],
-			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>CHẤM CÔNG & NGHỈ PHÉP</span>,
-				children: [
-					{ key: '/attendance', icon: <DashboardOutlined />, label: <Link to="/attendance">Chấm công</Link> },
-					{ key: '/punch', icon: <DashboardOutlined />, label: <Link to="/punch">Chấm công của tôi</Link> },
-					{ key: '/roster', icon: <SwapOutlined />, label: <Link to="/roster">Lịch ca & đổi ca</Link> },
-					{ key: '/leave', icon: <SwapOutlined />, label: <Link to="/leave">Phép & đơn từ</Link> },
-					{ key: '/workflow', icon: <SafetyCertificateOutlined />, label: <Link to="/workflow">Phê duyệt</Link> },
-				],
-			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>LƯƠNG & BÁO CÁO</span>,
-				children: [
-					{ key: '/payroll', icon: <IdcardOutlined />, label: <Link to="/payroll">Bảng lương</Link> },
-					{ key: '/payslips', icon: <IdcardOutlined />, label: <Link to="/payslips">Phiếu lương của tôi</Link> },
-					{ key: '/salary', icon: <IdcardOutlined />, label: <Link to="/salary">Mức lương</Link> },
-					{ key: '/reports', icon: <DashboardOutlined />, label: <Link to="/reports">Báo cáo</Link> },
-				],
-			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>HỆ THỐNG</span>,
-				children: [
-					{ key: '/integrations', icon: <SwapOutlined />, label: <Link to="/integrations">Tích hợp</Link> },
-					{ key: '/files', icon: <IdcardOutlined />, label: <Link to="/files">Kho tệp</Link> },
-					{ key: '/catalog', icon: <ApartmentOutlined />, label: <Link to="/catalog">Danh mục & pháp lý</Link> },
-					{ key: '/iam/admin', icon: <SafetyCertificateOutlined />, label: <Link to="/iam/admin">Tài khoản & phân quyền</Link> },
-					{ key: '/audit', icon: <SafetyCertificateOutlined />, label: <Link to="/audit">Nhật ký thay đổi</Link> },
-					{ key: '/admin/graph', icon: <ApartmentOutlined />, label: <Link to="/admin/graph">Sức khỏe đồ thị</Link> },
-				],
-			},
-			{
-				type: 'group' as const,
-				label: <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em' }}>TRỢ GIÚP</span>,
-				children: [
-					{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Wiki</Link> },
-				],
-			},
-		].map(item => item.children ? { ...item, children: item.children.filter(child => {
-			const permissions: Record<string, string[]> = {
-				'/organizations/tenants': [PERMISSIONS.ORG_UNIT_READ], '/organizations/structure': [PERMISSIONS.ORG_UNIT_READ],
-				'/organizations/worksites': [PERMISSIONS.WORKSITE_READ], '/employees': [PERMISSIONS.EMPLOYEE_READ],
-				'/employees/positions': [PERMISSIONS.EMPLOYEE_READ], '/employees/reassign': [PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
-				'/contracts': [PERMISSIONS.CONTRACT_READ], '/attendance': [PERMISSIONS.ATTENDANCE_READ], '/leave': [PERMISSIONS.LEAVE_READ],
-				'/workflow': [PERMISSIONS.WORKFLOW_READ], '/integrations': [PERMISSIONS.INTEGRATION_INGEST, PERMISSIONS.INTEGRATION_EXPORT, PERMISSIONS.INTEGRATION_MANAGE],
-				'/files': [PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE], '/audit': [PERMISSIONS.AUDIT_READ],
-				'/catalog': [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE],
-				'/salary': [PERMISSIONS.SALARY_READ], '/payroll': [PERMISSIONS.PAYROLL_READ], '/payslips': [PERMISSIONS.PAYSLIP_VIEW], '/reports': [PERMISSIONS.EMPLOYEE_REPORT, PERMISSIONS.PAYROLL_REPORT], '/iam/admin': [PERMISSIONS.IAM_ADMIN],
-				'/settings': [PERMISSIONS.ORG_UNIT_READ, PERMISSIONS.ORG_UNIT_WRITE, PERMISSIONS.EMPLOYEE_ASSIGNMENT_WRITE],
-				'/team': [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY], '/punch': [PERMISSIONS.ATTENDANCE_PUNCH], '/roster': [PERMISSIONS.ROSTER_READ], '/policy': [PERMISSIONS.POLICY_READ], '/documents': [PERMISSIONS.DOCUMENT_READ], '/groups': [PERMISSIONS.GROUP_READ], '/events': [PERMISSIONS.EVENT_READ], '/admin/graph': [PERMISSIONS.GRAPH_RECONCILE],
-			};
+			...visibleGroups,
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
-			if (child.key === '/wiki') return true;
-			return permissions[child.key]?.some(hasPermission);
-		}) } : item).filter(item => !item.children || item.children.length > 0),
-		[hasPermission, chatUnread],
-	);
+			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Hướng dẫn (Wiki)</Link> },
+		];
+	}, [hasPermission, chatUnread]);
+
+	// Chỉ mở nhóm chứa trang hiện tại; người dùng có thể mở/đóng nhóm khác.
+	const activeGroup = useMemo(() => {
+		const group = (menuItems ?? []).find((item) => item && 'children' in item && item.children?.some((c) => c && c.key === location.pathname));
+		return group?.key ? String(group.key) : undefined;
+	}, [menuItems, location.pathname]);
+	const [openKeys, setOpenKeys] = useState<string[]>([]);
+	useEffect(() => { if (activeGroup) setOpenKeys([activeGroup]); }, [activeGroup]);
 
 	async function handleLogout() {
 		// Gỡ token trước khi xoá phiên: tài khoản vừa thoát không còn nhận thông báo trên trình duyệt này.
@@ -325,6 +324,8 @@ function AppLayoutInner() {
 					<Menu
 						mode="inline"
 						selectedKeys={[location.pathname]}
+						openKeys={collapsed ? undefined : openKeys}
+						onOpenChange={(keys) => setOpenKeys(keys.slice(-1))}
 						items={menuItems}
 						onClick={({ key }) => navigate(key)}
 						style={{
