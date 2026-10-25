@@ -1,6 +1,7 @@
 import { getApiErrorMessage } from '../api/errors';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, Card, Flex, Form, Input, Modal, Popconfirm, Select, Table, Tabs, Tag, Typography } from 'antd';
+import { App, Button, Card, Dropdown, Flex, Form, Input, Modal, Select, Table, Tabs, Tag, Typography } from 'antd';
+import { MoreOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
 import { useAuth } from '../auth/AuthContext';
@@ -19,7 +20,7 @@ function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
 	createOpen: boolean;
 	onCloseCreate: () => void;
 }) {
-	const client = useQueryClient(); const { message } = App.useApp();
+	const client = useQueryClient(); const { message, modal } = App.useApp();
 	const { hasPermission } = useAuth();
 	// IAM độc lập với employee; chỉ tải danh sách chọn/nhãn khi có quyền xem nhân viên.
 	const employees = useQuery({ queryKey: ['iam-employee-options'], queryFn: () => employeeApi.listEmployees(), enabled: hasPermission(PERMISSIONS.EMPLOYEE_READ), staleTime: 5 * 60_000 });
@@ -27,8 +28,10 @@ function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
 	const users = useQuery({ queryKey: ['iam-admin-users'], queryFn: iamAdminApi.users });
 	const [rolesOf, setRolesOf] = useState<AdminUser | null>(null);
 	const [linkingUser, setLinkingUser] = useState<AdminUser | null>(null);
+	const [passwordUser, setPasswordUser] = useState<AdminUser | null>(null);
 	const [createForm] = Form.useForm<CreateAccountValues>();
 	const [linkForm] = Form.useForm<{ employeeId: string }>();
+	const [passwordForm] = Form.useForm<{ password: string; confirmPassword: string }>();
 	const createUser = useMutation({
 		mutationFn: (values: CreateAccountValues) => iamAdminApi.createUser({
 			phone: values.phone.trim(),
@@ -53,6 +56,11 @@ function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
 		mutationFn: iamAdminApi.unlinkEmployee,
 		onSuccess: () => { client.invalidateQueries({ queryKey: ['iam-admin-users'] }); message.success('Đã gỡ liên kết nhân viên'); },
 		onError: error => message.error(getApiErrorMessage(error, 'Không thể gỡ liên kết nhân viên.')),
+	});
+	const updatePassword = useMutation({
+		mutationFn: ({ id, password }: { id: string; password: string }) => iamAdminApi.updatePassword(id, password),
+		onSuccess: () => { client.invalidateQueries({ queryKey: ['iam-admin-users'] }); setPasswordUser(null); passwordForm.resetFields(); message.success('Đã cập nhật mật khẩu'); },
+		onError: error => message.error(getApiErrorMessage(error, 'Không thể cập nhật mật khẩu.')),
 	});
 	const linkedEmployeeIds = new Set((users.data ?? []).flatMap(user => user.employeeId ? [user.employeeId] : []));
 	const employeeOptions = (employees.data ?? [])
@@ -127,13 +135,18 @@ function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
 			{ title: 'Nhân viên', dataIndex: 'employeeId', render: (id: string | null) => id
 				? employeeLabels.get(id) ?? <Typography.Text style={{ color: COLORS.text.muted }}>{!hasPermission(PERMISSIONS.EMPLOYEE_READ) ? 'Không có quyền xem hồ sơ' : employees.isLoading ? 'Đang tải…' : 'Không có hồ sơ trong phạm vi xem'}</Typography.Text>
 				: <Typography.Text style={{ color: COLORS.text.muted }}>Chưa liên kết</Typography.Text> },
+			{ title: 'Vai trò', dataIndex: 'roleNames', render: (names: string[]) => names.length
+				? <Flex gap={4} wrap>{names.map(name => <Tag key={name}>{name}</Tag>)}</Flex>
+				: <Typography.Text style={{ color: COLORS.text.muted }}>Chưa gán</Typography.Text> },
 			{ title: 'Trạng thái', dataIndex: 'status', render: v => <Tag color={v === 'ACTIVE' ? 'green' : 'red'}>{statusLabel(v)}</Tag> },
-			{ title: 'Thao tác', render: (_, row) => <Flex gap={8} wrap>
-				<Button onClick={() => setRolesOf(row)}>Vai trò</Button>
-				<Button disabled={!hasPermission(PERMISSIONS.EMPLOYEE_READ) || employees.isLoading || employees.isError} onClick={() => { const isVisible = row.employeeId && employees.data?.some(employee => employee.id === row.employeeId); linkForm.setFieldsValue({ employeeId: isVisible ? row.employeeId! : undefined }); setLinkingUser(row); }}>{row.employeeId ? 'Đổi nhân viên' : 'Liên kết nhân viên'}</Button>
-				{row.employeeId && <Popconfirm title="Gỡ liên kết nhân viên?" description="Tài khoản sẽ không còn gắn với hồ sơ nhân viên này." okText="Gỡ liên kết" cancelText="Hủy" onConfirm={() => unlinkEmployee.mutate(row.id)}><Button danger loading={unlinkEmployee.isPending}>Gỡ liên kết</Button></Popconfirm>}
-				<Popconfirm title={row.status === 'ACTIVE' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'} description={row.status === 'ACTIVE' ? 'Người dùng sẽ không đăng nhập được nữa.' : 'Người dùng có thể đăng nhập lại.'} okText={row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'} cancelText="Hủy" onConfirm={() => status.mutate({ id: row.id, value: row.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' })}><Button danger={row.status === 'ACTIVE'}>{row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</Button></Popconfirm>
-			</Flex> },
+			{ title: 'Thao tác', width: 90, align: 'center', render: (_, row) => <Dropdown trigger={['click']} menu={{ items: [
+				{ key: 'roles', label: 'Quản lý vai trò', onClick: () => setRolesOf(row) },
+				{ key: 'password', label: 'Cập nhật mật khẩu', onClick: () => { passwordForm.resetFields(); setPasswordUser(row); } },
+				{ type: 'divider' },
+				{ key: 'employee', label: row.employeeId ? 'Đổi nhân viên liên kết' : 'Liên kết nhân viên', disabled: !hasPermission(PERMISSIONS.EMPLOYEE_READ) || employees.isLoading || employees.isError, onClick: () => { const isVisible = row.employeeId && employees.data?.some(employee => employee.id === row.employeeId); linkForm.setFieldsValue({ employeeId: isVisible ? row.employeeId! : undefined }); setLinkingUser(row); } },
+				...(row.employeeId ? [{ key: 'unlink', danger: true, label: 'Gỡ liên kết nhân viên', onClick: () => modal.confirm({ title: 'Gỡ liên kết nhân viên?', content: 'Tài khoản sẽ không còn gắn với hồ sơ nhân viên này.', okText: 'Gỡ liên kết', cancelText: 'Hủy', onOk: () => unlinkEmployee.mutateAsync(row.id) }) }] : []),
+				{ key: 'status', danger: row.status === 'ACTIVE', label: row.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Mở khóa tài khoản', onClick: () => modal.confirm({ title: row.status === 'ACTIVE' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?', content: row.status === 'ACTIVE' ? 'Người dùng sẽ không đăng nhập được nữa.' : 'Người dùng có thể đăng nhập lại.', okText: row.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa', cancelText: 'Hủy', onOk: () => status.mutateAsync({ id: row.id, value: row.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' }) }) },
+			] }}><Button aria-label="Thêm thao tác" icon={<MoreOutlined />} /></Dropdown> },
 		]} />
 		<UserRolesModal user={rolesOf} roles={allRoles} onClose={() => setRolesOf(null)} />
 		<Modal title={linkingUser?.employeeId ? 'Đổi nhân viên liên kết' : 'Liên kết nhân viên'} open={!!linkingUser} onCancel={() => { setLinkingUser(null); linkForm.resetFields(); }} onOk={() => linkForm.submit()} okText="Lưu liên kết" cancelText="Hủy" confirmLoading={linkEmployee.isPending} destroyOnHidden>
@@ -142,6 +155,13 @@ function AccountsTab({ allRoles, createOpen, onCloseCreate }: {
 					<Select showSearch optionFilterProp="label" loading={employees.isLoading} disabled={!hasPermission(PERMISSIONS.EMPLOYEE_READ)} placeholder="Chọn theo mã hoặc họ tên" options={employeeOptions} />
 				</Form.Item>
 				<Typography.Text type="secondary">Nhân viên đã liên kết với tài khoản khác không xuất hiện trong danh sách.</Typography.Text>
+			</Form>
+		</Modal>
+		<Modal title={`Cập nhật mật khẩu${passwordUser ? ` · ${passwordUser.phone}` : ''}`} open={!!passwordUser} onCancel={() => { setPasswordUser(null); passwordForm.resetFields(); }} onOk={() => passwordForm.submit()} okText="Cập nhật mật khẩu" cancelText="Hủy" confirmLoading={updatePassword.isPending} destroyOnHidden>
+			<Form form={passwordForm} layout="vertical" onFinish={({ password }) => passwordUser && updatePassword.mutate({ id: passwordUser.id, password })}>
+				<Form.Item name="password" label="Mật khẩu mới" extra="Mật khẩu phải có từ 12 đến 200 ký tự." rules={[{ required: true, whitespace: true, min: 12, max: 200, message: 'Mật khẩu phải có từ 12 đến 200 ký tự' }]}><Input.Password autoComplete="new-password" maxLength={200} /></Form.Item>
+				<Form.Item name="confirmPassword" label="Nhập lại mật khẩu" dependencies={['password']} rules={[{ required: true, message: 'Nhập lại mật khẩu' }, ({ getFieldValue }) => ({ validator(_, value) { return !value || value === getFieldValue('password') ? Promise.resolve() : Promise.reject(new Error('Mật khẩu nhập lại không khớp')); } })]}><Input.Password autoComplete="new-password" maxLength={200} /></Form.Item>
+				<Typography.Text type="secondary">Các phiên đăng nhập hiện tại của tài khoản sẽ bị đăng xuất.</Typography.Text>
 			</Form>
 		</Modal>
 	</>;

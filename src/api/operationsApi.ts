@@ -294,7 +294,7 @@ export const salaryApi = {
 		(await httpClient.post<import('../types/api').SalaryRecordView>(`/salary/tenants/${tenantId}/employees/${employeeId}/history`, body)).data,
 };
 
-export interface AdminUser { id: string; employeeId: string | null; phone: string; status: string }
+export interface AdminUser { id: string; employeeId: string | null; phone: string; status: string; roleNames: string[] }
 export interface AdminEmployeeLink { userId: string; employeeId: string }
 export interface CreateAdminUserRequest { employeeId?: string | null; phone: string; password: string }
 export interface PermissionItem { id: string; code: string; name: string }
@@ -305,6 +305,7 @@ export const iamAdminApi = {
 	users: async () => (await httpClient.get<AdminUser[]>('/iam/admin/users')).data,
 	createUser: async (body: CreateAdminUserRequest) => (await httpClient.post<AdminUser>('/iam/admin/users', body)).data,
 	setStatus: async (id: string, status: string) => (await httpClient.put<AdminUser>(`/iam/admin/users/${id}/status`, { status })).data,
+	updatePassword: async (id: string, password: string) => (await httpClient.put<AdminUser>(`/iam/admin/users/${id}/password`, { password })).data,
 	linkEmployee: async (id: string, employeeId: string) =>
 		(await httpClient.put<AdminEmployeeLink>(`/iam/admin/users/${id}/employee`, { employeeId })).data,
 	unlinkEmployee: async (id: string) => { await httpClient.delete(`/iam/admin/users/${id}/employee`); },
