@@ -20,7 +20,8 @@ export interface EventInput {
 	title: string; description?: string; type: EventType; audience: EventAudience; groupId?: string; startAt: string; endAt: string;
 	location?: string; onlineLink?: string; recurrenceRule?: string; maxAttendees?: number; reminderMinutes?: number; inviteeIds?: string[];
 }
-export interface Attendee { employeeId: string; fullName: string | null; status: RsvpStatus; checkedIn: boolean }
+/** `code`: mã nhân viên (dùng khi xuất danh sách). */
+export interface Attendee { employeeId: string; code: string | null; fullName: string | null; status: RsvpStatus; checkedIn: boolean }
 /** `conflicts`: các buổi khác bạn đã nhận tham dự trùng giờ (chỉ cảnh báo). */
 export interface RsvpResult { status: RsvpStatus; conflicts: Occurrence[] }
 
@@ -29,6 +30,9 @@ const base = (t: string) => `/events/tenants/${t}`;
 export const eventApi = {
 	calendar: async (t: string, from: string, to: string) =>
 		(await httpClient.get<Occurrence[]>(`${base(t)}/calendar`, { params: { from, to } })).data,
+	/** Lịch của một nhóm (chỉ thành viên nhóm xem được). */
+	groupCalendar: async (t: string, groupId: string, from: string, to: string) =>
+		(await httpClient.get<Occurrence[]>(`${base(t)}/groups/${groupId}/calendar`, { params: { from, to } })).data,
 	get: async (t: string, id: string) => (await httpClient.get<CalendarEventDetail>(`${base(t)}/events/${id}`)).data,
 	create: async (t: string, body: EventInput) => (await httpClient.post<CalendarEventDetail>(`${base(t)}/events`, body)).data,
 	update: async (t: string, id: string, body: EventInput) => (await httpClient.put<CalendarEventDetail>(`${base(t)}/events/${id}`, body)).data,

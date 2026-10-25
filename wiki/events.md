@@ -5,7 +5,7 @@
 | **Đường dẫn** | `/events` |
 | **Menu** | Nhân sự & điều động › Lịch sự kiện |
 | **Quyền cần có** | `EVENT_READ` (xem lịch, trả lời tham dự, quản lý sự kiện của nhóm mình phụ trách — mọi vai trò); `EVENT_COMPANY_MANAGE` (sự kiện toàn công ty: ADMIN, HR) |
-| **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/EventSuggestions.tsx`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts`, `src/api/socialApi.ts` |
+| **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/EventSuggestions.tsx`, `src/pages/EventWeekView.tsx`, `src/pages/eventLayout.ts`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts`, `src/api/socialApi.ts` |
 | **Backend** | Module `events` — `src/main/java/vn/crewlink/events/README.md`; gợi ý ở module `graph` (mục 2h) |
 
 ## 1. Mục đích
@@ -20,7 +20,8 @@ Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy l�
 - Trả lời **Tham dự / Có thể / Không tham dự** theo từng buổi. Buổi có **giới hạn người** và đã đủ thì nút **Tham dự** bị khoá. Buổi đã kết thúc không trả lời được.
 - Nhận **Tham dự** khi đã có buổi khác cũng **Tham dự** trùng giờ: vẫn lưu, hệ thống hiện cảnh báo "Trùng giờ với: …".
 - **Nhắc lịch**: người trả lời Tham dự hoặc Có thể nhận thông báo trước giờ bắt đầu theo thời gian đã chọn.
-- **Điểm danh** từ 30 phút trước giờ bắt đầu, chỉ người quản lý sự kiện.
+- **Điểm danh** từ 30 phút trước giờ bắt đầu, chỉ người quản lý sự kiện. Điểm danh được cả **người có mặt mà chưa trả lời trước** (ghi nhận là Tham dự), miễn là người đó thuộc đối tượng của sự kiện.
+- Sự kiện **kéo dài nhiều ngày** hiện ở mọi ngày nó đi qua; từ ngày thứ hai trở đi có dấu ↳.
 - Nhóm bị xoá thì mọi sự kiện của nhóm bị huỷ. Rời nhóm thì các trả lời tham dự và lời mời từ lúc rời bị gỡ.
 - **Gợi ý cho bạn**: các sự kiện trong 30 ngày tới mà bạn **xem được** nhưng chưa trả lời, sự kiện có nhiều người quen (cùng đơn vị, cùng nhóm, hay cùng tham dự) nhận tham dự xếp trước. Sự kiện bạn đã trả lời buổi gần nhất không được gợi ý.
 - **Hay cùng tham dự với bạn**: những người cùng nhận tham dự nhiều sự kiện (chưa huỷ) với bạn nhất.
@@ -29,6 +30,7 @@ Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy l�
 ### 3.1. Xem lịch và trả lời tham dự
 1. Chọn ngày trên lịch tháng; khung bên phải liệt kê sự kiện trong ngày.
 2. Bấm **Tham dự**, **Có thể** hoặc **Không tham dự** ở sự kiện đó.
+3. Chọn **Tuần** ở góc trên lịch để xem dạng lưới giờ thứ Hai → Chủ nhật; dùng **‹ Tuần trước**, **Hôm nay**, **Tuần sau ›** để chuyển tuần. Bấm vào một khối để mở chi tiết, bấm vào cột ngày để xem danh sách ngày đó bên phải.
 
 ### 3.2. Tạo sự kiện (chủ nhóm, quản trị nhóm, ADMIN/HR)
 1. Bấm **+ Tạo sự kiện** ở thanh trên cùng.
@@ -40,6 +42,8 @@ Xem và lên lịch họp, hoạt động, đào tạo. Mỗi người thấy l�
 
 ### 3.3. Xem chi tiết, sửa, huỷ, dời buổi, điểm danh
 Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; người quản lý có **Sửa sự kiện**, **Dời buổi này**, **Huỷ buổi này**, **Huỷ sự kiện** và ô **Có mặt** để điểm danh.
+- Người có mặt nhưng chưa trả lời: chọn tên ở ô **Người có mặt nhưng chưa trả lời** dưới bảng rồi bấm **Điểm danh có mặt**.
+- **Xuất CSV** (góc phải bảng trả lời) tải danh sách gồm mã nhân viên, họ tên, trả lời và có mặt; mở bằng Excel.
 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
@@ -48,6 +52,7 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 | "Trùng giờ với: …" | Bạn đã nhận tham dự buổi khác cùng giờ | Đổi trả lời ở một trong hai buổi nếu cần |
 | "Chỉ chủ nhóm hoặc quản trị nhóm được tạo sự kiện của nhóm" | Không đủ vai trò trong nhóm | Nhờ chủ nhóm tạo hoặc cấp quyền quản trị nhóm |
 | "Cần quyền quản lý sự kiện toàn công ty" | Tạo sự kiện toàn công ty khi không phải ADMIN/HR | Nhờ HR tạo |
+| "Người này không thuộc đối tượng của sự kiện" | Điểm danh người ngoài nhóm / không được mời | Chỉ chọn người trong đối tượng |
 | "Chỉ điểm danh được từ 30 phút trước giờ bắt đầu" | Điểm danh quá sớm | Đợi gần giờ bắt đầu |
 
 ## 5. API liên quan
@@ -63,9 +68,8 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 | Nhóm mình quản lý (để tạo sự kiện) | `GET /api/groups/tenants/{tenantId}/groups/mine`, `GET .../groups/{groupId}/membership` |
 
 ## 6. Giới hạn đã biết
-- Sự kiện kéo dài nhiều ngày chỉ hiện ở ô ngày bắt đầu trên lịch tháng.
-- Chưa có lịch dạng tuần/giờ, chưa xem lịch riêng của một nhóm trên trang Nhóm (API `GET .../groups/{groupId}/calendar` đã có).
-- Chỉ điểm danh được người đã trả lời; chưa thêm người có mặt mà không trả lời trước.
+- Lịch tuần hiển thị theo giờ của trình duyệt; một ô ngày trên lịch tháng hiện tối đa 3 sự kiện (+N sự kiện).
+- Điểm danh người chưa trả lời ở sự kiện toàn công ty cần quyền xem danh sách nhân viên (`EMPLOYEE_READ`) để có ô chọn.
 - Gợi ý và "Hay cùng tham dự" cập nhật sau vài giây (đồng bộ đồ thị chạy nền). Neo4j không chạy thì gợi ý chỉ xếp theo giờ và khung người cùng tham dự để trống.
 - "Hay cùng tham dự" tính theo số sự kiện (cả chuỗi lặp tính là một), gồm cả buổi sắp tới đã nhận tham dự.
 
@@ -74,3 +78,4 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 |---|---|---|
 | 2026-10-25 | Tạo trang Lịch sự kiện: lịch tháng, trả lời tham dự, lặp lại, dời/huỷ buổi, nhắc lịch, điểm danh | — |
 | 2026-10-25 | Gợi ý sự kiện theo người quen và danh sách người hay cùng tham dự (Neo4j) | — |
+| 2026-10-25 | Lịch tuần, sự kiện nhiều ngày, điểm danh người chưa trả lời, xuất CSV, mở ngày qua `?date=` | — |
