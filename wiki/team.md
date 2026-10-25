@@ -16,7 +16,19 @@ Cho trưởng đơn vị thấy những nhân viên thuộc phạm vi quản lý
 - Tài khoản phải gắn với hồ sơ nhân viên mới có đội của chính mình.
 - Cột **Bất thường** chỉ hiện với người có quyền xem bất thường chấm công của công ty (`ATTENDANCE_CONFIGURE` hoặc `ATTENDANCE_CLOSE`).
 
+- **Đội không phải thực thể tạo riêng.** Không có nút "Tạo đội": đội của một người là các nhân viên đang được điều động vào đơn vị người đó làm trưởng, cùng mọi đơn vị con cháu của đơn vị ấy. Muốn thêm/bớt người trong đội thì sửa cơ cấu tổ chức hoặc điều động, không sửa ở trang này.
+- **Khác với Nhóm** (`/groups`): Nhóm là tập người do người dùng tự lập, có chủ nhóm và quy trình xin vào; Đội do cây tổ chức quyết định. Một nhân viên chỉ thuộc đội của (các) trưởng đơn vị phía trên mình, nhưng có thể vào nhiều nhóm.
+
 ## 3. Hướng dẫn sử dụng
+### 3.0. Thiết lập để có một đội (HR/quản trị)
+1. **Tạo đơn vị** (phòng ban/tổ) ở **Cơ cấu Tổ chức**: bấm **Thêm Đơn vị**, chọn **Đơn vị cấp trên** nếu có (xem bài `org-structure`, mục 3.2).
+2. **Đặt trưởng đơn vị**: chọn **Trưởng đơn vị** khi thêm đơn vị, hoặc với đơn vị đã có thì bấm **Tái cơ cấu** và đổi **Trưởng đơn vị mới** từ một ngày hiệu lực (mục 3.3 cùng bài). Người này là chủ của "Đội của tôi".
+3. **Điều động nhân viên vào đơn vị** ở **Điều động Công tác** (bài `employee-reassign`). Nhân viên vào đơn vị con cũng thuộc đội của trưởng đơn vị cha.
+4. Bảo đảm tài khoản của trưởng đơn vị đã **gắn hồ sơ nhân viên** và có quyền `GRAPH_SCOPE_SELF`.
+5. Trưởng đơn vị mở **Đội của tôi** và chọn khoảng ngày chứa ngày hiệu lực ở các bước trên.
+
+Muốn đội thay đổi: đổi trưởng đơn vị (bước 2) hoặc điều động người ra/vào (bước 3). Đội cập nhật theo đồ thị, có thể trễ vài giây do bộ nhớ đệm.
+
 ### 3.1. Xem đội
 1. Chọn công ty và **Khoảng ngày**.
 2. Danh sách hiện nhân viên trong phạm vi; bấm **Nhắn tin** để mở hội thoại với người đó.
@@ -25,7 +37,7 @@ Cho trưởng đơn vị thấy những nhân viên thuộc phạm vi quản lý
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
-| Chưa có nhân viên nào trong phạm vi | Bạn không phải trưởng đơn vị trong khoảng ngày này | Đổi khoảng ngày hoặc nhờ HR kiểm tra cơ cấu |
+| Chưa có nhân viên nào trong phạm vi | Bạn không phải trưởng đơn vị trong khoảng ngày này, hoặc đơn vị chưa có ai được điều động vào | Đổi khoảng ngày hoặc nhờ HR làm các bước ở 3.0 |
 | Tài khoản chưa liên kết nhân viên | Không xác định được bạn là ai trong cây tổ chức | Nhờ HR gắn hồ sơ nhân viên |
 
 ## 5. API liên quan
@@ -43,3 +55,4 @@ Cho trưởng đơn vị thấy những nhân viên thuộc phạm vi quản lý
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-24 | Tạo trang | |
+| 2026-10-25 | Thêm cách thiết lập đội (3.0) và phân biệt Đội với Nhóm | |

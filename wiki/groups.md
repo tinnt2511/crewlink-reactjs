@@ -21,6 +21,7 @@ Tổ chức nhân viên thành nhóm theo phòng ban, dự án hoặc sở thíc
 - Mỗi người chỉ có một yêu cầu đang chờ duyệt cho mỗi nhóm. Sau khi gửi, nút đổi thành **Đang chờ chủ nhóm duyệt** và không bấm được nữa.
 - **Chủ nhóm** và **Quản trị nhóm** có thể **thêm thẳng** nhân viên đang làm việc cùng công ty vào nhóm (vai trò Thành viên). Nếu người đó đang chờ duyệt thì yêu cầu được duyệt luôn.
 - Xóa nhóm là xóa mềm: nhóm biến mất khỏi danh sách, lịch sử vai trò vẫn được giữ.
+- **Khác với Đội của tôi** (`/team`): Nhóm do người dùng tự lập và quản lý thành viên; Đội không tạo thủ công mà tính từ cây tổ chức (trưởng đơn vị + nhân viên được điều động vào). Xem bài `team`, mục 3.0.
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Tạo nhóm (cần `GROUP_CREATE`)
@@ -80,3 +81,4 @@ Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nh
 |---|---|---|
 | 2026-10-25 | Tạo trang Nhóm: danh sách, tham gia, duyệt yêu cầu, vai trò, sửa/xóa nhóm | — |
 | 2026-10-25 | Khóa nút tham gia khi đang chờ duyệt; chủ nhóm/quản trị nhóm thêm thành viên trực tiếp | — |
+| 2026-10-25 | Ghi chú phân biệt Nhóm với Đội | — |
