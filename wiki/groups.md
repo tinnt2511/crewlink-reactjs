@@ -1,0 +1,82 @@
+# Nhóm
+
+| | |
+|---|---|
+| **Đường dẫn** | `/groups` |
+| **Menu** | Nhân sự & điều động › Nhóm |
+| **Quyền cần có** | `GROUP_READ` (xem nhóm, mọi vai trò); `GROUP_CREATE` (tạo nhóm: ADMIN, HR, MANAGER); `GROUP_JOIN` (tham gia, rời nhóm, quản lý nhóm mình phụ trách) |
+| **Mã nguồn** | `src/pages/GroupsPage.tsx`, `src/api/groupApi.ts` |
+| **Backend** | Module `groups` — `src/main/java/vn/crewlink/groups/README.md` |
+
+## 1. Mục đích
+Tổ chức nhân viên thành nhóm theo phòng ban, dự án hoặc sở thích. Nhân viên tìm và tham gia nhóm; chủ nhóm và quản trị nhóm duyệt người mới, phân vai trò và quản lý thành viên. Nhóm là nơi gắn lịch họp và lịch hoạt động (module Sự kiện).
+
+## 2. Nghiệp vụ và quy tắc
+- Mỗi nhóm có **loại** (Phòng ban, Dự án, Sở thích) và **chế độ**: **Công khai** (bấm là vào) hoặc **Riêng tư** (gửi yêu cầu, chờ duyệt). Loại nhóm không đổi được sau khi tạo.
+- Vai trò trong nhóm: **Chủ nhóm**, **Quản trị nhóm**, **Thành viên**. Người tạo nhóm tự động là chủ nhóm. Vai trò trong nhóm khác với quyền hệ thống ở trang Tài khoản & phân quyền.
+- Nhóm **luôn còn ít nhất một chủ nhóm**: chủ nhóm cuối cùng không rời nhóm được và không bị hạ vai trò; hệ thống báo "Nhóm phải còn ít nhất một chủ nhóm". Muốn rời, hãy nâng một thành viên khác lên chủ nhóm trước.
+- **Chủ nhóm** và **Quản trị nhóm**: sửa thông tin nhóm, duyệt/từ chối yêu cầu tham gia, xóa thành viên. Quản trị nhóm không xóa được chủ nhóm.
+- Chỉ **chủ nhóm** được đổi vai trò thành viên và xóa nhóm.
+- Nhóm riêng tư chỉ cho **thành viên** xem danh sách thành viên.
+- Mỗi người chỉ có một yêu cầu đang chờ duyệt cho mỗi nhóm. Sau khi gửi, nút đổi thành **Đang chờ chủ nhóm duyệt** và không bấm được nữa.
+- **Chủ nhóm** và **Quản trị nhóm** có thể **thêm thẳng** nhân viên đang làm việc cùng công ty vào nhóm (vai trò Thành viên). Nếu người đó đang chờ duyệt thì yêu cầu được duyệt luôn.
+- Xóa nhóm là xóa mềm: nhóm biến mất khỏi danh sách, lịch sử vai trò vẫn được giữ.
+
+## 3. Hướng dẫn sử dụng
+### 3.1. Tạo nhóm (cần `GROUP_CREATE`)
+1. Bấm **+ Tạo nhóm** ở thanh trên cùng.
+2. Nhập **Tên nhóm**, **Mô tả**, chọn **Loại nhóm**, **Ai được vào nhóm** và (tùy chọn) **Thuộc nhóm**.
+3. Bấm **Tạo nhóm**. Bạn trở thành chủ nhóm.
+
+### 3.2. Tham gia nhóm
+1. Chọn nhóm ở **Danh sách nhóm** (gõ tên vào ô **Tìm theo tên nhóm** để lọc).
+2. Bấm **Tham gia nhóm** (nhóm công khai) hoặc **Gửi yêu cầu tham gia** (nhóm riêng tư).
+
+### 3.3. Duyệt yêu cầu tham gia (chủ nhóm, quản trị nhóm)
+Mở nhóm, ở khung **Yêu cầu tham gia** bấm **Duyệt** hoặc **Từ chối**.
+
+### 3.4. Thêm thành viên (chủ nhóm, quản trị nhóm)
+1. Mở nhóm, ở khung **Thành viên** bấm **+ Thêm thành viên**.
+2. Gõ mã hoặc tên nhân viên, chọn người cần thêm, bấm **Thêm vào nhóm**.
+
+### 3.5. Đổi vai trò, xóa thành viên
+- Chủ nhóm chọn vai trò mới ở cột **Vai trò** của khung **Thành viên**.
+- Chủ nhóm/quản trị nhóm bấm **Xóa khỏi nhóm** ở dòng thành viên.
+
+### 3.6. Rời nhóm, sửa và xóa nhóm
+Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nhóm (nút hiện theo vai trò của bạn).
+
+## 4. Trạng thái và thông báo thường gặp
+| Tình huống | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| "Nhóm phải còn ít nhất một chủ nhóm" | Bạn là chủ nhóm duy nhất | Nâng người khác lên chủ nhóm rồi thao tác lại |
+| Nút **Đang chờ chủ nhóm duyệt** bị mờ | Đã gửi yêu cầu, chưa được duyệt | Chờ chủ nhóm duyệt hoặc nhờ họ thêm trực tiếp |
+| "Nhân viên đã là thành viên của nhóm" | Thêm người đã có trong nhóm | Không cần thêm lại |
+| Khung Thành viên báo "Nhóm riêng tư" | Bạn chưa là thành viên | Gửi yêu cầu tham gia |
+| "Tài khoản chưa liên kết nhân viên trong tenant" | Tài khoản chưa gắn hồ sơ nhân viên của công ty đang chọn | Nhờ HR liên kết tài khoản với hồ sơ nhân viên |
+
+## 5. API liên quan
+| Hành động trên giao diện | Endpoint |
+|---|---|
+| Danh sách nhóm / tìm kiếm | `GET /api/groups/tenants/{tenantId}/groups?q=` |
+| Nhóm của tôi | `GET /api/groups/tenants/{tenantId}/groups/mine` |
+| Tạo nhóm | `POST /api/groups/tenants/{tenantId}/groups` |
+| Sửa / xóa nhóm | `PUT` / `DELETE /api/groups/tenants/{tenantId}/groups/{groupId}` |
+| Tham gia / gửi yêu cầu | `POST /api/groups/tenants/{tenantId}/groups/{groupId}/join` |
+| Yêu cầu đang chờ / duyệt | `GET .../{groupId}/requests`, `PUT .../{groupId}/requests/{requestId}` |
+| Vai trò của tôi và yêu cầu đang chờ | `GET .../{groupId}/membership` |
+| Thành viên / thêm / đổi vai trò / xóa | `GET` / `POST .../{groupId}/members`, `PUT .../members/{employeeId}/role`, `DELETE .../members/{employeeId}` |
+
+## 6. Giới hạn đã biết
+- Chưa có lịch họp/hoạt động của nhóm (module Sự kiện đang làm).
+- Người gửi yêu cầu chỉ hiện "mã · họ tên" khi tài khoản duyệt có quyền xem danh sách nhân viên; nếu không thì hiện "Nhân viên".
+- Ô chọn nhân viên ở **+ Thêm thành viên** chỉ có danh sách khi tài khoản có quyền xem hồ sơ nhân viên (`EMPLOYEE_READ`).
+- Chưa có thông báo cho người được thêm vào nhóm hoặc được duyệt.
+- Chưa đồng bộ quan hệ thành viên sang đồ thị Neo4j.
+- Chưa có cây nhóm cha–con trên giao diện, chỉ chọn được nhóm cha khi tạo.
+
+## 7. Nhật ký thay đổi
+| Ngày | Thay đổi | PR |
+|---|---|---|
+| 2026-10-25 | Tạo trang Nhóm: danh sách, tham gia, duyệt yêu cầu, vai trò, sửa/xóa nhóm | — |
+| 2026-10-25 | Khóa nút tham gia khi đang chờ duyệt; chủ nhóm/quản trị nhóm thêm thành viên trực tiếp | — |
