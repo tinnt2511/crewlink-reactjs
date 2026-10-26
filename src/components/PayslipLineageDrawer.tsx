@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Drawer, Skeleton, Tree, Typography } from 'antd';
+import { Alert, Button, Drawer, Skeleton, Tree, Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
+import { isAxiosError } from 'axios';
 import dayjs from 'dayjs';
 import { lineageApi } from '../api/operationsApi';
 import { legalParameterLabel, lineageInputLabel, punchDirectionLabel, punchSourceLabel, requestKindLabel } from '../constants/labels';
@@ -40,7 +41,10 @@ export function PayslipLineageDrawer({ tenantId, line, mine, onClose }: { tenant
 	const size = useResponsiveDrawerSize('wide');
 	const lineage = useQuery({ queryKey: ['payslip-lineage', tenantId, line.id, mine], queryFn: () => lineageApi.ofLine(tenantId, line.id, mine), retry: false });
 	return <Drawer open title={`Vì sao: ${line.componentName}`} onClose={onClose} size={size}>
-		{lineage.isLoading ? <Skeleton active /> : lineage.error ? <QueryError error={lineage.error} /> : lineage.data && <>
+		{lineage.isLoading ? <Skeleton active /> : lineage.error ? (isAxiosError(lineage.error) && lineage.error.response?.status === 404
+			? <Alert type="info" showIcon title="Chưa có dữ liệu truy vết cho dòng này" description="Kỳ lương có thể được khóa trước khi ghi nhận nguồn gốc, hoặc dữ liệu truy vết đang được đồng bộ (thường vài giây). Vui lòng thử lại sau."
+				action={<Button onClick={() => lineage.refetch()}>Thử lại</Button>} />
+			: <QueryError error={lineage.error} retry={() => lineage.refetch()} />) : lineage.data && <>
 			<Typography.Paragraph type="secondary">Nguồn gốc của dòng lương này: công thức đã dùng, hồ sơ lương và tham số pháp lý hiệu lực cuối kỳ, bảng công đã chốt và các ngày công, log chấm công, đơn đã duyệt tạo nên các giá trị đầu vào.</Typography.Paragraph>
 			{lineage.data.tree.children.length === 0 && <Alert type="info" showIcon title="Chưa có dữ liệu truy vết cho dòng này" />}
 			<Tree defaultExpandedKeys={[`PayslipLine:${lineage.data.tree.id}`]} treeData={[toTree(lineage.data.tree, line)]} selectable={false} />

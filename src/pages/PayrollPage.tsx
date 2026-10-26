@@ -254,12 +254,12 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 							? `${impact.data.employeesAffected} (theo chính sách ${policyTypeLabel(impact.data.policyType).toLowerCase()} đang áp dụng)`
 							: impact.data.scope === 'NONE' ? '0 (không có công thức nào dùng mục này tại ngày đã chọn)'
 								: `${impact.data.employeesAffected} (toàn bộ nhân viên đang làm việc của công ty)` }]} />
-					{impact.data.scope === 'POLICY' && <Table size="small" rowKey={g => `${g.policyId}-${g.level}-${g.targetId}`} pagination={false} dataSource={impact.data.groups}
+					{impact.data.scope === 'POLICY' && <Table size="small" rowKey={g => `${g.policyId}-${g.level}-${g.targetId}`} pagination={false} scroll={{ x: 520 }} dataSource={impact.data.groups}
 						locale={{ emptyText: 'Chưa có chính sách nào áp cho nhân viên tại ngày này' }}
 						columns={[{ title: 'Nhóm nhân viên', render: (_, g) => <><Tag>{policyLevelLabel(g.level)}</Tag>{g.level === 'ORG_UNIT' ? units.data?.find(u => u.id === g.targetId)?.name ?? '' : ''}</> },
 							{ title: 'Chính sách', dataIndex: 'policyName' },
 							{ title: 'Số nhân viên', dataIndex: 'employees', align: 'right', width: 130 }]} />}
-					<Table size="small" rowKey="code" pagination={false} loading={impact.isFetching} dataSource={impact.data.components}
+					<Table size="small" rowKey="code" pagination={false} scroll={{ x: 520 }} loading={impact.isFetching} dataSource={impact.data.components}
 						locale={{ emptyText: 'Không có thành phần nào phụ thuộc vào mục này' }}
 						columns={[{ title: 'Cấp phụ thuộc', dataIndex: 'depth', width: 140, render: d => d === 1 ? 'Trực tiếp' : `Gián tiếp (cấp ${d})` },
 							{ title: 'Thành phần', render: (_, c) => c.name ?? nameOf(c.code) },
@@ -268,7 +268,7 @@ function ImpactTab({ tenantId }: { tenantId: string }) {
 			</Flex>
 		</OperationCard>
 		<OperationCard title="Thứ tự tính tại ngày đã chọn">
-			{order.error ? <QueryError error={order.error} /> : <Table size="small" rowKey="code" pagination={false} loading={order.isLoading} dataSource={order.data?.order ?? []}
+			{order.error ? <QueryError error={order.error} /> : <Table size="small" rowKey="code" pagination={false} scroll={{ x: 520 }} loading={order.isLoading} dataSource={order.data?.order ?? []}
 				columns={[{ title: '#', width: 56, render: (_, __, i) => i + 1 }, { title: 'Thành phần', dataIndex: 'name' },
 					{ title: 'Loại', render: (_, s) => s.kind ? <Tag>{KIND_LABEL[s.kind]}</Tag> : '—' },
 					{ title: 'Dùng kết quả của', render: (_, s) => s.dependsOn.filter(d => components.data?.some(c => c.code === d)).map(nameOf).join(', ') || '—' }]} />}
