@@ -136,6 +136,7 @@ function AppLayoutInner() {
 					leaf('/files', <FolderOpenOutlined />, 'Kho tệp', [PERMISSIONS.STORAGE_READ, PERMISSIONS.STORAGE_WRITE]),
 					leaf('/audit', <HistoryOutlined />, 'Nhật ký thay đổi', [PERMISSIONS.AUDIT_READ]),
 					leaf('/admin/graph', <ClusterOutlined />, 'Sức khỏe đồ thị', [PERMISSIONS.GRAPH_RECONCILE]),
+					leaf('/admin/jobs', <ScheduleOutlined />, 'Job định kỳ', [PERMISSIONS.JOB_READ]),
 				],
 			},
 		];

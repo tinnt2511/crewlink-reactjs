@@ -5,7 +5,7 @@
 | **Đường dẫn** | `/attendance` |
 | **Menu** | Chấm công & nghỉ phép › Chấm công |
 | **Quyền cần có** | `ATTENDANCE_READ` để vào page (mặc định: ADMIN, HR, MANAGER, EMPLOYEE). Từng tab/nút cần thêm quyền riêng, xem mục 2 |
-| **Mã nguồn** | `src/pages/AttendancePage.tsx` (+ `ManualPunchTab.tsx`, `SiteChannelsTab.tsx`, `QrPunchForm.tsx`; tab Công ngày, Duyệt công, Chốt công là component nội bộ của file page) |
+| **Mã nguồn** | `src/pages/AttendancePage.tsx` (+ `FraudSuspectTab.tsx`, `ManualPunchTab.tsx`, `SiteChannelsTab.tsx`, `QrPunchForm.tsx`; tab Công ngày, Duyệt công, Chốt công là component nội bộ của file page) |
 | **Backend** | Module `attendance` — `src/main/java/vn/crewlink/attendance/README.md`, `docs/api-reference.md` mục "Attendance và leave" |
 
 > **Đang tắt tạm thời (chưa có thiết bị đầu vào):** form **Chấm công QR** (quét bằng camera) ở tab Điểm danh và phần **Kiosk QR** ở tab "Wifi chấm công" bị ẩn. Trước mắt chấm công được nhập tay ở tab **Nhập tay chấm công** (HR, quyền `ATTENDANCE_ADJUST`). Bật lại bằng cờ build `VITE_FEATURE_QR_SCAN=true` / `VITE_FEATURE_KIOSK_QR=true` (xem `src/config/features.ts`). Các mục mô tả QR/kiosk bên dưới chỉ áp dụng khi cờ được bật.
@@ -52,6 +52,12 @@ Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt bu�
 
 ### 2.4b. Tín hiệu bất thường (tab "Tín hiệu bất thường", cần `ATTENDANCE_AUDIT`: ADMIN, HR)
 Liệt kê trong khoảng ngày đang chọn (tối đa 32 ngày): nhiều nhân viên chấm GPS trong 2 phút với tọa độ trùng khít (thường là cùng một máy hoặc vị trí giả), và một người chấm ở hai công trình cách nhau chưa tới số phút đã chọn. Chỉ là tín hiệu để hỏi lại, không phải kết luận. Không hiện tọa độ. Chưa phát hiện được chấm hộ bằng máy khác nhau hay chung thiết bị vì hệ thống cố ý không lưu định danh thiết bị.
+
+### 2.4c. Nghi vấn chấm hộ (tab "Nghi vấn chấm hộ", cần `ATTENDANCE_AUDIT`: ADMIN, HR)
+Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày gần nhất, dựa vào mã thiết bị mà ứng dụng gửi kèm khi chấm công. Ba loại: **Thiết bị dùng chung** (một thiết bị có hơn một nhân viên chấm), **Cặp chấm hộ** (hai người chấm cùng thiết bị cách nhau dưới 60 giây, từ 3 lần trở lên) và **Cụm chấm hộ** (từ 3 người nối với nhau qua các cặp). Mỗi dòng có **điểm rủi ro** (cụm = số người × số lần) và mục giải thích khi mở dòng: thiết bị (chỉ hiện 8 ký tự đầu), thời điểm, độ lệch giây, số lần. Mặc định lọc **Chờ xử lý**.
+- **Đã xử lý** / **Bỏ qua** kèm ghi chú (tối đa 500 ký tự); nghi vấn đã đóng không tự mở lại ở lần phân tích sau và không đổi lại được.
+- Nút **Chạy phân tích ngay** (thêm quyền `GRAPH_FRAUD_DETECT`: ADMIN, HR) chạy ngoài lịch đêm cho công ty đang chọn.
+- Chỉ là tín hiệu để hỏi lại, không phải kết luận: người nhà dùng chung điện thoại hay đổi máy cũng bị báo. Mã thiết bị do ứng dụng khai báo nên có thể bị làm giả; log từ web cũ, máy chấm công, Excel không có mã thiết bị nên không vào phân tích.
 
 ### 2.5. Giải trình quên chấm (tab "Giải trình")
 - Nhân viên (`ATTENDANCE_PUNCH`) chọn **Ngày**, nhập **Lý do**, bấm "Gửi duyệt". Đơn đi qua luồng duyệt loại hồ sơ "Giải trình công" (`ATTENDANCE_EXPLANATION`) — xem wiki `workflow`. **Công ty chưa kích hoạt luồng này → 409, đơn không được lưu.** Việc duyệt thực hiện ở page Phê duyệt, không ở tab này; tab chỉ liệt kê (cột Nhân viên, Ngày, Lý do, Trạng thái).
@@ -132,7 +138,8 @@ Liệt kê trong khoảng ngày đang chọn (tối đa 32 ngày): nhiều nhân
 | Chốt tháng / xem bảng công tháng | `POST /month-closures`, `GET /month-closures/{year}/{month}/lines` |
 
 ## 6. Giới hạn đã biết
-- Tín hiệu bất thường chỉ dựa trên tọa độ và công trình của log; không có định danh thiết bị.
+- Tab "Tín hiệu bất thường" chỉ dựa trên tọa độ và công trình của log; việc dùng chung thiết bị nằm ở tab "Nghi vấn chấm hộ" và chỉ có với log gửi kèm mã thiết bị.
+- Nghi vấn chấm hộ chưa giao việc cho tổ trưởng theo đơn vị; hiện chỉ ADMIN/HR xử lý. Giao diện chưa được thử với dữ liệu thật.
 - Nghỉ nửa ngày chưa được mô hình hóa (đơn nghỉ tính theo ngày); giờ nghỉ giữa ca đặt cố định ở giữa ca; làm đêm tính theo thời gian có mặt, chưa tách phần OT không được duyệt.
 - Bất thường chưa được giao cho người xử lý; chưa có thông báo đẩy/Zalo cho tổ trưởng và nhân viên khi có yêu cầu xác nhận (ngoài thông báo "bảng công được điều chỉnh"), chưa tự leo thang khi quá hạn, chưa xác nhận theo cụm nhiều đơn vị.
 - QR không gắn với người quét; chưa có giới hạn tần suất cho `/api/kiosk/qr`; chưa có kiosk cho người không có smartphone. Khóa ký QR mặc định dùng chung `crewlink.jwt.secret` — nên đặt khóa riêng khi triển khai.
@@ -147,4 +154,5 @@ Liệt kê trong khoảng ngày đang chọn (tối đa 32 ngày): nhiều nhân
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Tắt hiển thị chấm công QR bằng camera và kiosk QR (cờ tính năng); đổi tên tab "Điều chỉnh log" thành "Nhập tay chấm công", tab "Wifi & Kiosk QR" thành "Wifi chấm công" khi kiosk tắt | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-26 | Thêm tab "Nghi vấn chấm hộ" (phân tích đồ thị chấm hộ/dùng chung thiết bị, xử lý/bỏ qua, chạy phân tích ngay) | — |
 | 2026-10-17 | Chấm công trên web (tự chấm và chấm hộ) không kiểm tra khoảng cách, ghi người thao tác; thêm nguồn `WEB`, endpoint `/punches/web`, cột Người chấm | — |

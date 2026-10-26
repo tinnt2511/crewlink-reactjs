@@ -77,6 +77,27 @@ export interface PunchAdjustment {
 export interface PunchAnomalyPerson { employeeId: string; code: string | null; fullName: string | null }
 export interface PunchAnomaly { kind: 'SAME_COORDINATES' | 'SITE_JUMP'; at: string; people: PunchAnomalyPerson[]; workSiteId: string | null; otherWorkSiteId: string | null; gapSeconds: number }
 
+export type FraudKind = 'SHARED_DEVICE' | 'CO_PUNCH_PAIR' | 'CO_PUNCH_CLUSTER';
+export type FraudStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED';
+export interface FraudSample { device: string; employeeA: string; employeeB: string; tsA: number; tsB: number; gapSeconds: number }
+export interface FraudEvidence {
+	rule?: string; employees?: string[]; members?: string[]; device?: string; devices?: string[]; punches?: number; count?: number; coPunches?: number;
+	firstTs?: number; lastTs?: number; samples?: FraudSample[]; pairs?: { a: string; b: string; count: number; devices: string[] }[];
+}
+export interface FraudSuspect {
+	id: string; kind: FraudKind; employeeIds: string[]; riskScore: number; windowFrom: string; windowTo: string; evidence: FraudEvidence;
+	status: FraudStatus; resolutionNote: string | null; resolvedAt: string | null; detectedAt: string;
+}
+export interface FraudDetectReport { sharedDevices: number; pairs: number; clusters: number; coPunchEdges: number; newSuspects: number }
+
+export const fraudApi = {
+	list: async (tenantId: string, status?: FraudStatus) =>
+		(await httpClient.get<FraudSuspect[]>(`/attendance/tenants/${tenantId}/fraud-suspects`, { params: { status } })).data,
+	resolve: async (tenantId: string, id: string, status: 'RESOLVED' | 'DISMISSED', note?: string) =>
+		(await httpClient.post<FraudSuspect>(`/attendance/tenants/${tenantId}/fraud-suspects/${id}/resolve`, { status, note })).data,
+	detect: async (tenantId: string) => (await httpClient.post<FraudDetectReport>(`/graph/tenants/${tenantId}/fraud/detect`)).data,
+};
+
 export const attendanceApi = {
 	punchAnomalies: async (tenantId: string, from: string, to: string, jumpMinutes: number) =>
 		(await httpClient.get<PunchAnomaly[]>(`/attendance/tenants/${tenantId}/punches/anomalies`, { params: { from, to, jumpMinutes } })).data,

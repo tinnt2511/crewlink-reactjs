@@ -22,6 +22,7 @@ import { WorkflowPage } from './pages/WorkflowPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { AuditHubPage } from './pages/AuditHubPage';
 import { GraphHealthPage } from './pages/GraphHealthPage';
+import { JobsPage } from './pages/JobsPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { CompanyDocumentsPage } from './pages/CompanyDocumentsPage';
 import { GroupsPage } from './pages/GroupsPage';
@@ -88,6 +89,7 @@ export default function App() {
 					<Route path="/documents" element={<RequirePermission permission={PERMISSIONS.DOCUMENT_READ}><CompanyDocumentsPage /></RequirePermission>} />
 					<Route path="/policy" element={<RequirePermission permission={PERMISSIONS.POLICY_READ}><PolicyPage /></RequirePermission>} />
 					<Route path="/admin/graph" element={<RequirePermission permission={PERMISSIONS.GRAPH_RECONCILE}><GraphHealthPage /></RequirePermission>} />
+					<Route path="/admin/jobs" element={<RequirePermission permission={PERMISSIONS.JOB_READ}><JobsPage /></RequirePermission>} />
 					<Route path="/settings" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><SettingsPage /></RequirePermission>} />
 				</Route>
 			</Route>
