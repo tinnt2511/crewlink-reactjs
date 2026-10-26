@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/documents` |
-| **Menu** | Nhân sự & điều động › Hồ sơ công ty |
+| **Menu** | Nhân sự › Hồ sơ công ty |
 | **Quyền cần có** | `DOCUMENT_READ` (xem); `DOCUMENT_MANAGE` (thêm, tải tệp, kích hoạt, thay bản; xem được cả tài liệu mật) |
 | **Mã nguồn** | `src/pages/CompanyDocumentsPage.tsx`, `src/api/documentApi.ts` |
 | **Backend** | Module `document` — `src/main/java/vn/crewlink/document/README.md` |
@@ -57,3 +57,4 @@ Tick **Sắp hết hạn (30 ngày)** và chọn nhóm hoặc trạng thái ở 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

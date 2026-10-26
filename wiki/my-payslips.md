@@ -14,7 +14,7 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 ## 2. Nghiệp vụ và quy tắc
 - **Chỉ hiện phiếu của kỳ đã duyệt và khóa.** Kỳ còn Nháp không bao giờ xuất hiện; nhân viên không thấy lương tạm tính. Giao diện ghi: "Chỉ hiển thị phiếu lương của các kỳ đã được duyệt và khóa." Backend lọc đúng như vậy (README module payroll).
 - Mặc định **tự tải phiếu của chính mình** theo **công ty của nhân viên đang đăng nhập**, không cần chọn gì: máy chủ lấy nhân viên từ tài khoản đăng nhập. Tài khoản không gắn với hồ sơ nhân viên thì không có phiếu để hiển thị.
-- Người có `PAYROLL_READ` (mặc định ADMIN, HR) thấy thêm hai bộ lọc **Công ty** và **Nhân viên**; để trống **Nhân viên** (hiện "Chính tôi (mặc định)") là xem phiếu của mình. Chọn nhân viên khác thì tiêu đề đổi thành **Phiếu lương nhân viên** và dữ liệu lấy từ phiếu của người đó. Đổi công ty thì ô **Nhân viên** về mặc định. Người không có `PAYROLL_READ` không thấy hai bộ lọc này.
+- Người có `PAYROLL_READ` (mặc định ADMIN, HR) thấy thêm bộ lọc **Nhân viên** (công ty lấy từ ô **Công ty đang thao tác** ở đầu thanh menu bên trái (chỉ hiện khi có hơn một công ty; nếu chỉ có một công ty thì tự dùng công ty đó)); để trống **Nhân viên** (hiện "Chính tôi (mặc định)") là xem phiếu của mình. Chọn nhân viên khác thì tiêu đề đổi thành **Phiếu lương nhân viên** và dữ liệu lấy từ phiếu của người đó. Đổi công ty thì ô **Nhân viên** về mặc định. Người không có `PAYROLL_READ` không thấy bộ lọc này.
 - Phiếu của người khác cũng chỉ gồm các kỳ đã khóa; máy chủ kiểm tra `PAYROLL_READ` và quyền COMPANY của công ty được chọn (thiếu thì 403).
 - Dữ liệu lọc theo **Năm** (mặc định năm hiện tại) và theo công ty đang chọn (mặc định là công ty của nhân viên đăng nhập).
 - Quyền `PAYSLIP_VIEW` mặc định cấp cho mọi vai trò, kể cả ADMIN và HR; quyền này không cho xem phiếu người khác; xem phiếu người khác cần `PAYROLL_READ` (xem thêm page [payroll](./payroll.md)).
@@ -26,7 +26,7 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 ### 3.1. Xem phiếu lương
 1. Mở **Phiếu lương của tôi**.
 2. Phiếu của bạn tự hiện theo công ty của bạn. Chọn **Năm** để đổi năm.
-3. Nếu có quyền `PAYROLL_READ`: chọn **Công ty** và **Nhân viên** (gõ mã hoặc tên để tìm) để xem phiếu người khác; xóa lựa chọn để quay lại phiếu của mình.
+3. Nếu có quyền `PAYROLL_READ`: chọn **Nhân viên** (gõ mã hoặc tên để tìm) để xem phiếu người khác; xóa lựa chọn để quay lại phiếu của mình.
 4. Mỗi kỳ là một dòng "Tháng M/YYYY — thực lĩnh N". Bấm để mở: bảng gồm **Thành phần** (kèm loại Thu nhập/Khấu trừ/Hiển thị), **Công thức (v)** kèm số phiên bản, **Giá trị đầu vào**, **Số tiền**.
 
 ### 3.2. Xem nguồn gốc một dòng lương ("Vì sao?")
@@ -39,8 +39,7 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 |---|---|---|
 | "Chưa có phiếu lương đã khóa" | Năm đó chưa có kỳ nào khóa, hoặc tài khoản chưa gắn hồ sơ nhân viên | Chờ kế toán khóa kỳ; liên hệ HR nếu nghi ngờ |
 | Hộp lỗi (QueryError) | Gọi API thất bại, ví dụ 403 thiếu quyền | Thử lại hoặc liên hệ quản trị |
-| "Không tìm thấy dòng lương trong đồ thị truy vết" (Vì sao?) | Kỳ khóa trước khi có tính năng, hoặc đồ thị chưa kịp cập nhật | Chờ vài giây; kỳ cũ cần quản trị dựng lại dữ liệu truy vết |
-| Ngăn Vì sao? báo "Chưa có dữ liệu truy vết cho dòng này" | Dòng không có nhánh nào để hiển thị | Liên hệ HR |
+| Ngăn Vì sao? báo "Chưa có dữ liệu truy vết cho dòng này" (thông báo xanh, có nút **Thử lại**) | Kỳ khóa trước khi có tính năng, đồ thị chưa kịp cập nhật (thường vài giây), hoặc dòng không có nhánh nào để hiển thị | Bấm **Thử lại** sau vài giây; kỳ cũ cần quản trị dựng lại dữ liệu truy vết |
 | 403 khi bấm Vì sao? ở phiếu người khác | Thiếu `GRAPH_LINEAGE_QUERY` | Nhờ quản trị cấp quyền |
 
 ## 5. API liên quan
@@ -58,7 +57,7 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 - Danh sách nhân viên trong bộ lọc có thể không đủ nếu tài khoản bị giới hạn phạm vi xem nhân viên; chưa kiểm chứng.
 - Chưa kiểm chứng với dữ liệu thật: endpoint xem phiếu người khác chưa có test tự động.
 
-- Vì sao?: chưa có cho kỳ khóa trước khi có tính năng truy vết; liên kết ngày công → log/đơn được dựng lại từ bảng công đã chốt; chưa kiểm chứng trên trình duyệt với backend thật.
+- Vì sao?: chưa có cho kỳ khóa trước khi có tính năng truy vết; liên kết ngày công → log/đơn được dựng lại từ bảng công đã chốt; đã kiểm trên trình duyệt với dữ liệu mẫu (xem trên màn hình hẹp: ngăn mở toàn màn hình, không tràn ngang); chưa đo thời gian phản hồi trên dữ liệu staging.
 
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
@@ -67,3 +66,5 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 | 2026-10-17 | Mặc định tải phiếu theo công ty của người đăng nhập; người có `PAYROLL_READ` có thêm bộ lọc Công ty và Nhân viên; thêm endpoint `/employees/{employeeId}/payslips` | — |
 | 2026-10-20 | Thêm nút **Vì sao?** ở từng dòng phiếu lương (cây nguồn gốc: công thức, bảng công đã chốt, ngày công, log, đơn) | [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |
 | 2026-10-25 | Ngăn **Vì sao?** thêm nhánh **Hồ sơ lương** và **Tham số pháp lý** (BHXH, thuế), đánh dấu ngày công "suy ra" | — |
+| 2026-10-26 | Ngăn **Vì sao?** báo thân thiện (không hiện mã kỹ thuật) khi chưa có dữ liệu truy vết, kèm nút **Thử lại**; ghi nhận đã kiểm trên trình duyệt (#90) | |
+| 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |

@@ -11,7 +11,7 @@
 ## 1. Mục đích
 Page cho HR/kế toán chạy lương hằng tháng từ bảng công đã chốt, xem và giải thích từng phiếu lương, rồi khóa kỳ khi đã duyệt. Page cũng là nơi cấu hình các thành phần lương (lương theo công, phụ cấp, BHXH...) bằng công thức có phiên bản theo ngày hiệu lực. Có ba tab: **Kỳ lương**, **Thành phần & công thức** và **Phân tích tác động** (tab thứ ba chỉ hiện khi có quyền `GRAPH_PAYROLL_QUERY`). Phiếu lương cá nhân của nhân viên xem ở page [my-payslips](./my-payslips.md).
 
-Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh trên cùng trước; các tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
+Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái, chỉ hiện khi hệ thống có hơn một công ty) trước; các tab chỉ hiện sau khi đã chọn công ty (nếu tài khoản chỉ có một công ty, hệ thống tự chọn).
 
 ## 2. Nghiệp vụ và quy tắc
 **Chạy lương và kỳ lương**
@@ -33,6 +33,7 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 - Công thức là ngôn ngữ biểu thức an toàn do hệ thống tự phân tích, không chạy mã tùy ý: số, biến, `+ - * /`, ngoặc, so sánh (trả 1 hoặc 0), các hàm `MIN`, `MAX`, `ROUND`, `FLOOR`, `CEIL`, `ABS`, `IF(đk, a, b)`, `THUE_LUY_TIEN(x)` (thuế lũy tiến theo biểu thuế ở page Danh mục & pháp lý). Tối đa 2000 ký tự, lồng tối đa 40 cấp.
 - Công thức có thể dùng mã thành phần khác làm biến. Biến không tồn tại hoặc **vòng lặp** (A dùng B, B dùng A) bị từ chối ngay khi lưu (400), không đợi đến lúc chạy lương.
 - **Biến hệ thống** hiển thị ở thẻ "Biến dùng được trong công thức" (lấy từ máy chủ). Theo README backend gồm: `luong_cb`, `phu_cap`, `cong_chuan`, `cong_thuc_te`, `gio_lam`, `ngay_giai_trinh`, `ngay_nghi_huong_luong`, `ngay_vang`, `gio_ot_thuong`, `gio_ot_nghi`, `gio_ot_le`, `gio_dem`, `phut_di_muon`, `phut_ve_som`, và `tl_bhxh_nv`, `tl_bhxh_dn` (hai biến sau chỉ có khi công ty đã nhập tham số pháp lý BHXH tương ứng; thiếu thì phiếu liên quan thành `ERROR`).
+- **Biến lấy từ chính sách theo cấp**: `he_so_luong` (hệ số lương, chính sách loại Lương), `he_so_ot_thuong`, `he_so_ot_nghi`, `he_so_ot_le` (hệ số làm thêm giờ ngày thường/ngày nghỉ/ngày lễ, chính sách Làm thêm giờ) và `phu_cap_chinh_sach` (phụ cấp theo chính sách, VND). Engine lấy chính sách có hiệu lực của từng nhân viên **tại ngày cuối kỳ** (cụ thể nhất thắng: nhân viên › vị trí › đơn vị › công ty; xem page Chính sách). Chỉ các loại chính sách mà công thức hiệu lực thực sự dùng mới được tra. Nhân viên không có chính sách hiệu lực (hoặc chính sách thiếu giá trị cần dùng) thì biến vắng mặt và phiếu của người đó là `ERROR` kèm thông báo nêu loại chính sách; hệ thống không tự đặt giá trị mặc định. Nguồn chính sách đã dùng được lưu cùng phiếu (API chi tiết phiếu trả thêm `policySources`), giao diện hiện chưa hiển thị riêng phần này.
 - **Phiên bản có ngày hiệu lực**: sửa công thức = thêm phiên bản mới, không ghi đè. Ngày hiệu lực phải sau phiên bản hiện tại (409 "Ngày hiệu lực phải sau phiên bản hiện tại"), phiên bản cũ được đóng lại và vẫn giữ để tính lại kỳ lịch sử.
 - **Bộ mẫu chuẩn** (lương theo công, phụ cấp, OT 150/200/300%, phụ cấp đêm, BHXH) chỉ áp được khi công ty chưa có thành phần nào (409 "Công ty đã có thành phần lương; không áp bộ mẫu").
 
@@ -51,6 +52,8 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 - Số tiền làm tròn đến đồng (VND); tổng sau làm tròn có thể lệch tổng thực lĩnh vài đồng, giá trị lệch hiện ở **Chênh lệch làm tròn**.
 - Tên người thụ hưởng viết hoa không dấu; nội dung chuyển khoản là `LUONG THANG MM/YYYY <mã nhân viên>`. Số tài khoản trong Excel lưu dạng chữ để không mất số 0 đầu.
 - Cột là mẫu chung (STT, Mã NV, Họ tên, Tên người thụ hưởng, Số tài khoản, Ngân hàng, Mã ngân hàng, Chi nhánh, Số tiền, Nội dung), chưa theo định dạng riêng của một ngân hàng cụ thể.
+
+**Phạm vi dữ liệu**: danh sách phiếu của một kỳ chỉ gồm nhân viên mà tài khoản được xem (toàn công ty, chính mình hoặc cây đơn vị mình quản lý); mở phiếu của nhân viên ngoài phạm vi bị chặn. Danh sách/tổng kỳ lương, báo cáo chi phí/BHXH và file chuyển khoản là số liệu toàn công ty nên vẫn cần phạm vi toàn công ty. Không xác định được cây quản lý (Neo4j lỗi) thì trả 503.
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Cấu hình thành phần lương (lần đầu)
@@ -105,11 +108,13 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 | Phiếu `ERROR` (thẻ đỏ ở Ghi chú) | Công thức hoặc tham số thiếu cho nhân viên đó | Sửa nguyên nhân rồi tính lại |
 | 409 "Còn phiếu lương lỗi; xử lý rồi tính lại trước khi khóa" | Còn phiếu `ERROR` | Xử lý rồi tính lại |
 | 409 "Kỳ lương đã khóa" | Thao tác trên kỳ đã khóa | Không thực hiện được |
+| Ngăn Vì sao? báo "Chưa có dữ liệu truy vết cho dòng này" | Kỳ khóa trước khi có tính năng hoặc đồ thị chưa kịp cập nhật | Bấm **Thử lại** sau vài giây |
 | Nhãn cam **Lệch** | Thực lĩnh chênh quá ngưỡng so với tháng trước | Kiểm tra lương, công; có thể hợp lệ |
 | 403 | Thiếu quyền (ví dụ HR bấm khóa) | Nhờ ADMIN |
 | Thẻ đỏ "Công thức đang tham chiếu vòng" (tab Phân tích tác động) | Đồ thị phụ thuộc có vòng, dữ liệu đồ thị lệch | Báo quản trị kiểm tra công thức và đối soát đồ thị |
 | "Không tìm thấy dòng lương trong đồ thị truy vết" (Vì sao?) | Kỳ chưa khóa, hoặc kỳ khóa trước khi có tính năng truy vết, hoặc đồ thị chưa kịp cập nhật | Chờ vài giây; kỳ cũ cần quản trị phát lại sự kiện khóa kỳ |
 | 503 ở tab Phân tích tác động hoặc Vì sao? | Dịch vụ đồ thị tạm thời không khả dụng; chạy lương vẫn bình thường | Thử lại sau |
+| 503 "Chưa xác định được phạm vi nhân viên bạn quản lý..." | Dịch vụ sơ đồ tổ chức (Neo4j) tạm thời không khả dụng nên hệ thống không xác định được phạm vi xem; hệ thống từ chối thay vì cấp quyền rộng hơn | Thử lại sau; báo quản trị nếu kéo dài |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
@@ -143,7 +148,7 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 
 - Phân tích tác động: số nhân viên bị ảnh hưởng là toàn công ty (chưa có chính sách gán thành phần theo nhóm); `impact` và vòng chỉ phản ánh phiên bản công thức mới nhất, chỉ thứ tự tính theo ngày (hôm nay). Chưa chọn được ngày trên giao diện.
 - "Vì sao?": kỳ lương khóa trước khi có tính năng chưa có dữ liệu truy vết; liên kết ngày công → log/đơn được dựng lại từ bảng công đã chốt (không phải bản ghi lúc tính công); hồ sơ lương và tham số pháp lý chưa là một nhánh trong cây.
-- Chưa kiểm chứng trên trình duyệt với backend thật: tab Phân tích tác động và ngăn Vì sao?.
+- Tab Phân tích tác động và ngăn Vì sao? đã kiểm trên trình duyệt với backend và dữ liệu mẫu (kể cả màn hình hẹp: bảng cuộn ngang trong thẻ); thời gian phản hồi trên dữ liệu staging chưa được đo. Dữ liệu đồ thị trễ vài giây sau khi sửa công thức nên thứ tự tính có thể báo "Chưa có thành phần lương hiệu lực" ngay sau khi nạp bộ mẫu — tải lại sau vài giây.
 
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
@@ -153,3 +158,7 @@ Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) ở thanh 
 | 2026-10-20 | Thêm tab **Phân tích tác động** (tác động của biến/thành phần, thứ tự tính, cảnh báo vòng) và nút **Vì sao?** ở phiếu lương (nguồn gốc dòng lương) | [#19](https://github.com/SiteForceOS/crewlink-reactjs/pull/19), [#22](https://github.com/SiteForceOS/crewlink-reactjs/pull/22) |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-25 | Tab **Phân tích tác động**: thêm ô chọn ngày áp dụng, nhóm nhân viên bị ảnh hưởng theo chính sách và cấp gán | |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-10-26 | Tab Phân tích tác động: ba bảng cuộn ngang trên màn hình hẹp; ngăn Vì sao? báo thân thiện khi chưa có dữ liệu truy vết; ghi nhận đã kiểm trên trình duyệt (#90) | |
+| 2026-10-26 | Bổ sung mô tả biến lấy từ chính sách theo cấp (hệ số lương, hệ số OT, phụ cấp chính sách) và cách phiếu báo lỗi khi thiếu chính sách | |
+| 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |

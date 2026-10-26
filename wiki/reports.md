@@ -59,7 +59,7 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
-| Thấy "Chọn công ty để xem báo cáo." | Chưa chọn công ty | Chọn công ty ở đầu trang |
+| Thấy "Chọn công ty để xem báo cáo." | Chưa chọn công ty | Chọn công ty ở ô **Công ty đang thao tác** trên thanh menu bên trái |
 | Tab Chi phí lương / BHXH không hiện | Tài khoản không có `PAYROLL_REPORT` | Nhờ quản trị viên cấp quyền |
 | Tab Nhân sự không hiện | Tài khoản không có `EMPLOYEE_REPORT` | Nhờ quản trị viên cấp quyền |
 | Cảnh báo "Kỳ lương còn ở trạng thái nháp" | Số liệu sẽ đổi khi tính lại kỳ | Khóa kỳ ở trang Bảng lương rồi xem lại |
@@ -87,3 +87,4 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Thêm page Báo cáo: tab Nhân sự, Chi phí lương, BHXH và xuất Excel | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |

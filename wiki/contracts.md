@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/contracts` |
-| **Menu** | Nhân sự & điều động › Hợp đồng |
+| **Menu** | Nhân sự › Hợp đồng |
 | **Quyền cần có** | `CONTRACT_READ` để vào page (mặc định: ADMIN, HR, EMPLOYEE). Tạo mẫu/hợp đồng và **Yêu cầu ký** cần `CONTRACT_WRITE` (ADMIN, HR). **Đồng bộ** ký số cần `SIGNATURE_REQUEST` (ADMIN, HR). |
 | **Mã nguồn** | `src/pages/ContractsPage.tsx`, `src/components/OperationScope.tsx` (ô chọn công ty/nhân viên), `src/api/operationsApi.ts` (`contractApi`, `storageApi`) |
 | **Backend** | Module `contract` (HR-08..10) và `signature` (CO-26) — README từng module; `docs/api-reference.md` |
@@ -43,7 +43,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 ## 3. Hướng dẫn sử dụng
 
 ### 3.1. Chọn phạm vi làm việc
-1. Ở **Công ty đang thao tác** (ô chọn ở thanh trên cùng) chọn công ty (nếu chỉ có một công ty sẽ tự chọn; nếu tài khoản chưa có công ty khả dụng thì ô chọn bị khóa và hiện thông báo, cần liên hệ quản trị viên).
+1. Ở **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái, chỉ hiện khi hệ thống có hơn một công ty) chọn công ty (nếu chỉ có một công ty sẽ tự chọn; nếu tài khoản chưa có công ty khả dụng thì ô chọn bị khóa và hiện thông báo, cần liên hệ quản trị viên).
 2. Ở **Nhân viên** chọn nhân viên (tài khoản của nhân viên thường tự chọn chính họ). Chưa chọn công ty: hiện "Chọn công ty để xem hợp đồng." Chưa chọn nhân viên: tab **Hợp đồng** hiện "Chọn nhân viên để xem hồ sơ."
 
 ### 3.2. Tạo mẫu hợp đồng
@@ -111,3 +111,5 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 | 2026-10-17 | Ô chọn công ty không còn ô nhập UUID dự phòng; Trạng thái hiện nhãn tiếng Việt | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-24 | Thêm tải DOCX/PDF để trích xuất văn bản mẫu, giới hạn 10 MB | — |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

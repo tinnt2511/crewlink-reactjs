@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/events` |
-| **Menu** | Nhân sự & điều động › Lịch sự kiện |
+| **Menu** | Đội nhóm › Lịch sự kiện |
 | **Quyền cần có** | `EVENT_READ` (xem lịch, trả lời tham dự, quản lý sự kiện của nhóm mình phụ trách — mọi vai trò); `EVENT_COMPANY_MANAGE` (sự kiện toàn công ty: ADMIN, HR) |
 | **Mã nguồn** | `src/pages/EventsPage.tsx`, `src/pages/EventFormModal.tsx`, `src/pages/EventDetailDrawer.tsx`, `src/pages/EventSuggestions.tsx`, `src/pages/EventWeekView.tsx`, `src/pages/eventLayout.ts`, `src/pages/eventLabels.ts`, `src/api/eventApi.ts`, `src/api/socialApi.ts` |
 | **Backend** | Module `events` — `src/main/java/vn/crewlink/events/README.md`; gợi ý ở module `graph` (mục 2h) |
@@ -79,3 +79,4 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 | 2026-10-25 | Tạo trang Lịch sự kiện: lịch tháng, trả lời tham dự, lặp lại, dời/huỷ buổi, nhắc lịch, điểm danh | — |
 | 2026-10-25 | Gợi ý sự kiện theo người quen và danh sách người hay cùng tham dự (Neo4j) | — |
 | 2026-10-25 | Lịch tuần, sự kiện nhiều ngày, điểm danh người chưa trả lời, xuất CSV, mở ngày qua `?date=` | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

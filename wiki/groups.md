@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/groups` |
-| **Menu** | Nhân sự & điều động › Nhóm |
+| **Menu** | Đội nhóm › Nhóm |
 | **Quyền cần có** | `GROUP_READ` (xem nhóm, mọi vai trò); `GROUP_CREATE` (tạo nhóm: ADMIN, HR, MANAGER); `GROUP_JOIN` (tham gia, rời nhóm, quản lý nhóm mình phụ trách) |
 | **Mã nguồn** | `src/pages/GroupsPage.tsx`, `src/pages/GroupSuggestions.tsx`, `src/pages/GroupCalendarCard.tsx`, `src/api/groupApi.ts`, `src/api/socialApi.ts` |
 | **Backend** | Module `groups` — `src/main/java/vn/crewlink/groups/README.md`; gợi ý nhóm ở module `graph` (mục 2h) |
@@ -106,3 +106,4 @@ Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nh
 | 2026-10-25 | Ghi chú phân biệt Nhóm với Đội | — |
 | 2026-10-25 | Thông báo yêu cầu/duyệt/thêm vào nhóm; lịch của nhóm trên trang Nhóm; mở nhóm qua `?group=` | — |
 | 2026-10-25 | Cây nhóm cha–con, chuyển nhóm; gợi ý nhóm theo người quen (Neo4j) | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

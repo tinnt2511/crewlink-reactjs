@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/employees` |
-| **Menu** | Nhân sự & Điều động › Hồ sơ Nhân viên |
+| **Menu** | Nhân sự › Hồ sơ nhân viên |
 | **Quyền cần có** | `EMPLOYEE_READ` để vào page (vai trò mặc định: ADMIN, HR, MANAGER, EMPLOYEE). Các phần con cần quyền riêng, xem mục 2. |
 | **Mã nguồn** | `src/pages/EmployeesPage.tsx` + `BankAccountsPanel.tsx`, `DependentsPanel.tsx`, `EmergencyContactsPanel.tsx`, `SocialVisibilityPanel.tsx` |
 | **Backend** | Module `employee` — `src/main/java/vn/crewlink/employee/README.md` (mục CO-05..09, "Hồ sơ và CCCD", "Scope và điều động"); `docs/api-reference.md` mục Employee |
@@ -135,3 +135,4 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-25 | Bỏ ô lọc **Công ty** trong page vì trùng với ô **Công ty đang thao tác** trên sidebar | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/policy` |
-| **Menu** | Nhân sự & điều động › Chính sách |
+| **Menu** | Nhân sự › Chính sách |
 | **Quyền cần có** | `POLICY_READ` (xem); `GRAPH_POLICY_QUERY` (tra cứu theo người) |
 | **Mã nguồn** | `src/pages/PolicyPage.tsx`, `src/api/rosterApi.ts` |
 | **Backend** | Module `policy` và `graph` — mục Policy trong README module |
@@ -56,3 +56,4 @@ Khối **Phủ chính sách** cho một loại và một ngày: số nhân viên
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
 | 2026-10-25 | Lọc theo loại, xem nội dung, thông báo 409 dễ hiểu, nguồn gốc chi tiết khi tra cứu, dùng token màu (crewlink#89) | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

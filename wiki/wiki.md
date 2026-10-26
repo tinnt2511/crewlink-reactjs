@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/wiki` |
-| **Menu** | Trợ giúp › Wiki |
+| **Menu** | Hướng dẫn (Wiki) (mục cuối của menu bên trái, mọi tài khoản đã đăng nhập đều thấy) |
 | **Quyền cần có** | Chỉ cần đăng nhập, không cần permission |
 | **Mã nguồn** | `src/pages/WikiPage.tsx` |
 | **Backend** | Không gọi backend; nội dung là các file `wiki/*.md` được đóng gói lúc build |
@@ -48,3 +48,4 @@ Cho mọi người dùng đọc ngay trong ứng dụng mô tả nghiệp vụ, 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-17 | Tạo page đọc wiki ngay trong app | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

@@ -13,6 +13,14 @@ Mỗi **page** (route trong `src/App.tsx`) có đúng một file trong thư mụ
 ## Tính năng đang tắt bằng cờ build
 Một số kênh chấm công cần thiết bị đầu vào đang bị ẩn khỏi giao diện (cờ trong `src/config/features.ts`, bật bằng biến `VITE_FEATURE_*=true` lúc build): ZKTeco (`VITE_FEATURE_ZKTECO`), kiosk QR và trang `/kiosk` (`VITE_FEATURE_KIOSK_QR`), quét QR bằng camera (`VITE_FEATURE_QR_SCAN`). Backend vẫn giữ nguyên các API này. Wiki của page liên quan có ghi chú ở đầu file.
 
+## Thành phần dùng chung của khung giao diện
+Các thành phần này nằm trong `src/layout/AppLayout.tsx` và dùng ở mọi page đăng nhập, nên không có file riêng:
+- **Menu bên trái**: Tổng quan, Tin nhắn (kèm số tin chưa đọc), sáu nhóm thu gọn (Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) và Hướng dẫn (Wiki). Nhóm/mục nào tài khoản không có quyền thì ẩn; nhóm không còn mục nào thì ẩn cả nhóm. Màn hình hẹp (dưới 992 px) menu tự thu thành cột biểu tượng.
+- **Công ty đang thao tác**: ô chọn ở đầu menu, chỉ hiện khi hệ thống có hơn một công ty. Công ty chọn ở đây dùng chung cho các page làm việc theo công ty (Chấm công, Lương, Phép, Phê duyệt...); riêng Cơ cấu tổ chức và Địa điểm & công trình có ô chọn công ty riêng trong page.
+- **Tiêu đề page và nút chính**: tiêu đề, mô tả và nút tạo mới (xanh) của page hiện ở thanh trên cùng; biểu tượng dấu hỏi cạnh tiêu đề mở trang hướng dẫn của page đó trong Wiki.
+- **Chuông thông báo** (thanh trên cùng, chỉ hiện khi đã có công ty): bấm để mở hộp thư thông báo của công ty đang thao tác, có số chưa đọc (tự làm mới mỗi 30 giây). Lọc **Tất cả / Chưa xem / Đã xem**; bấm một thông báo để đánh dấu đã xem và mở trang liên quan nếu thông báo có đường dẫn; **Đọc tất cả** đánh dấu đã xem hết; công tắc **Nhận email thông báo** bật/tắt kênh email của chính bạn. Danh sách tải thêm theo trang. API: `GET /api/notifications/me`, `GET /api/notifications/me/unread-count`, `POST /api/notifications/me/{id}/read`, `POST /api/notifications/me/read-all`, `GET`/`PUT /api/notifications/me/preferences`.
+- **Menu tài khoản** (bấm vào tên ở góc phải): Quyền hạn (kèm số quyền được cấp), Bật thông báo đẩy (chỉ hiện khi trình duyệt hỗ trợ và bạn chưa chọn cho phép/chặn), Bảo mật tài khoản, Đăng xuất.
+
 ## Mục lục page
 
 | Page | Đường dẫn | File |

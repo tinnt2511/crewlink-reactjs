@@ -60,7 +60,7 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 3. Bấm vào người muốn nhắn: hội thoại mở ra (đã nhắn trước đó thì mở lại hội thoại cũ).
 
 ### 3.6. Bật thông báo trình duyệt
-1. Bấm **Bật thông báo** ở thanh trên cùng (cạnh chuông), hoặc ở trang **Tin nhắn** dưới ô tìm kiếm.
+1. Bấm **Bật thông báo đẩy** trong menu tài khoản (bấm vào tên ở góc phải thanh trên cùng), hoặc ở trang **Tin nhắn** dưới ô tìm kiếm.
 2. Chọn **Cho phép** trong hộp thoại của trình duyệt. Khung nhắc tự biến mất khi đã cho phép.
 3. Nếu lỡ chặn, trang hiện "Thông báo trình duyệt đang bị chặn…": bật lại trong cài đặt trang của trình duyệt (biểu tượng ổ khoá cạnh thanh địa chỉ).
 
@@ -126,3 +126,4 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 | 2026-10-17 | Cấu hình Firebase web chuyển sang backend (`CREWLINK_FIREBASE_WEB_*`, `GET /api/notifications/push-config`); bỏ `.env` của frontend | — |
 | 2026-10-19 | **Tin nhắn mới** dùng danh bạ chat (`GET /api/chat/contacts`): mọi tài khoản đều bắt đầu được hội thoại, tìm theo tên không dấu, hiện chức danh và phòng ban | — |
 | 2026-10-19 | Gửi ảnh và tệp (≤ 10 MB): nút đính kèm, kéo-thả, dán ảnh vào khay chờ kèm chú thích, phần trăm tải lên; xem trước ảnh, tải tệp qua link có chữ ký; xem trước "📷 Ảnh" / "📎 tên tệp" trong danh sách và thông báo | — |
+| 2026-10-26 | Cập nhật vị trí nút bật thông báo đẩy (menu tài khoản) cho khớp giao diện | |

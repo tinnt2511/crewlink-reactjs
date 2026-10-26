@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/attendance` |
-| **Menu** | Chấm công & nghỉ phép › Chấm công |
+| **Menu** | Chấm công & phép › Chấm công |
 | **Quyền cần có** | `ATTENDANCE_READ` để vào page (mặc định: ADMIN, HR, MANAGER, EMPLOYEE). Từng tab/nút cần thêm quyền riêng, xem mục 2 |
 | **Mã nguồn** | `src/pages/AttendancePage.tsx` (+ `FraudSuspectTab.tsx`, `ManualPunchTab.tsx`, `SiteChannelsTab.tsx`, `QrPunchForm.tsx`; tab Công ngày, Duyệt công, Chốt công là component nội bộ của file page) |
 | **Backend** | Module `attendance` — `src/main/java/vn/crewlink/attendance/README.md`, `docs/api-reference.md` mục "Attendance và leave" |
@@ -13,7 +13,7 @@
 ## 1. Mục đích
 Page gom toàn bộ nghiệp vụ thời gian làm việc của một công ty: định nghĩa ca và phân ca, ghi nhận lượt chấm công (web, QR kiosk), HR nhập/sửa/hủy log tay, xem công ngày do hệ thống tự tính, xử lý bất thường, giải trình quên chấm, xác nhận bảng công theo đơn vị (tổ trưởng → quản lý), khiếu nại công và cuối cùng là HR chốt bảng công tháng để chuyển sang tính lương. Nhân viên dùng để chấm công, giải trình và khiếu nại; tổ trưởng/quản lý dùng để xác nhận; HR dùng để cấu hình, điều chỉnh và chốt.
 
-Thanh lọc ở đầu page áp dụng cho nhiều tab: **Công ty** (bắt buộc chọn, chưa chọn thì page chỉ hiện thông báo "Chọn công ty để xem dữ liệu chấm công."), **Nhân viên**, **Từ ngày**, **Đến ngày** (mặc định từ mùng 1 tháng hiện tại đến hôm nay).
+Công ty lấy từ ô **Công ty đang thao tác** ở đầu thanh menu bên trái (chỉ hiện khi có hơn một công ty; nếu chỉ có một công ty thì tự dùng công ty đó); chưa có công ty nào được chọn thì page chỉ hiện thông báo "Chọn công ty để xem dữ liệu chấm công.". Các tab được gom thành ba cụm theo việc: **Của tôi** (Điểm danh, Lịch ca, Giải trình), **Quản lý** (Duyệt công, Công ngày, Chốt công) và **Cấu hình** (Mẫu ca, Wifi/Kiosk, Nhập tay chấm công); chỉ hiện cụm có ít nhất một tab được phép, còn hai tab **Tín hiệu bất thường** và **Nghi vấn chấm hộ** (cần `ATTENDANCE_AUDIT`) nằm ngoài các cụm. Thanh lọc ở đầu page áp dụng cho nhiều tab: **Nhân viên**, **Từ ngày**, **Đến ngày** (mặc định từ mùng 1 tháng hiện tại đến hôm nay).
 
 ## 2. Nghiệp vụ và quy tắc
 
@@ -83,10 +83,12 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 - "Chốt tháng" chỉ cho **tháng đã kết thúc** và không còn giải trình đang chờ duyệt; cặp vào/ra thiếu phải có giải trình đã duyệt. Vi phạm → lỗi (409) hiển thị nguyên văn từ backend. Lưu ý ô chọn tháng mặc định là tháng hiện tại, chưa kết thúc nên sẽ bị từ chối — chọn tháng trước.
 - Khi chốt, hệ thống tính lại cả tháng rồi **đóng băng** bảng tổng hợp theo nhân viên (phút làm, ngày có mặt, ngày giải trình, phút muộn/sớm/đêm/OT, ngày phép có lương, ngày vắng) — module lương đọc từ đây. Sau chốt, mọi log/lịch/giải trình/điều chỉnh của tháng đó bị chặn. Không có thao tác mở lại tháng trên giao diện.
 
+**Phạm vi dữ liệu**: xem lượt chấm, lịch ca, công ngày, bất thường, giải trình và dòng bảng công tháng theo phạm vi của tài khoản: toàn công ty (COMPANY), chính mình (SELF) hoặc nhân viên thuộc cây đơn vị mình quản lý (kể cả người được điều chuyển tạm trong đúng khoảng ngày). Cấu hình ca, chốt tháng và nhập log tay vẫn cần phạm vi toàn công ty. Khi không xác định được cây quản lý (Neo4j lỗi) hệ thống trả 503 thay vì mở rộng quyền.
+
 ## 3. Hướng dẫn sử dụng
 
 ### 3.1. Nhân viên chấm công
-1. Vào **Chấm công** › chọn **Công ty**, chọn chính mình ở **Nhân viên**.
+1. Vào **Chấm công** (chọn công ty ở thanh menu bên trái nếu có nhiều công ty), chọn chính mình ở **Nhân viên**.
 2. Tab **Điểm danh**: chọn chiều `Vào`/`Ra`, bấm **Chấm công**. Muốn chấm hộ thì chọn nhân viên ở ô **Chấm công cho** trước (cần `ATTENDANCE_ADJUST`).
 3. Hoặc dán/quét mã ở kiosk vào ô "Quét hoặc dán mã QR (v1.…)", chọn chiều, bấm **Chấm công QR**.
 4. Quên chấm: sang tab **Giải trình** → chọn **Ngày**, nhập **Lý do** → **Gửi duyệt**.
@@ -109,7 +111,7 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
-| "Chọn công ty để xem dữ liệu chấm công." | Chưa chọn công ty | Chọn ở ô **Công ty** |
+| "Chọn công ty để xem dữ liệu chấm công." | Chưa chọn công ty | Chọn ở ô **Công ty đang thao tác** trên thanh menu bên trái |
 | Không thấy khối chấm công | Thiếu `ATTENDANCE_PUNCH` (và `ATTENDANCE_ADJUST` để chấm hộ), hoặc tài khoản không gắn nhân viên | Dùng tài khoản nhân viên, nhờ quản trị cấp quyền |
 | Chấm công lỗi "chưa được điều động" / "Không đúng công trình điều động hiệu lực" | Nhân viên chưa có điều động hiệu lực tới công trình | HR điều động nhân viên ở page Điều động Công tác |
 | Mã QR báo hết hạn | Mã đổi mỗi 30 giây | Quét lại mã đang hiển thị |
@@ -118,6 +120,7 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 | Xác nhận cấp quản lý 409 | Dữ liệu công đổi sau xác nhận cấp tổ trưởng | Trả về để tổ trưởng xác nhận lại |
 | Chốt tháng báo lỗi | Tháng chưa kết thúc, còn giải trình chờ, thiếu giải trình cho cặp vào/ra thiếu, hoặc chưa đủ xác nhận khi bật bắt buộc | Xử lý theo nội dung lỗi rồi chốt lại |
 | Thao tác bị chặn trên tháng cũ | Tháng đã chốt | Không thao tác lại được |
+| 503 "Chưa xác định được phạm vi nhân viên bạn quản lý..." | Dịch vụ sơ đồ tổ chức (Neo4j) tạm thời không khả dụng nên hệ thống không xác định được phạm vi xem; hệ thống từ chối thay vì cấp quyền rộng hơn | Thử lại sau; báo quản trị nếu kéo dài |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint (tiền tố `/api/attendance/tenants/{tenantId}`) |
@@ -132,6 +135,8 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 | Wifi công trình | `GET/POST /worksites/{siteId}/wifi`, `DELETE /wifi/{id}` |
 | Kiosk | `GET/POST /kiosks`, `PUT /kiosks/{id}`, `POST /kiosks/{id}/rotate-key`; màn kiosk dùng `GET /api/kiosk/qr` (header `X-Kiosk-Key`) |
 | Công ngày / bất thường / tính lại | `GET /daily`, `GET /anomalies`, `POST /daily/recalculate` |
+| Tab Tín hiệu bất thường | `GET /punches/anomalies?from&to&jumpMinutes` |
+| Tab Nghi vấn chấm hộ | `GET /fraud-suspects?status`, `POST /fraud-suspects/{id}/resolve`; nút Chạy phân tích ngay: `POST /api/graph/tenants/{tenantId}/fraud/detect` |
 | Giải trình | `GET/POST /explanations` |
 | Duyệt công | `GET /reviews`, `GET /reviews/{orgUnitId}/{year}/{month}/timesheet`, `POST …/team-confirm`, `…/manager-confirm`, `…/return` |
 | Khiếu nại | `GET/POST /disputes`, `POST /disputes/{id}/resolve` |
@@ -156,3 +161,6 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-26 | Thêm tab "Nghi vấn chấm hộ" (phân tích đồ thị chấm hộ/dùng chung thiết bị, xử lý/bỏ qua, chạy phân tích ngay) | — |
 | 2026-10-17 | Chấm công trên web (tự chấm và chấm hộ) không kiểm tra khoảng cách, ghi người thao tác; thêm nguồn `WEB`, endpoint `/punches/web`, cột Người chấm | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái); mô tả ba cụm tab; bổ sung API của hai tab bất thường/nghi vấn | |
+| 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |

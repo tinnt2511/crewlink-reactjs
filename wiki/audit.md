@@ -22,7 +22,7 @@ Tra cứu lịch sử thay đổi của **một hồ sơ cụ thể** (một nh�
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Tra cứu lịch sử một hồ sơ
-1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng) (đổi công ty sẽ xóa kết quả đang xem).
+1. Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái, chỉ hiện khi hệ thống có hơn một công ty) (đổi công ty sẽ xóa kết quả đang xem).
 2. Chọn **Loại hồ sơ** trong danh sách (gõ để tìm): Hồ sơ nhân viên, Mẫu hợp đồng, Hợp đồng lao động, Yêu cầu ký số, Ca làm việc, Lịch phân ca, Bản ghi chấm công, Giải trình chấm công, Bảng công tháng, Đơn nghỉ phép, Đăng ký webhook.
 3. Dán **Mã hồ sơ** (UUID). Nếu không có mã này, dùng page Tra cứu nhật ký.
 4. Bấm **Tra cứu**. Bảng hiện **Thời gian**, **Thao tác** (CREATED, UPDATED...), **Trường thay đổi**, **Người thực hiện** (mã người dùng).
@@ -54,3 +54,4 @@ Tra cứu lịch sử thay đổi của **một hồ sơ cụ thể** (một nh�
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |

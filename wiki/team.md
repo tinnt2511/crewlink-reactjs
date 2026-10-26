@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/team` |
-| **Menu** | Nhân sự & điều động › Đội của tôi |
+| **Menu** | Đội nhóm › Đội của tôi |
 | **Quyền cần có** | `GRAPH_SCOPE_SELF` (xem đội của mình) hoặc `GRAPH_SCOPE_QUERY` (xem đội của quản lý bất kỳ, dành cho HR/quản trị) |
 | **Mã nguồn** | `src/pages/TeamPage.tsx`, `src/api/graphApi.ts` |
 | **Backend** | Module `graph` — `GET /api/graph/tenants/{t}/scope/me` và `/scope` |
@@ -56,3 +56,4 @@ Muốn đội thay đổi: đổi trưởng đơn vị (bước 2) hoặc điề
 |---|---|---|
 | 2026-10-24 | Tạo trang | |
 | 2026-10-25 | Thêm cách thiết lập đội (3.0) và phân biệt Đội với Nhóm | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

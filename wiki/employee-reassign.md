@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/employees/reassign` (có thể kèm tham số truy vấn employeeId để chọn sẵn nhân viên) |
-| **Menu** | Nhân sự & Điều động › Điều động Công tác |
+| **Menu** | Nhân sự › Điều động |
 | **Quyền cần có** | `EMPLOYEE_ASSIGNMENT_WRITE` (vai trò mặc định: ADMIN, HR, MANAGER). Thiếu quyền thì không vào được route. |
 | **Mã nguồn** | `src/pages/EmployeeReassignPage.tsx`, `src/api/assignmentsApi.ts` |
 | **Backend** | Module `employee` (package `internal.assignment`) — README mục "Scope và điều động"; `docs/api-reference.md` mục Employee |
@@ -79,3 +79,4 @@ Page dùng để bổ nhiệm, điều chuyển, sửa thông tin quyết địn
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-24 | Thêm history tại panel, lọc ngày, hiệu chỉnh có audit và hủy mềm có lý do | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

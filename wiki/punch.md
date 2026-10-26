@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/punch` |
-| **Menu** | Chấm công & nghỉ phép › Chấm công của tôi |
+| **Menu** | Chấm công & phép › Chấm công của tôi |
 | **Quyền cần có** | `ATTENDANCE_PUNCH` và tài khoản gắn hồ sơ nhân viên |
 | **Mã nguồn** | `src/pages/MyPunchPage.tsx` (+ `QrPunchForm.tsx` khi bật cờ QR) |
 | **Backend** | Module `attendance` — `POST /api/attendance/tenants/{t}/punches/gps` và `/punches/qr` |
@@ -45,3 +45,4 @@ Nhân viên tự chấm công vào hoặc ra ca trên điện thoại bằng đ�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

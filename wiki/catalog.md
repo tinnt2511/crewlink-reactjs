@@ -29,7 +29,7 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem và thêm mục danh mục
-1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng); vào tab **Danh mục**.
+1. Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái, chỉ hiện khi hệ thống có hơn một công ty); vào tab **Danh mục**.
 2. Dùng ô **Lọc theo loại** để thu hẹp bảng (cột Loại, Mã, Tên, Ngày lễ, Trạng thái).
 3. Có quyền ghi: điền **Loại**, **Mã**, **Tên**, **Hoạt động** (Có/Không) rồi bấm **Thêm**. Thành công: "Đã thêm danh mục".
 
@@ -45,7 +45,7 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
-| "Chọn công ty để xem danh mục." | Chưa chọn công ty | Chọn công ty |
+| "Chọn công ty để xem danh mục." | Chưa chọn công ty | Chọn ở ô **Công ty đang thao tác** trên thanh menu bên trái |
 | Thẻ **Hoạt động** / **Tắt** | Trạng thái mục danh mục | — |
 | 409 trùng mã / chồng lấn hiệu lực | Mã đã có, hoặc khoảng hiệu lực/bậc thuế chồng | Đổi mã; chỉnh Từ ngày và khoảng bậc |
 | 400 | Dữ liệu sai (ví dụ ngày lễ thiếu ngày) | Sửa theo thông báo máy chủ |
@@ -74,3 +74,5 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |

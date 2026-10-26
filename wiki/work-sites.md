@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/organizations/worksites` |
-| **Menu** | TỔ CHỨC & VẬN HÀNH › Địa điểm & Công trình |
+| **Menu** | Tổ chức › Địa điểm & công trình |
 | **Quyền cần có** | Xem: `WORKSITE_READ`. Thêm / Chỉnh sửa: `WORKSITE_WRITE` (vai trò mặc định: ADMIN, HR; xem được: ADMIN, HR, MANAGER, EMPLOYEE) |
 | **Mã nguồn** | `src/pages/WorkSitesPage.tsx`, `src/api/workSiteApi.ts` |
 | **Backend** | Module `organization` — `README.md` mục "Cơ cấu hiệu lực và công trình"; `docs/api-reference.md` (`/api/organizations/worksites*`) |
@@ -69,3 +69,4 @@ Quản lý danh mục địa điểm làm việc / công trình của từng cô
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

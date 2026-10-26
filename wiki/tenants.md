@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/organizations/tenants` |
-| **Menu** | TỔ CHỨC & VẬN HÀNH › Công ty & Pháp nhân |
+| **Menu** | Tổ chức › Công ty & pháp nhân |
 | **Quyền cần có** | Xem: `ORG_UNIT_READ`. Thêm công ty / Chỉnh sửa: `ORG_UNIT_WRITE` (vai trò mặc định: ADMIN, HR). Nút "Cấu hình" hiện với mọi người xem được page nhưng chỉ lưu được khi có `ORG_UNIT_WRITE` hoặc `EMPLOYEE_ASSIGNMENT_WRITE` |
 | **Mã nguồn** | `src/pages/TenantsPage.tsx`, `src/components/TenantSettings.tsx` (ngăn kéo Cấu hình), `src/api/organizationApi.ts` |
 | **Backend** | Module `organization` — `README.md` mục "Core issues #1, #2, #3"; `docs/api-reference.md` (`/api/organizations/tenants*`, `/api/settings/tenant`) |
@@ -66,3 +66,4 @@ Quản lý danh sách công ty / pháp nhân (tenant): mã, tên, mã số thu�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

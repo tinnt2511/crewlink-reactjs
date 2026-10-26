@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/roster` |
-| **Menu** | Chấm công & nghỉ phép › Lịch ca & đổi ca |
+| **Menu** | Chấm công & phép › Lịch ca & đổi ca |
 | **Quyền cần có** | `ROSTER_READ` (xem lịch); `ROSTER_SWAP` (gửi và phản hồi đề nghị); `GRAPH_ROSTER_QUERY` (gợi ý người thay, chuỗi đổi ca, rủi ro kỹ năng) |
 | **Mã nguồn** | `src/pages/RosterPage.tsx`, `src/api/rosterApi.ts` |
 | **Backend** | Module `roster` và `graph` — `docs/api-reference.md` mục Roster và đổi ca vòng |
@@ -64,3 +64,4 @@ Tab **Rủi ro kỹ năng**, khối **Gợi ý đào tạo chéo**: người đ�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

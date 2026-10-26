@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/employees/positions` |
-| **Menu** | NHÂN SỰ & ĐIỀU ĐỘNG › Vị trí & Cấp bậc |
+| **Menu** | Nhân sự › Vị trí & cấp bậc |
 | **Quyền cần có** | Xem: `EMPLOYEE_READ`. Thêm / Sửa / Xóa: `EMPLOYEE_WRITE` (vai trò mặc định: ADMIN, HR). Danh sách đơn vị lấy thêm bằng `ORG_UNIT_READ` |
 | **Mã nguồn** | `src/pages/PositionsPage.tsx` (gồm component con `Staffing`), `src/api/employeeApi.ts` |
 | **Backend** | Module `employee` — `README.md` mục "Cấp bậc, vị trí và định biên"; `docs/api-reference.md` (`/api/employees/positions*`) |
@@ -75,3 +75,4 @@ Quản lý danh mục **vị trí** (chức danh gắn với một đơn vị t�
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |

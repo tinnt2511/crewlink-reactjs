@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/leave` |
-| **Menu** | Chấm công & nghỉ phép › Phép & đơn từ |
+| **Menu** | Chấm công & phép › Phép & đơn từ |
 | **Quyền cần có** | `LEAVE_READ` để vào page; `LEAVE_REQUEST` để gửi đơn (cả hai mặc định: ADMIN, HR, MANAGER, EMPLOYEE) |
 | **Mã nguồn** | `src/pages/LeavePage.tsx` |
 | **Backend** | Module `leave` — `src/main/java/vn/crewlink/leave/README.md`; module `workflow` cho luồng duyệt — `docs/api-reference.md` mục "Attendance và leave" |
@@ -12,7 +12,7 @@
 Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, gửi các loại đơn (phép năm, nghỉ không lương, nghỉ chế độ, tăng ca, công tác, đi muộn, về sớm) và theo dõi trạng thái duyệt. HR/quản lý có `LEAVE_READ` ở phạm vi công ty có thể chọn nhân viên khác để xem quỹ phép và lịch sử đơn (nhưng không gửi thay).
 
 ## 2. Nghiệp vụ và quy tắc
-- Phải chọn **Công ty** và **Nhân viên** (và **Năm**, mặc định năm hiện tại, 2020–2100) mới thấy dữ liệu; chưa chọn thì page hiện "Chọn công ty và nhân viên để xem phép.". Nhân viên thường chỉ xem được bản thân (phạm vi SELF); xem người khác cần phạm vi công ty.
+- Phải có công ty (ô **Công ty đang thao tác** ở đầu thanh menu bên trái (chỉ hiện khi có hơn một công ty; nếu chỉ có một công ty thì tự dùng công ty đó)) và chọn **Nhân viên** (và **Năm**, mặc định năm hiện tại, 2020–2100) mới thấy dữ liệu; chưa chọn thì page hiện "Chọn công ty và nhân viên để xem phép.". Nhân viên thường chỉ xem được bản thân (phạm vi SELF); xem người khác cần phạm vi công ty.
 - **Form "Gửi đơn mới" chỉ hiện khi** tài khoản có `LEAVE_REQUEST` **và** nhân viên đang chọn chính là mình. Không có chức năng gửi đơn thay người khác trên page này.
 - Các **Loại đơn**: Phép năm, Nghỉ không lương, Nghỉ chế độ, Tăng ca, Công tác, Đi muộn, Về sớm. Trường **Số phút (đi muộn/về sớm)**: bắt buộc (1–1440) với Tăng ca, Đi muộn, Về sớm và **không được điền** với các loại còn lại; sai → 400 "Loại đơn, khoảng ngày hoặc số phút không hợp lệ".
 - **Khoảng ngày** phải cùng một năm dương lịch, ngày bắt đầu ≤ ngày kết thúc, không sớm hơn 1 năm trước và không muộn hơn 2 năm sau hôm nay; ngày bắt đầu không trước ngày vào làm và nhân viên phải đang hoạt động (409 "Nhân viên không hoạt động tại ngày bắt đầu đơn"). Với Phép năm/Nghỉ không lương/Nghỉ chế độ, trùng ngày với đơn nghỉ khác chưa bị từ chối → 409 "Đã có đơn nghỉ trùng ngày".
@@ -24,10 +24,12 @@ Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, g�
 - Khi đơn được duyệt/từ chối, công ngày của các ngày liên quan được tính lại (nghỉ có lương `P`/`CĐ`/`CT`, `KL`; OT chỉ tính tới số phút trong đơn Tăng ca đã duyệt; đơn Đi muộn/Về sớm hoàn lại số phút tương ứng) — xem wiki `attendance`.
 - Page không có nút hủy/sửa/rút đơn đã gửi.
 
+**Phạm vi dữ liệu**: xem quỹ phép và danh sách đơn của một nhân viên được phép với phạm vi toàn công ty (COMPANY), chính mình (SELF) hoặc nhân viên thuộc cây đơn vị mình quản lý trong năm được hỏi. Không xác định được cây quản lý (Neo4j lỗi) thì trả 503.
+
 ## 3. Hướng dẫn sử dụng
 
 ### 3.1. Xem quỹ phép
-1. Vào **Phép & đơn từ**, chọn **Công ty**; **Nhân viên** mặc định là chính bạn nếu tài khoản có hồ sơ nhân viên.
+1. Vào **Phép & đơn từ**, chọn công ty ở thanh menu bên trái nếu có nhiều công ty; **Nhân viên** mặc định là chính bạn nếu tài khoản có hồ sơ nhân viên.
 2. Chọn **Năm**. Xem các số Phép cơ bản, Thâm niên, Chuyển kỳ, Đang chờ, Còn lại.
 
 ### 3.2. Gửi đơn
@@ -45,6 +47,7 @@ Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, g�
 | Không thấy form "Gửi đơn mới" | Thiếu `LEAVE_REQUEST` hoặc đang xem nhân viên khác | Chọn lại chính mình |
 | Gửi đơn lỗi 409 | "Quỹ phép còn lại không đủ", "Đã có đơn nghỉ trùng ngày", nhân viên không hoạt động, hoặc công ty chưa cấu hình luồng duyệt `LEAVE_REQUEST` | Giảm số ngày / đổi ngày / nhờ quản trị cấu hình luồng |
 | Gửi đơn lỗi 400 | Dữ liệu sai (thiếu/thừa số phút, khoảng ngày vắt qua năm hoặc ngoài giới hạn) | Sửa theo nội dung lỗi |
+| 503 "Chưa xác định được phạm vi nhân viên bạn quản lý..." | Dịch vụ sơ đồ tổ chức (Neo4j) tạm thời không khả dụng nên hệ thống không xác định được phạm vi xem; hệ thống từ chối thay vì cấp quyền rộng hơn | Thử lại sau; báo quản trị nếu kéo dài |
 
 ## 5. API liên quan
 | Hành động trên giao diện | Endpoint |
@@ -65,3 +68,6 @@ Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, g�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |
+| 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |

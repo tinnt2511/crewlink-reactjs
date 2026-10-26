@@ -20,7 +20,7 @@ Tìm trong nhật ký thay đổi của một công ty theo loại đối tượ
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Tìm kiếm
-1. Chọn **Công ty đang thao tác** (ô chọn ở thanh trên cùng).
+1. Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái, chỉ hiện khi hệ thống có hơn một công ty).
 2. Ở thẻ **Bộ lọc**: chọn **Loại** (`EMPLOYEE`, `SALARY_RECORD`, `CONTRACT`, `LEAVE_REQUEST`), **Thao tác** (`CREATED`, `UPDATED`, `DELETED`), **Thời gian** (chọn từ ngày giờ đến ngày giờ). Mỗi bộ lọc là tùy chọn.
 3. Bấm **Tìm kiếm**. Bảng hiện **Thời gian**, **Loại**, **Thao tác**, **Người thực hiện** (mã người dùng).
 
@@ -48,3 +48,4 @@ Tìm trong nhật ký thay đổi của một công ty theo loại đối tượ
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
+| 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |

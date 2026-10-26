@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/organizations/structure` |
-| **Menu** | TỔ CHỨC & VẬN HÀNH › Cơ cấu Tổ chức |
+| **Menu** | Tổ chức › Cơ cấu tổ chức |
 | **Quyền cần có** | Xem: `ORG_UNIT_READ`. Thêm đơn vị / Tái cơ cấu: `ORG_UNIT_WRITE` (vai trò mặc định: ADMIN, HR; ORG_UNIT_READ có cả MANAGER, EMPLOYEE) |
 | **Mã nguồn** | `src/pages/OrgStructurePage.tsx`, `src/pages/orgStructureModel.ts` |
 | **Backend** | Module `organization` — `README.md` mục CO-04 và "Cơ cấu hiệu lực"; `docs/api-reference.md` (`/api/organizations/units*`) |
@@ -92,3 +92,4 @@ Khối **Gợi ý điều động theo kỹ năng**: chọn vị trí, khai báo
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
