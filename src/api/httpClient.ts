@@ -13,7 +13,8 @@ export const httpClient = axios.create({ baseURL: '/api' });
 
 httpClient.interceptors.request.use((config) => {
 	const tokens = getTokens();
-	if (tokens?.accessToken) {
+	// API công khai (/api/public/**) không được gắn token: token hết hạn gửi kèm thì backend trả 401.
+	if (tokens?.accessToken && !config.url?.startsWith('/public/')) {
 		config.headers.set('Authorization', `Bearer ${tokens.accessToken}`);
 	}
 	return config;

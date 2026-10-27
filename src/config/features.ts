@@ -5,6 +5,12 @@
  */
 const enabled = (name: string) => import.meta.env[name] === 'true';
 
+/**
+ * Công ty của trang blog `/blog` và `/blog/{slug}`: mỗi bản triển khai là một công ty nên link chia sẻ không chứa
+ * tenantId, FE lấy từ biến môi trường lúc build (vd VITE_BLOG_TENANT_ID=<uuid> npm run build).
+ */
+export const BLOG_TENANT_ID: string | undefined = import.meta.env.VITE_BLOG_TENANT_ID || undefined;
+
 export const FEATURES = {
 	/** Máy chấm công ZKTeco (tab "Máy chấm công ZKTeco" ở trang Tích hợp). */
 	zkteco: enabled('VITE_FEATURE_ZKTECO'),

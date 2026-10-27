@@ -41,6 +41,9 @@ import { MyPayslipsPage } from './pages/MyPayslipsPage';
 import { IamAdminPage } from './pages/IamAdminPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChatPage } from './pages/ChatPage';
+import { PostsPage } from './pages/PostsPage';
+import { BlogCategoriesPage, BlogReviewPage, BlogsPage, MyBlogsPage } from './pages/BlogsPage';
+import { PublicBlogPage, PublicBlogsPage } from './pages/PublicBlogPages';
 import { ChatRealtimeProvider } from './components/chat/ChatRealtimeProvider';
 import { PERMISSIONS } from './constants/permissions';
 
@@ -53,6 +56,9 @@ export default function App() {
 			<Route path="/login" element={<LoginPage />} />
 			{FEATURES.kioskQr && <Route path="/kiosk" element={<KioskPage />} />}
 			<Route path="/login/sso" element={<LoginPage />} />
+			{/* Link chia sẻ blog: người ngoài đọc bài công khai không cần đăng nhập, nên nằm ngoài RequireAuth. */}
+			<Route path="/blog" element={<PublicBlogsPage />} />
+			<Route path="/blog/:slug" element={<PublicBlogPage />} />
 			<Route element={<RequireAuth />}>
 				<Route element={<ChatRealtimeProvider><AppLayout /></ChatRealtimeProvider>}>
 					<Route path="/" element={<DashboardPage />} />
@@ -60,6 +66,11 @@ export default function App() {
 					<Route path="/account/permissions" element={<AccountPermissionsPage />} />
 					<Route path="/chat" element={<ChatPage />} />
 					<Route path="/chat/:conversationId" element={<ChatPage />} />
+					<Route path="/posts" element={<RequirePermission permission={PERMISSIONS.POST_READ}><PostsPage /></RequirePermission>} />
+					<Route path="/blogs" element={<RequirePermission permission={[PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]}><BlogsPage /></RequirePermission>} />
+					<Route path="/blogs/review" element={<RequirePermission permission={PERMISSIONS.BLOG_REVIEW}><BlogReviewPage /></RequirePermission>} />
+					<Route path="/blogs/mine" element={<RequirePermission permission={PERMISSIONS.BLOG_CREATE}><MyBlogsPage /></RequirePermission>} />
+					<Route path="/blogs/categories" element={<RequirePermission permission={PERMISSIONS.BLOG_MANAGE}><BlogCategoriesPage /></RequirePermission>} />
 					<Route path="/organizations/structure" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><OrgStructurePage /></RequirePermission>} />
 					<Route path="/organizations/worksites" element={<RequirePermission permission={PERMISSIONS.WORKSITE_READ}><WorkSitesPage /></RequirePermission>} />
 					<Route path="/organizations/tenants" element={<RequirePermission permission={PERMISSIONS.ORG_UNIT_READ}><TenantsPage /></RequirePermission>} />
