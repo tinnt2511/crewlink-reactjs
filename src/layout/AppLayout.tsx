@@ -16,16 +16,20 @@ import {
 	EnvironmentOutlined,
 	FileTextOutlined,
 	FolderOpenOutlined,
+	FormOutlined,
 	HistoryOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
 	MessageOutlined,
+	NotificationOutlined,
 	QuestionCircleOutlined,
+	ReadOutlined,
 	SafetyCertificateOutlined,
 	ScheduleOutlined,
 	SettingOutlined,
 	ShopOutlined,
 	SwapOutlined,
+	TagsOutlined,
 	TeamOutlined,
 	UserOutlined,
 	WalletOutlined,
@@ -80,7 +84,20 @@ function AppLayoutInner() {
 
 	const menuItems = useMemo<MenuProps['items']>(() => {
 		const leaf = (to: string, icon: ReactNode, label: ReactNode, perms?: string[]) => ({ key: to, icon, label: <Link to={to}>{label}</Link>, perms });
+		const allowed = <T extends { perms?: string[] },>(items: T[]) => items.filter(({ perms }) => perms?.some(hasPermission)).map(({ perms: _perms, ...item }) => item);
+		const contentLeaves = allowed([
+			leaf('/posts', <NotificationOutlined />, 'Bảng tin', [PERMISSIONS.POST_READ]),
+			leaf('/blogs', <ReadOutlined />, 'Blog', [PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]),
+		]);
 		const groups = [
+			{
+				key: 'g-blog-admin', icon: <FormOutlined />, label: 'Quản trị blog',
+				children: [
+					leaf('/blogs/review', <AuditOutlined />, 'Hàng chờ duyệt', [PERMISSIONS.BLOG_REVIEW]),
+					leaf('/blogs/mine', <FileTextOutlined />, 'Blog của tôi', [PERMISSIONS.BLOG_CREATE]),
+					leaf('/blogs/categories', <TagsOutlined />, 'Chuyên mục', [PERMISSIONS.BLOG_MANAGE]),
+				],
+			},
 			{
 				key: 'g-org', icon: <ApartmentOutlined />, label: 'Tổ chức',
 				children: [
@@ -143,7 +160,7 @@ function AppLayoutInner() {
 		const visibleGroups = groups
 			.map(({ children, ...group }) => ({
 				...group,
-				children: children.filter(({ perms }) => perms?.some(hasPermission)).map(({ perms: _perms, ...item }) => item),
+				children: allowed(children),
 			}))
 			.filter((group) => group.children.length > 0);
 		return [
@@ -158,6 +175,7 @@ function AppLayoutInner() {
 					</Link>
 				),
 			},
+			...contentLeaves,
 			...visibleGroups,
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
 			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Hướng dẫn (Wiki)</Link> },

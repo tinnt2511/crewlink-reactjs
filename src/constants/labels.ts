@@ -33,6 +33,8 @@ export const auditActionLabel = make({
 	SIGNED: 'Đã ký', COMPLETED: 'Hoàn tất', DISABLED: 'Khóa', CALCULATED: 'Tính toán', EXPORTED: 'Xuất dữ liệu', KEY_ROTATED: 'Đổi khóa mã hóa',
 	LOCKED: 'Khóa', MANAGER_CONFIRMED: 'Quản lý xác nhận', MANUAL_CREATED: 'Nhập tay', MAPPED: 'Ánh xạ', RECALCULATED: 'Tính lại',
 	RETURNED: 'Trả lại', TEAM_CONFIRMED: 'Tổ trưởng xác nhận', VERSION_ADDED: 'Thêm phiên bản', VOIDED: 'Hủy bỏ',
+	PINNED: 'Ghim', UNPINNED: 'Bỏ ghim', HIDDEN: 'Ẩn', UNHIDDEN: 'Bỏ ẩn', WITHDRAWN: 'Rút khỏi hàng chờ', APPROVED: 'Duyệt',
+	REJECTED: 'Từ chối', PUBLISHED: 'Xuất bản', ARCHIVED: 'Lưu trữ',
 });
 
 export const toOptions = (values: string[], label: (value?: string | null) => string) => values.map(value => ({ value, label: label(value) }));
@@ -40,3 +42,22 @@ export const toOptions = (values: string[], label: (value?: string | null) => st
 /** Cấp gán chính sách và loại chính sách, dùng khi hiển thị nhóm nhân viên bị ảnh hưởng. */
 export const policyLevelLabel = make({ TENANT: 'Công ty', ORG_UNIT: 'Đơn vị', POSITION: 'Vị trí', EMPLOYEE: 'Cá nhân' });
 export const policyTypeLabel = make({ SALARY: 'Lương', OVERTIME: 'Làm thêm', ALLOWANCE: 'Phụ cấp', LEAVE: 'Quỹ phép' });
+/** Bảng tin & blog (module `post`). */
+export const visibilityLabel = make({ COMPANY: 'Toàn công ty', GROUP: 'Nhóm', PRIVATE: 'Riêng tư' });
+/** ADR-002: ý nghĩa từng phạm vi hiển thị; nhóm là đơn vị tổ chức (phòng ban) vì hệ thống chưa có module Groups. */
+export const visibilityHint = make({
+	COMPANY: 'Mọi nhân viên trong công ty',
+	GROUP: 'Chỉ thành viên một nhóm (phòng ban và đơn vị con)',
+	PRIVATE: 'Chỉ tác giả và người có quyền quản trị',
+});
+/** Phạm vi blog: chỉ COMPANY và PUBLIC. */
+export const blogVisibilityLabel = make({ COMPANY: 'Nội bộ công ty', PUBLIC: 'Công khai' });
+export const blogVisibilityHint = make({
+	COMPANY: 'Mọi nhân viên trong công ty đều đọc được',
+	PUBLIC: 'Thêm người ngoài công ty đọc được qua liên kết, không cần đăng nhập',
+});
+export const blogStatusLabel = make({
+	DRAFT: 'Bản nháp', PENDING_REVIEW: 'Chờ duyệt', PUBLISHED: 'Đã xuất bản', REJECTED: 'Bị từ chối', ARCHIVED: 'Đã lưu trữ',
+});
+export const reactionLabel = make({ LIKE: 'Thích', LOVE: 'Yêu thích', HAHA: 'Haha', WOW: 'Wow', SAD: 'Buồn', ANGRY: 'Phẫn nộ' });
+export const reactionEmoji: Record<string, string> = { LIKE: '👍', LOVE: '❤️', HAHA: '😆', WOW: '😮', SAD: '😢', ANGRY: '😡' };
