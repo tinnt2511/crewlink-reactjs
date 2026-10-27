@@ -31,6 +31,10 @@ Các thành phần này nằm trong `src/layout/AppLayout.tsx` và dùng ở m�
 | Bảo mật tài khoản | `/account/security` | [account-security.md](./account-security.md) |
 | Quyền hạn của tôi | `/account/permissions` | [account-permissions.md](./account-permissions.md) |
 | Tin nhắn | `/chat` và `/chat/:conversationId` | [chat.md](./chat.md) |
+| Bảng tin | `/posts` | [posts.md](./posts.md) |
+| Blog nội bộ | `/blogs` | [blogs.md](./blogs.md) |
+| Quản trị blog | `/blogs/review`, `/blogs/mine`, `/blogs/categories` | [blog-admin.md](./blog-admin.md) |
+| Trang blog chia sẻ | `/blog`, `/blog/:slug` | [public-blogs.md](./public-blogs.md) |
 | Cơ cấu Tổ chức | `/organizations/structure` | [org-structure.md](./org-structure.md) |
 | Địa điểm & Công trình | `/organizations/worksites` | [work-sites.md](./work-sites.md) |
 | Công ty & Pháp nhân | `/organizations/tenants` | [tenants.md](./tenants.md) |
