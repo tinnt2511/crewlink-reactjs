@@ -94,7 +94,7 @@ export function EventFormModal({ tenantId, initial, defaultDate, managedGroups, 
 				<Select mode="multiple" showSearch optionFilterProp="label" loading={members.isLoading} placeholder="Chọn thành viên của nhóm"
 					options={(members.data ?? []).map(m => ({ value: m.employeeId, label: m.fullName ?? 'Thành viên' }))} />
 			</Form.Item>}
-			<Form.Item name="range" label="Thời gian" rules={[{ required: true, message: 'Chọn giờ bắt đầu và kết thúc' }]}>
+			<Form.Item name="range" label="Thời gian" rules={[{ required: true, message: 'Chọn giờ bắt đầu và kết thúc' }, { validator: (_, value?: [Dayjs, Dayjs]) => !editing && value?.[0] && value[0].isBefore(dayjs().subtract(5, 'minute')) ? Promise.reject(new Error('Không tạo được sự kiện trong quá khứ; hãy chọn thời điểm bắt đầu từ bây giờ trở đi')) : Promise.resolve() }]}>
 				<DatePicker.RangePicker showTime={{ format: 'HH:mm', minuteStep: 5 }} format="DD/MM/YYYY HH:mm" style={{ width: '100%' }} />
 			</Form.Item>
 			<Flex gap={12} wrap>

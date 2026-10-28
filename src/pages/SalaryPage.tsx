@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { App, Button, DatePicker, Flex, Form, Input, InputNumber, Modal, Select, Switch, Table, Tag, Typography } from 'antd';
+import { App, Button, DatePicker, Flex, Form, Input, InputNumber, Modal, Popconfirm, Select, Switch, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 import { salaryApi } from '../api/operationsApi';
@@ -28,6 +28,11 @@ export function SalaryPage() {
 	const add = useMutation({
 		mutationFn: (v: { baseSalary: number; allowance: number; currency: string; effectiveFrom: dayjs.Dayjs; reason?: string }) => salaryApi.add(tenantId!, employee!.id, { ...v, effectiveFrom: v.effectiveFrom.format('YYYY-MM-DD') }),
 		onSuccess: () => { client.invalidateQueries({ queryKey: ['salary'] }); message.success('Đã cập nhật lịch sử lương'); },
+		onError: e => message.error(getApiErrorMessage(e)),
+	});
+	const cancel = useMutation({
+		mutationFn: (recordId: string) => salaryApi.cancel(tenantId!, employee!.id, recordId),
+		onSuccess: () => { client.invalidateQueries({ queryKey: ['salary'] }); message.success('Đã hủy bản ghi lương'); },
 		onError: e => message.error(getApiErrorMessage(e)),
 	});
 	const sortedHistory = useMemo(() => [...(history.data ?? [])].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)), [history.data]);
@@ -60,7 +65,7 @@ export function SalaryPage() {
 		<Modal title={employee ? `Lương của ${employee.code} — ${employee.fullName}` : ''} open={!!employee} onCancel={() => setEmployee(null)} footer={null} width={820} destroyOnHidden>
 			{hasPermission(PERMISSIONS.SALARY_WRITE) && <Form layout="vertical" onFinish={add.mutate} style={{ background: COLORS.bg.muted, borderRadius: COLORS.radius.sm, padding: 12, marginBottom: 16 }}>
 				<Flex wrap gap={12} align="end">
-					<Form.Item name="baseSalary" label="Lương cơ bản" rules={[{ required: true }]} style={{ marginBottom: 0 }}><InputNumber min={0} style={{ width: 160 }} /></Form.Item>
+					<Form.Item name="baseSalary" label="Lương cơ bản" rules={[{ required: true }, { type: 'number', min: 1, message: 'Lương cơ bản phải lớn hơn 0' }]} style={{ marginBottom: 0 }}><InputNumber style={{ width: 160 }} /></Form.Item>
 					<Form.Item name="allowance" label="Phụ cấp" rules={[{ required: true }]} style={{ marginBottom: 0 }}><InputNumber min={0} style={{ width: 160 }} /></Form.Item>
 					<Form.Item name="currency" label="Tiền tệ" initialValue="VND" style={{ marginBottom: 0 }}><Select options={['VND', 'USD'].map(value => ({ value, label: value }))} style={{ width: 100 }} /></Form.Item>
 					<Form.Item name="effectiveFrom" label="Ngày hiệu lực" initialValue={dayjs()} rules={[{ required: true }]} style={{ marginBottom: 0 }}><DatePicker /></Form.Item>
@@ -77,6 +82,7 @@ export function SalaryPage() {
 					{ title: 'Phụ cấp', render: (_, r) => money(r.allowance, r.currency) },
 					{ title: 'Thay đổi', render: (_, r) => { const prev = sortedHistory[sortedHistory.findIndex(x => x.id === r.id) + 1]; if (!prev || !prev.baseSalary) return '—'; const pct = ((r.baseSalary - prev.baseSalary) / prev.baseSalary) * 100; return `${prev.baseSalary.toLocaleString()} → ${r.baseSalary.toLocaleString()} (${pct >= 0 ? '+' : ''}${pct.toFixed(1).replace('.', ',')}%)`; } },
 					{ title: 'Lý do', dataIndex: 'reason' },
+					...(hasPermission(PERMISSIONS.SALARY_WRITE) ? [{ title: '', render: (_: unknown, r: { id: string }) => r.id === sortedHistory[0]?.id ? <Popconfirm title="Hủy bản ghi lương mới nhất?" description="Dùng khi nhập sai; bản ghi trước đó được mở lại. Không hủy được nếu đã có kỳ lương tính từ ngày này." okText="Hủy bản ghi" cancelText="Giữ lại" onConfirm={() => cancel.mutate(r.id)}><Button size="small" danger loading={cancel.isPending}>Hủy bản ghi</Button></Popconfirm> : null }] : []),
 				]} />
 		</Modal>
 	</>;

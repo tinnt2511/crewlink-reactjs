@@ -9,6 +9,7 @@ export const statusLabel = make({
 	PENDING_TEAM: 'Chờ tổ trưởng xác nhận', TEAM_CONFIRMED: 'Tổ trưởng đã xác nhận', MANAGER_CONFIRMED: 'Quản lý đã xác nhận',
 });
 
+export const shiftModeLabel = make({ FIXED: 'Cố định', ROTATING: 'Luân phiên' });
 export const punchDirectionLabel = make({ IN: 'Vào', OUT: 'Ra' });
 export const punchSourceLabel = make({ FACE: 'Khuôn mặt', WIFI: 'Wifi', QR: 'Mã QR', DEVICE: 'Máy chấm công', MANUAL: 'Nhập tay', GPS: 'Định vị GPS', WEB: 'Chấm trên web' });
 /** Loại đơn nghỉ/đơn từ (kèm giải trình quên chấm công) trong cây nguồn gốc dòng lương. */

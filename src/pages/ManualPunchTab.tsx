@@ -11,9 +11,9 @@ import { getApiErrorMessage } from '../api/errors';
 import { OperationCard } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import { punchSourceLabel } from '../constants/labels';
+import { dateTimeFormatter } from '../lib/format';
 
 const DIRECTION = { IN: 'Vào', OUT: 'Ra' } as const;
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 /**
  * HR nhập/sửa/hủy log chấm công (AT-08). Log gốc không bị xóa: hủy là bản ghi riêng, sửa = hủy + log mới;

@@ -27,6 +27,7 @@ export function CompanyDocumentsPage() {
 	const [status, setStatus] = useState<string>();
 	const [expiringOnly, setExpiringOnly] = useState(false);
 	const [createOpen, setCreateOpen] = useState(false);
+	const [editing, setEditing] = useState<CompanyDocument>();
 	const [superseding, setSuperseding] = useState<CompanyDocument>();
 	const [busy, setBusy] = useState(false);
 	const [createForm] = Form.useForm(); const [supersedeForm] = Form.useForm();
@@ -66,7 +67,7 @@ export function CompanyDocumentsPage() {
 			<div style={{ flex: 1, minWidth: 320 }}>
 				<OperationCard title="Tài liệu">
 					<Space wrap style={{ marginBottom: 12 }}>
-						{canManage && <Button type="primary" disabled={!groups.data?.length} onClick={() => { createForm.resetFields(); createForm.setFieldsValue({ groupId }); setCreateOpen(true); }}>+ Thêm tài liệu</Button>}
+						{canManage && <Button type="primary" disabled={!groups.data?.length} onClick={() => { setEditing(undefined); createForm.resetFields(); createForm.setFieldsValue({ groupId }); setCreateOpen(true); }}>+ Thêm tài liệu</Button>}
 						<Select allowClear placeholder="Trạng thái" style={{ width: 170 }} value={status} onChange={setStatus} options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))} />
 						<Checkbox checked={expiringOnly} onChange={e => setExpiringOnly(e.target.checked)}>Sắp hết hạn (30 ngày)</Checkbox>
 					</Space>
@@ -80,14 +81,15 @@ export function CompanyDocumentsPage() {
 							...(canManage ? [{ title: '', render: (_: unknown, d: CompanyDocument) => <Space size={4} wrap>
 								{d.status !== 'ARCHIVED' && d.status !== 'SUPERSEDED' && <Upload showUploadList={false} beforeUpload={file => { void run(() => documentApi.upload(tenantId!, d.id, file), 'Đã tải tệp lên'); return false; }}><Button size="small">Tải tệp</Button></Upload>}
 								{d.status === 'DRAFT' && <Popconfirm title="Kích hoạt tài liệu?" description={d.supersedesId ? 'Tài liệu cũ sẽ chuyển sang "Đã bị thay thế".' : undefined} okText="Kích hoạt" cancelText="Hủy" onConfirm={() => run(() => documentApi.activate(tenantId!, d.id), 'Đã kích hoạt')}><Button size="small" type="primary">Kích hoạt</Button></Popconfirm>}
+								{(d.status === 'DRAFT' || d.status === 'ACTIVE') && <Button size="small" onClick={() => { setEditing(d); createForm.setFieldsValue({ groupId: d.groupId, title: d.title, docType: d.docType ?? undefined, confidential: d.confidential, range: d.effectiveFrom ? [dayjs(d.effectiveFrom), d.effectiveTo ? dayjs(d.effectiveTo) : null] : undefined }); setCreateOpen(true); }}>Sửa</Button>}
 								{d.status === 'ACTIVE' && <Button size="small" onClick={() => { supersedeForm.resetFields(); supersedeForm.setFieldsValue({ title: d.title }); setSuperseding(d); }}>Thay bản mới</Button>}
 							</Space> }] : []),
 						]} />
 				</OperationCard>
 			</div>
 		</Flex>
-		<Modal title="Thêm tài liệu" open={createOpen} onCancel={() => setCreateOpen(false)} onOk={() => createForm.submit()} confirmLoading={busy} okText="Tạo bản nháp" cancelText="Hủy" destroyOnHidden>
-			<Form form={createForm} layout="vertical" onFinish={v => run(() => documentApi.create(tenantId!, { groupId: v.groupId, title: v.title, docType: v.docType || undefined, effectiveFrom: v.range?.[0]?.format('YYYY-MM-DD'), effectiveTo: v.range?.[1]?.format('YYYY-MM-DD'), confidential: !!v.confidential }), 'Đã tạo bản nháp; tải tệp lên rồi kích hoạt', () => setCreateOpen(false))}>
+		<Modal title={editing ? 'Sửa tài liệu' : 'Thêm tài liệu'} open={createOpen} onCancel={() => setCreateOpen(false)} onOk={() => createForm.submit()} confirmLoading={busy} okText={editing ? 'Lưu' : 'Tạo bản nháp'} cancelText="Hủy" destroyOnHidden>
+			<Form form={createForm} layout="vertical" onFinish={v => { const body = { groupId: v.groupId, title: v.title, docType: v.docType || undefined, effectiveFrom: v.range?.[0]?.format('YYYY-MM-DD'), effectiveTo: v.range?.[1]?.format('YYYY-MM-DD'), confidential: !!v.confidential }; return run(() => editing ? documentApi.update(tenantId!, editing.id, body) : documentApi.create(tenantId!, body), editing ? 'Đã lưu tài liệu' : 'Đã tạo bản nháp; tải tệp lên rồi kích hoạt', () => setCreateOpen(false)); }}>
 				<Form.Item name="groupId" label="Nhóm" rules={[{ required: true }]}><Select options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))} /></Form.Item>
 				<Form.Item name="title" label="Tên tài liệu" rules={[{ required: true }]}><Input maxLength={255} /></Form.Item>
 				<Form.Item name="docType" label="Loại (tùy chọn)"><Input maxLength={100} placeholder="Ví dụ: Giấy phép, Điều lệ, Giấy ủy quyền" /></Form.Item>

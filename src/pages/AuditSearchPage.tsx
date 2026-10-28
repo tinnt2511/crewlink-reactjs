@@ -8,8 +8,8 @@ import { useCompanyState } from '../hooks/useCompany';
 import { useActorLabel } from '../hooks/useActorLabel';
 import { auditActionLabel, toOptions } from '../constants/labels';
 import { documentTypeLabel } from '../constants/documentTypes';
+import { dateTimeFormatter } from '../lib/format';
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 export function AuditSearchPage({ embedded = false }: { embedded?: boolean }) {
 	const options = useOperationOptions(); const [tenantId, setTenantId] = useCompanyState(); const [params, setParams] = useState<Record<string, string | number>>({ size: 50 });

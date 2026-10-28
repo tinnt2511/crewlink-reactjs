@@ -14,6 +14,12 @@ const INDEX_SLUG = 'README';
 const slugOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '');
 const SOURCES: Record<string, () => Promise<string>> = Object.fromEntries(
 	Object.entries(FILES).map(([path, load]): [string, () => Promise<string>] => [slugOf(path), load]).filter(([slug]) => !slug.startsWith('_')));
+/** Wiki viết chung cho người dùng và lập trình viên; chỉ hiển thị phần nghiệp vụ, bỏ quy ước cập nhật, mã nguồn, API và nhật ký thay đổi. */
+function userFacing(text: string) {
+	const withoutSections = text.split(/^(?=## )/m)
+		.filter(section => !/^## (Quy ước cập nhật|\d+\.\s*Nhật ký thay đổi|Nhật ký thay đổi)/.test(section)).join('');
+	return withoutSections.split('\n').filter(line => !/^\|\s*\*\*(Mã nguồn|Backend)\*\*/.test(line)).join('\n');
+}
 const titleOf = (text: string, slug: string) => text.match(/^#\s+(.+)$/m)?.[1].trim() ?? slug;
 
 interface WikiDoc { slug: string; title: string; text: string }
@@ -51,7 +57,7 @@ export function WikiPage() {
 		queryKey: ['wiki-docs'],
 		staleTime: Infinity,
 		queryFn: async (): Promise<WikiDoc[]> => {
-			const loaded = await Promise.all(Object.entries(SOURCES).map(async ([slug, load]) => { const text = await load(); return { slug, title: titleOf(text, slug), text }; }));
+			const loaded = await Promise.all(Object.entries(SOURCES).map(async ([slug, load]) => { const text = userFacing(await load()); return { slug, title: titleOf(text, slug), text }; }));
 			return loaded.sort((a, b) => (a.slug === INDEX_SLUG ? -1 : b.slug === INDEX_SLUG ? 1 : a.title.localeCompare(b.title, 'vi')));
 		},
 	});

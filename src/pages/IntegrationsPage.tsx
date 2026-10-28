@@ -11,7 +11,7 @@ import { ZkDevicesPanel } from './ZkDevicesPanel';
 import { FEATURES } from '../config/features';
 import { useCompanyState } from '../hooks/useCompany';
 import { PERMISSIONS } from '../constants/permissions';
-import { punchDirectionLabel, punchSourceLabel, toOptions } from '../constants/labels';
+import { punchDirectionLabel, punchSourceLabel, statusLabel, toOptions } from '../constants/labels';
 
 export function IntegrationsPage() {
 	const { hasPermission } = useAuth();
@@ -42,6 +42,6 @@ export function IntegrationsPage() {
 			...(hasPermission(PERMISSIONS.INTEGRATION_MANAGE) ? [{ key: 'webhooks', label: 'Webhook', children: <OperationCard title="Điểm nhận webhook"><QueryError error={webhooks.error} retry={() => webhooks.refetch()} /><Form layout="inline" style={{ marginBottom: 16 }} onFinish={register}><Form.Item name="targetUrl" label="URL nhận" rules={[{ required: true, type: 'url' }]}><Input placeholder="https://example.com/webhook…" style={{ minWidth: 330 }} /></Form.Item><Button type="primary" htmlType="submit" loading={busy}>Đăng ký</Button></Form><Table rowKey="id" dataSource={webhooks.data ?? []} scroll={{ x: 700 }} columns={[{ title: 'Sự kiện', dataIndex: 'eventType' }, { title: 'Đích', dataIndex: 'targetUrl' }, { title: 'Trạng thái', dataIndex: 'enabled', render: (v: boolean) => <Tag color={v ? 'success' : 'default'}>{v ? 'Đang bật' : 'Tắt'}</Tag> }, { title: 'Thao tác', render: (_: unknown, row: Webhook) => <Space><Button onClick={() => setSelectedWebhook(row.id)}>Lịch sử gửi</Button>{row.enabled && <Popconfirm title="Tắt webhook?" description="Hệ thống ngoài sẽ ngừng nhận dữ liệu từ điểm này." okText="Tắt" cancelText="Hủy" onConfirm={() => run(() => integrationApi.disableWebhook(tenantId, row.id), 'Đã tắt webhook')}><Button disabled={busy}>Tắt</Button></Popconfirm>}</Space> }]} /></OperationCard> }] : []),
 		]} />}
 		<Modal title="Bí mật webhook — chỉ hiển thị một lần" open={!!secret} onCancel={() => setSecret(undefined)} onOk={() => setSecret(undefined)} okText="Đã lưu an toàn" cancelButtonProps={{ style: { display: 'none' } }}><Alert type="warning" title="Sao chép và lưu bí mật này ngay. Bạn sẽ không thể xem lại sau khi đóng." /><Typography.Paragraph style={{ marginTop: 16 }} copyable={{ text: secret }}>{secret}</Typography.Paragraph></Modal>
-		<Modal title="Lịch sử gửi webhook" open={!!selectedWebhook} onCancel={() => setSelectedWebhook(undefined)} footer={null} destroyOnHidden><QueryError error={deliveries.error} retry={() => deliveries.refetch()} /><Table rowKey="id" dataSource={deliveries.data ?? []} columns={[{ title: 'Sự kiện', dataIndex: 'eventId' }, { title: 'Trạng thái', dataIndex: 'status' }, { title: 'Lần thử', dataIndex: 'attempts' }]} /></Modal>
+		<Modal title="Lịch sử gửi webhook" open={!!selectedWebhook} onCancel={() => setSelectedWebhook(undefined)} footer={null} destroyOnHidden><QueryError error={deliveries.error} retry={() => deliveries.refetch()} /><Table rowKey="id" dataSource={deliveries.data ?? []} columns={[{ title: 'Sự kiện', dataIndex: 'eventId' }, { title: 'Trạng thái', dataIndex: 'status', render: (v: string) => statusLabel(v) }, { title: 'Lần thử', dataIndex: 'attempts' }]} /></Modal>
 	</>;
 }

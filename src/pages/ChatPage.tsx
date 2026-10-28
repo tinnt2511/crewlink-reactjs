@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { chatApi, type ConversationView, type MessageView } from '../api/chatApi';
 import { getApiErrorMessage } from '../api/errors';
 import { useAuth } from '../auth/AuthContext';
+import { PageHeader } from '../layout/PageHeader';
 import { patchLocalMessage, updateConversationCache, upsertMessage, findConversation } from '../components/chat/chatCache';
 import { ChatWindow } from '../components/chat/ChatWindow';
 import { attachmentProblem, isImageFile } from '../components/chat/chatFormat';
@@ -179,6 +180,7 @@ export function ChatPage() {
 				overflow: 'hidden',
 			}}
 		>
+			<PageHeader title="Tin nhắn" description="Trò chuyện trực tiếp với đồng nghiệp." />
 			{showList && (
 				<div style={{ width: narrow ? '100%' : 340, flexShrink: 0, borderRight: narrow ? 'none' : `1px solid ${COLORS.border.default}`, background: COLORS.bg.sidebar }}>
 					<ConversationList

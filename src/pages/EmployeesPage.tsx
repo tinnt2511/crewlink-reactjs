@@ -90,7 +90,7 @@ function EmployeeEditor({ employee, tenants, tenantId, onClose }: { employee: Em
 				</>}
 				<Col xs={24} sm={12}><Form.Item name="fullName" label="Họ tên" rules={[{ required: true, whitespace: true }]} style={itemStyle}><Input maxLength={255} /></Form.Item></Col>
 				<Col xs={24} sm={12}><Form.Item name="birthDate" label="Ngày sinh" style={itemStyle}><DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" disabledDate={date => date.isAfter(dayjs(), 'day')} /></Form.Item></Col>
-				<Col xs={24} sm={12}><Form.Item name="phone" label="Số điện thoại" style={itemStyle}><Input maxLength={30} /></Form.Item></Col>
+				<Col xs={24} sm={12}><Form.Item name="phone" label="Số điện thoại" style={itemStyle} rules={[{ pattern: /^(\+84|0)[0-9]{9,10}$/, message: 'Số điện thoại không hợp lệ (vd: 0912345678)' }]}><Input maxLength={30} /></Form.Item></Col>
 				<Col xs={24} sm={12}><Form.Item name="email" label="Email" rules={[{ type: 'email' }]} style={itemStyle}><Input maxLength={255} /></Form.Item></Col>
 				<Col xs={24} sm={12}><Form.Item name="address" label="Địa chỉ" style={itemStyle}><Input maxLength={500} /></Form.Item></Col>
 				<Col xs={24} sm={12}><Form.Item name="avatarUrl" label="Đường dẫn ảnh đại diện" rules={[{ type: 'url' }]} style={itemStyle}><Input maxLength={500} /></Form.Item></Col>

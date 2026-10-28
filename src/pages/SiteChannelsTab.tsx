@@ -10,8 +10,8 @@ import { PERMISSIONS } from '../constants/permissions';
 import { useAuth } from '../auth/AuthContext';
 import { FEATURES } from '../config/features';
 import type { Kiosk, KioskWithKey, SiteWifi } from '../types/api';
+import { dateTimeFormatter } from '../lib/format';
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 /** HR cấu hình Wifi chấm công theo công trình và kiosk QR động (AT-03). */
 export function SiteChannelsTab({ tenantId }: { tenantId: string }) {

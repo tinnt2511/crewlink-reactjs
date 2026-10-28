@@ -2,7 +2,7 @@ import axios from 'axios';
 import { httpClient } from './httpClient';
 
 export interface ContractTemplate {
-	id: string; tenantId: string; code: string; version: number; name: string; body: string;
+	id: string; tenantId: string; code: string; version: number; name: string; body: string; termMonths?: number | null;
 }
 export interface ParsedContractTemplate { body: string }
 export interface ContractDocument {
@@ -18,7 +18,7 @@ export interface SignatureRequest {
 }
 export const contractApi = {
 	templates: async (tenantId: string) => (await httpClient.get<ContractTemplate[]>(`/contracts/tenants/${tenantId}/templates`)).data,
-	createTemplate: async (tenantId: string, body: { code: string; name: string; body: string }) =>
+	createTemplate: async (tenantId: string, body: { code: string; name: string; body: string; termMonths?: number | null }) =>
 		(await httpClient.post<ContractTemplate>(`/contracts/tenants/${tenantId}/templates`, body)).data,
 	parseTemplate: async (tenantId: string, file: File) => {
 		const form = new FormData();
@@ -33,6 +33,8 @@ export const contractApi = {
 	alerts: async (tenantId: string) => (await httpClient.get<ContractAlert[]>(`/contracts/tenants/${tenantId}/expiry-alerts`)).data,
 	requestSignature: async (tenantId: string, id: string, signerUserId: string) =>
 		(await httpClient.post<ContractDocument>(`/contracts/tenants/${tenantId}/documents/${id}/signature-requests`, { signerUserId })).data,
+	activateManually: async (tenantId: string, id: string) =>
+		(await httpClient.post<ContractDocument>(`/contracts/tenants/${tenantId}/documents/${id}/manual-signature`)).data,
 	getSignature: async (tenantId: string, id: string) =>
 		(await httpClient.get<SignatureRequest>(`/signatures/tenants/${tenantId}/requests/${id}`)).data,
 	pollSignature: async (tenantId: string, id: string) =>
@@ -40,7 +42,7 @@ export const contractApi = {
 };
 
 export interface Shift {
-	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string; breakMinutes: number; toleranceMinutes: number;
+	id: string; tenantId: string; code: string; name: string; mode: 'FIXED' | 'ROTATING'; shiftStart: string; shiftEnd: string; breakMinutes: number; toleranceMinutes: number; active: boolean;
 }
 export interface Schedule {
 	id: string; tenantId: string; employeeId: string; workSiteId: string; shiftPatternId: string; workDate: string;
@@ -104,6 +106,10 @@ export const attendanceApi = {
 	shifts: async (tenantId: string) => (await httpClient.get<Shift[]>(`/attendance/tenants/${tenantId}/shifts`)).data,
 	createShift: async (tenantId: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
 		(await httpClient.post<Shift>(`/attendance/tenants/${tenantId}/shifts`, body)).data,
+	updateShift: async (tenantId: string, id: string, body: { code: string; name: string; mode: string; shiftStart: string; shiftEnd: string; breakMinutes?: number; toleranceMinutes?: number }) =>
+		(await httpClient.put<Shift>(`/attendance/tenants/${tenantId}/shifts/${id}`, body)).data,
+	setShiftActive: async (tenantId: string, id: string, active: boolean) =>
+		(await httpClient.put<Shift>(`/attendance/tenants/${tenantId}/shifts/${id}/active`, { active })).data,
 	schedules: async (tenantId: string, employeeId: string, from: string, to: string) =>
 		(await httpClient.get<Schedule[]>(`/attendance/tenants/${tenantId}/schedules`, { params: { employeeId, from, to } })).data,
 	createSchedule: async (tenantId: string, body: { employeeId: string; from: string; to: string; shiftPatternIds: string[] }) =>
@@ -117,7 +123,7 @@ export const attendanceApi = {
 		(await httpClient.post<Punch>(`/attendance/tenants/${tenantId}/punches/gps`, body)).data,
 	explanations: async (tenantId: string, from: string, to: string) =>
 		(await httpClient.get<Explanation[]>(`/attendance/tenants/${tenantId}/explanations`, { params: { from, to } })).data,
-	explain: async (tenantId: string, body: { workDate: string; reason: string }) =>
+	explain: async (tenantId: string, body: { workDate: string; reason: string; employeeId?: string }) =>
 		(await httpClient.post<Explanation>(`/attendance/tenants/${tenantId}/explanations`, body)).data,
 	closeMonth: async (tenantId: string, year: number, month: number) =>
 		(await httpClient.post(`/attendance/tenants/${tenantId}/month-closures`, { year, month })).data,
@@ -178,7 +184,7 @@ export const leaveApi = {
 		(await httpClient.get<LeaveRequest[]>(`/leave/tenants/${tenantId}/employees/${employeeId}/requests`, { params: { year } })).data,
 	balance: async (tenantId: string, employeeId: string, year: number) =>
 		(await httpClient.get<LeaveBalance>(`/leave/tenants/${tenantId}/employees/${employeeId}/balance`, { params: { year } })).data,
-	submit: async (tenantId: string, body: { kind: LeaveKind; startDate: string; endDate: string; requestedMinutes?: number; reason: string }) =>
+	submit: async (tenantId: string, body: { kind: LeaveKind; startDate: string; endDate: string; requestedMinutes?: number; reason: string; employeeId?: string }) =>
 		(await httpClient.post<LeaveRequest>(`/leave/tenants/${tenantId}/requests`, body)).data,
 };
 
@@ -311,6 +317,8 @@ export const salaryApi = {
 	current: async (tenantId: string) => (await httpClient.get<import('../types/api').SalaryRecordView[]>(`/salary/tenants/${tenantId}/current`)).data,
 	history: async (tenantId: string, employeeId: string) =>
 		(await httpClient.get<import('../types/api').SalaryRecordView[]>(`/salary/tenants/${tenantId}/employees/${employeeId}/history`)).data,
+	cancel: async (tenantId: string, employeeId: string, recordId: string) =>
+		void (await httpClient.delete(`/salary/tenants/${tenantId}/employees/${employeeId}/history/${recordId}`)),
 	add: async (tenantId: string, employeeId: string, body: { baseSalary: number; allowance: number; currency: string; effectiveFrom: string; reason?: string }) =>
 		(await httpClient.post<import('../types/api').SalaryRecordView>(`/salary/tenants/${tenantId}/employees/${employeeId}/history`, body)).data,
 };

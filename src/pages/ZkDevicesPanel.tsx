@@ -11,9 +11,9 @@ import { PERMISSIONS } from '../constants/permissions';
 import { OperationCard } from '../components/OperationScope';
 import { QueryError } from '../components/QueryError';
 import type { ZkDevice, ZkEvent, ZkPin } from '../types/api';
+import { dateTimeFormatter } from '../lib/format';
 
 const RESULT: Record<string, { label: string; color: string }> = { ACCEPTED: { label: 'Đã nhận', color: 'green' }, UNMATCHED: { label: 'Chưa gắn PIN', color: 'gold' }, REJECTED: { label: 'Bị từ chối', color: 'red' } };
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
 
 /** Quản trị máy chấm công ZKTeco (giao thức push ADMS): đăng ký máy, gắn PIN với nhân viên và xử lý log chưa khớp. */
 export function ZkDevicesPanel({ tenantId }: { tenantId: string }) {

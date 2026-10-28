@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { Alert, App, Button, DatePicker, Empty, Flex, Form, Input, Modal, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, App, Button, DatePicker, Empty, Flex, Form, Input, InputNumber, Modal, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { employeeApi } from '../api/employeeApi';
@@ -15,6 +15,13 @@ import { COLORS } from '../theme/colors';
 import { useCompanyState } from '../hooks/useCompany';
 import { useOperationOptions } from '../hooks/useOperationOptions';
 
+/** Các trường giá trị của từng loại chính sách; khóa phải khớp PolicyTypes.VALUE_KEYS ở backend. */
+const POLICY_VALUE_FIELDS: Record<string, { key: string; label: string }[]> = {
+	SALARY: [{ key: 'multiplier', label: 'Hệ số lương' }],
+	OVERTIME: [{ key: 'weekdayMultiplier', label: 'Hệ số làm thêm ngày thường' }, { key: 'restDayMultiplier', label: 'Hệ số làm thêm ngày nghỉ tuần' }, { key: 'holidayMultiplier', label: 'Hệ số làm thêm ngày lễ' }],
+	ALLOWANCE: [{ key: 'amount', label: 'Phụ cấp (VND)' }],
+	LEAVE: [{ key: 'annualDays', label: 'Số ngày phép năm' }, { key: 'seniorityYearsPerBonus', label: 'Số năm thâm niên mỗi lần được thêm 1 ngày' }, { key: 'carryoverMaxDays', label: 'Phép chuyển sang năm sau tối đa (ngày)' }, { key: 'carryoverExpiryMonth', label: 'Tháng hết hạn phép chuyển (0 = không hết hạn)' }],
+};
 const TYPE_LABEL: Record<string, string> = { SALARY: 'Lương', OVERTIME: 'Làm thêm', ALLOWANCE: 'Phụ cấp', LEAVE: 'Quỹ phép' };
 const LEVEL_LABEL: Record<string, string> = { TENANT: 'Công ty', ORG_UNIT: 'Đơn vị', POSITION: 'Vị trí', EMPLOYEE: 'Cá nhân' };
 const TYPE_COLOR: Record<string, string> = { SALARY: 'blue', OVERTIME: 'cyan', ALLOWANCE: 'gold', LEAVE: 'green' };
@@ -47,7 +54,9 @@ export function PolicyPage() {
 	const [saving, setSaving] = useState(false);
 	async function save(task: () => Promise<unknown>, ok: string, done: () => void, conflict?: keyof typeof CONFLICT_MESSAGE) {
 		setSaving(true);
-		try { await task(); message.success(ok); await client.invalidateQueries({ queryKey: ['policies'] }); done(); }
+		try { await task(); message.success(ok); await client.invalidateQueries({ predicate: q => String(q.queryKey[0]).startsWith('polic') }); done();
+			// Đồ thị Neo4j được đồng bộ bất đồng bộ nên tải lại số liệu phủ chính sách thêm một lần sau khi đồng bộ xong.
+			setTimeout(() => { void client.invalidateQueries({ queryKey: ['policy-coverage'] }); }, 3000); }
 		catch (e) { message.error(conflict && isAxiosError(e) && e.response?.status === 409 ? CONFLICT_MESSAGE[conflict] : getApiErrorMessage(e)); } finally { setSaving(false); }
 	}
 	const [typeFilter, setTypeFilter] = useState<string>();
@@ -133,14 +142,13 @@ export function PolicyPage() {
 			</div>}
 		</Flex>}
 		<Modal open={createOpen} onCancel={() => setCreateOpen(false)} title="Tạo chính sách" okText="Tạo" cancelText="Hủy" onOk={() => createForm.submit()} confirmLoading={saving} destroyOnHidden>
-			<Form form={createForm} layout="vertical" initialValues={{ type: 'OVERTIME', value: '{}' }} onFinish={(v: { type: string; name: string; value: string }) => {
-				let value: Record<string, unknown> | null = null;
-				try { value = v.value?.trim() ? JSON.parse(v.value) : null; } catch { message.error('Giá trị phải là JSON hợp lệ'); return; }
-				return save(() => policyApi.create(tenantId!, { type: v.type, name: v.name, value }), 'Đã tạo chính sách', () => { setCreateOpen(false); createForm.resetFields(); }, 'create');
+			<Form form={createForm} layout="vertical" initialValues={{ type: 'OVERTIME' }} onFinish={(v: { type: string; name: string; value?: Record<string, number | null> }) => {
+				const value = Object.fromEntries(Object.entries(v.value ?? {}).filter(([, n]) => n != null));
+				return save(() => policyApi.create(tenantId!, { type: v.type, name: v.name, value: Object.keys(value).length ? value : null }), 'Đã tạo chính sách', () => { setCreateOpen(false); createForm.resetFields(); }, 'create');
 			}}>
-				<Form.Item name="type" label="Loại" rules={[{ required: true }]}><Select options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))} /></Form.Item>
+				<Form.Item name="type" label="Loại" rules={[{ required: true }]}><Select options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))} onChange={() => createForm.setFieldValue('value', undefined)} /></Form.Item>
 				<Form.Item name="name" label="Tên (không trùng trong cùng loại)" rules={[{ required: true, whitespace: true }]}><Input maxLength={255} /></Form.Item>
-				<Form.Item name="value" label="Giá trị (JSON)" extra="Cấu trúc theo từng loại chưa được backend quy định; nhập đúng quy ước của công ty."><Input.TextArea rows={4} style={{ fontFamily: 'var(--font-mono)' }} /></Form.Item>
+				<Form.Item noStyle shouldUpdate={(a, b) => a.type !== b.type}>{({ getFieldValue }) => (POLICY_VALUE_FIELDS[getFieldValue('type')] ?? []).map(f => <Form.Item key={f.key} name={['value', f.key]} label={f.label}><InputNumber min={0} style={{ width: '100%' }} /></Form.Item>)}</Form.Item>
 			</Form>
 		</Modal>
 		<Modal open={!!assigning} onCancel={() => setAssigning(undefined)} title={`Gán chính sách: ${assigning?.name ?? ''}`} okText="Gán" cancelText="Hủy" onOk={() => assignForm.submit()} confirmLoading={saving} destroyOnHidden>
