@@ -165,22 +165,12 @@ function AppLayoutInner() {
 			.filter((group) => group.children.length > 0);
 		return [
 			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/">Tổng quan</Link> },
-			{
-				key: '/chat',
-				icon: <MessageOutlined />,
-				label: (
-					<Link to="/chat" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-						Tin nhắn
-						{chatUnread > 0 && <Badge count={chatUnread} overflowCount={99} size="small" color={COLORS.primary.main} />}
-					</Link>
-				),
-			},
 			...contentLeaves,
 			...visibleGroups,
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
 			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Hướng dẫn (Wiki)</Link> },
 		];
-	}, [hasPermission, chatUnread]);
+	}, [hasPermission]);
 
 	// Chỉ mở nhóm chứa trang hiện tại; người dùng có thể mở/đóng nhóm khác.
 	const activeGroup = useMemo(() => {
@@ -408,6 +398,39 @@ function AppLayoutInner() {
 					<Space size={16} align="center" style={{ flexShrink: 0 }}>
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
+						<Tooltip title="Tin nhắn">
+							<button
+								type="button"
+								aria-label="Tin nhắn"
+								onClick={() => navigate('/chat')}
+								style={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									width: 40,
+									height: 40,
+									borderRadius: 9999,
+									border: '1px solid var(--color-border)',
+									background: COLORS.bg.card,
+									cursor: 'pointer',
+									boxShadow: 'var(--shadow-xs)',
+									transition: 'all 0.2s ease',
+									padding: 0,
+								}}
+								onMouseEnter={(e) => {
+									e.currentTarget.style.borderColor = COLORS.border.focus;
+									e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+								}}
+								onMouseLeave={(e) => {
+									e.currentTarget.style.borderColor = 'var(--color-border)';
+									e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
+								}}
+							>
+								<Badge count={chatUnread} size="small" overflowCount={99}>
+									<MessageOutlined style={{ fontSize: 18, color: COLORS.text.secondary }} />
+								</Badge>
+							</button>
+						</Tooltip>
 						<NotificationBell />
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button
