@@ -252,7 +252,10 @@ export interface AuditEntry {
 	id: string; tenantId: string; aggregateType: string; aggregateId: string;
 	action: string; changedFields: string; actorUserId: string | null; occurredAt: string;
 }
+export interface AuditRecordSummary { aggregateId: string; changeCount: number; lastOccurredAt: string; lastAction: string; label: string | null }
 export const auditApi = {
+	records: async (tenantId: string, type: string) =>
+		(await httpClient.get<AuditRecordSummary[]>(`/audit/tenants/${tenantId}/records/${encodeURIComponent(type)}`)).data,
 	history: async (tenantId: string, type: string, id: string) =>
 		(await httpClient.get<AuditEntry[]>(`/audit/tenants/${tenantId}/records/${encodeURIComponent(type)}/${id}`)).data,
 	search: async (tenantId: string, params: { type?: string; action?: string; actorUserId?: string; from?: string; to?: string; page?: number; size?: number }) =>
