@@ -17,6 +17,7 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 - **Xác thực hai lớp**: nếu tài khoản đã bật 2FA, bước đăng nhập mật khẩu chưa cấp phiên mà trả một *challenge* (HTTP 202). Form chuyển sang ô "Mã xác thực 2 lớp". Theo README backend, challenge dùng một lần, sống 5 phút và tối đa 5 lần nhập sai; quá hạn hoặc quá số lần thì phải đăng nhập lại từ đầu.
 - **Mã TOTP**: đúng 6 chữ số (ô nhập báo "Nhập 6 chữ số" nếu sai định dạng), chu kỳ 30 giây, backend chấp nhận lệch ±1 bước và **không cho dùng lại một mã đã được chấp nhận** — nếu vừa dùng mã đó, hãy chờ mã kế tiếp.
 - **SSO chỉ hiện khi backend báo đã bật** (`enabled`). SSO không tự tạo tài khoản: tài khoản CrewLink phải được liên kết trước với issuer/subject bởi người có quyền `IAM_SSO_LINK`. Chưa liên kết thì đổi mã thất bại và hiện "Đăng nhập SSO không thành công" (hoặc chi tiết lỗi từ server).
+- **Định tuyến trên Vercel**: các request `/api/*` được rewrite về backend production; khi bắt đầu SSO, trình duyệt chuyển thẳng sang domain backend để callback OAuth giữ đúng host. Callback hoàn tất đưa người dùng về `/login/sso` trên frontend.
 - **Mã SSO dùng một lần, sống 60 giây** (README backend). Mã được trả về qua phần fragment của URL (`#code=...`); trang đọc mã, xóa fragment khỏi thanh địa chỉ ngay, rồi mới gọi đổi lấy token. Tải lại trang `/login/sso` sau đó sẽ không còn mã nên không làm gì.
 - **Token**: access token (JWT, 15 phút) và refresh token được lưu ở trình duyệt; khi access token hết hạn, lớp gọi API tự dùng refresh token để gia hạn, nếu thất bại thì xóa phiên và bị đưa về `/login`. Quyền của người dùng lấy từ JWT, nên quyền mới được cấp chỉ có hiệu lực sau khi gia hạn/đăng nhập lại.
 - **Quay lại trang đang xem**: nếu bị đưa tới `/login` từ một route khác, sau khi đăng nhập mật khẩu/2FA thành công hệ thống chuyển về đúng route đó; ngược lại về `/`. Đăng nhập SSO luôn về `/`.
@@ -74,3 +75,4 @@ Cổng vào của hệ thống quản trị CrewLink. Người dùng đăng nh�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-14 | Ẩn hộp "Tài khoản mẫu" khỏi bản production (chỉ hiện khi chạy dev) | — |
+| 2026-12-09 | Định tuyến API, SSO và WebSocket tới backend production Vercel | — |

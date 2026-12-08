@@ -167,6 +167,12 @@ Vite mặc định proxy đến `http://localhost:8088`. Có thể đổi đích
 API_PROXY_TARGET=http://127.0.0.1:8089 npm run dev -- --host 127.0.0.1 --port 5179 --strictPort
 ```
 
+Trên Vercel, `vercel.json` rewrite `/api/*` tới backend production
+`https://crewlink-eight.vercel.app`; SSO được chuyển thẳng sang backend và
+WebSocket chat dùng `VITE_BACKEND_ORIGIN` (mặc định cùng domain này). Nếu đổi
+domain backend, cập nhật `VITE_BACKEND_ORIGIN` lúc build FE và destination trong
+`vercel.json` rồi deploy lại.
+
 Các màn hình công trình/cơ cấu tổ chức vô hiệu hóa nút ghi khi thiếu permission.
 Form công trình kiểm tra vĩ độ [-90,90], kinh độ [-180,180], bán kính nguyên >= 1;
 tọa độ bằng 0 vẫn hiển thị đúng.

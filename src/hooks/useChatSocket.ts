@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { ChatErrorView, MessageView, ReadEvent, TypingEvent } from '../api/chatApi';
 import { getTokens } from '../api/tokenStore';
+import { CHAT_WS_URL } from '../config/backend';
 
 export interface ChatSocketHandlers {
 	onMessage: (message: MessageView) => void;
@@ -14,12 +15,6 @@ export interface ChatSocketHandlers {
 	onConnected: () => void;
 	/** Server từ chối CONNECT (thường do token hết hạn): gọi một API REST để interceptor làm mới token. */
 	onRejected: () => void;
-}
-
-/** Cùng host với trang: dev đi qua proxy `/ws` của Vite, production qua nginx. */
-function brokerUrl(): string {
-	const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-	return `${protocol}://${window.location.host}/ws`;
 }
 
 function parse<T>(frame: IMessage): T | null {
@@ -46,7 +41,7 @@ export function useChatSocket(userId: string | undefined, handlers: ChatSocketHa
 	useEffect(() => {
 		if (!userId) return;
 		const client = new Client({
-			brokerURL: brokerUrl(),
+			brokerURL: CHAT_WS_URL,
 			reconnectDelay: 5000,
 			heartbeatIncoming: 20000,
 			heartbeatOutgoing: 20000,

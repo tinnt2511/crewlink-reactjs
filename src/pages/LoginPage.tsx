@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { getApiErrorMessage } from '../api/errors';
 import { authApi } from '../api/authApi';
+import { backendUrl } from '../config/backend';
 import { useAuth } from '../auth/AuthContext';
 import { COLORS } from '../theme/colors';
 
@@ -272,7 +273,7 @@ export function LoginPage() {
 					</Form>}
 					{ssoConfig.error && <Alert type="warning" showIcon title="Không thể tải cấu hình đăng nhập SSO" style={{ marginTop: 12 }} />}
 					{ssoConfig.data?.enabled && <Button block style={{ marginTop: 12 }}
-						onClick={() => window.location.assign(ssoConfig.data.authorizationUrl)}>Đăng nhập bằng SSO</Button>}
+						onClick={() => window.location.assign(backendUrl(ssoConfig.data.authorizationUrl))}>Đăng nhập bằng SSO</Button>}
 
 					{/* Tài khoản mẫu chỉ có ở bản dev; bản build production không được lộ mật khẩu seed. */}
 					{import.meta.env.DEV && (
