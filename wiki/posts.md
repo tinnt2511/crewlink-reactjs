@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/posts` |
-| **Menu** | Bảng tin (mục ngoài cùng, ngay dưới Tin nhắn) |
+| **Menu** | Bảng tin (mục ngoài cùng của menu bên trái, ngay dưới Tổng quan) |
 | **Quyền cần có** | `POST_READ` (xem); `POST_CREATE` (đăng); `POST_UPDATE_OWN` (sửa bài, gắn/gỡ tệp của mình); `POST_DELETE_OWN` (gỡ bài của mình); `POST_MODERATE` (ẩn, ghim, gỡ bài và bình luận của người khác; vai trò mặc định ADMIN, HR); `CONTENT_INTERACT` (bình luận, cảm xúc) |
 | **Mã nguồn** | `src/pages/PostsPage.tsx`, `src/components/content/*` (cảm xúc, bình luận, tag, phạm vi, tệp), `src/api/postApi.ts` |
 | **Backend** | Module `post` — `src/main/java/vn/crewlink/post/README.md` (ADR-001 → ADR-010) |
@@ -75,3 +75,4 @@ Bấm **👍 Thích** để thích, rê chuột lên nút để chọn cảm xú
 | 2026-10-25 | Đưa mục **Bảng tin** ra ngoài cùng menu (bỏ nhóm Truyền thông nội bộ) | |
 | 2026-10-27 | Ô **Tag**: gõ để tìm tag có sẵn (gọi API sau 300 ms), hiện trạng thái đang tìm/lỗi/không có kết quả | |
 | 2026-10-27 | Thêm ô **Lọc theo tag** trên thanh lọc bảng tin: gõ để gọi API gợi ý tag và chọn (thay cho nhãn tag chỉ hiện khi bấm tag trên bài) | |
+| 2026-12-09 | Sửa vị trí trong menu: Bảng tin nằm ngay dưới Tổng quan (Tin nhắn đã chuyển lên thanh trên cùng) | |
