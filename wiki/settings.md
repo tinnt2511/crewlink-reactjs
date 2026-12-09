@@ -46,6 +46,9 @@ Trên giao diện, mỗi thẻ hiện nhãn là phần mô tả tiếng Việt c
 ### 3.2. Xem cấu hình từ trang Công ty & Pháp nhân
 1. Vào [tenants](./tenants.md), bấm **Cấu hình** ở dòng công ty. Ngăn kéo hiển thị cùng các thẻ như trên, cho đúng công ty đó.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Cài đặt**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -77,3 +80,4 @@ Trên giao diện, mỗi thẻ hiện nhãn là phần mô tả tiếng Việt c
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

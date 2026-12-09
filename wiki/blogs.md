@@ -46,6 +46,9 @@ Bài viết dài (chia sẻ kinh nghiệm, hướng dẫn, tin nội bộ) có t
 4. Bấm thẻ bài để đọc, bình luận, bày tỏ cảm xúc.
 
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Viết blog**, **Tìm blog**, **Đọc bài**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -93,3 +96,4 @@ Bài viết dài (chia sẻ kinh nghiệm, hướng dẫn, tin nội bộ) có t
 | 2026-10-26 | Nút **Sao chép link** (`/blog/{slug}`) cho mọi bài đã xuất bản kèm ghi chú ai xem được; nhãn Công khai/Nội bộ trên mọi thẻ bài; thông báo 403 khi sửa bài đã xuất bản | |
 | 2026-10-27 | Nút **Sao chép link** và ghi chú "Ai có link cũng xem được" chỉ hiện với bài Công khai đã xuất bản | |
 | 2026-10-27 | Ô **Chuyên mục** và **Tag** khi viết blog: gõ để gọi API tìm và hiện danh sách kết quả liên quan để chọn (chờ 300 ms sau lần gõ cuối, có trạng thái đang tìm/lỗi/không có kết quả) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

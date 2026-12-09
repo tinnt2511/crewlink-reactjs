@@ -34,6 +34,9 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 2. Ngăn bên phải hiện cây: **Công thức** (phiên bản), **Hồ sơ lương** hiệu lực cuối kỳ (cho lương cơ bản, phụ cấp), **Tham số pháp lý** đã áp dụng (tỷ lệ BHXH, biểu thuế, kèm ngày hiệu lực), **Bảng công tháng đã chốt**, các **Công ngày** và bên dưới là **Log chấm công**, **Đơn đã duyệt**, **Lịch phân ca** của ngày đó. Bấm mũi tên để mở/thu từng nhánh.
 3. Dòng chỉ dùng lương cơ bản/phụ cấp/tỷ lệ pháp lý chỉ có nhánh công thức và nhánh hồ sơ lương/tham số pháp lý tương ứng. Ngày công có ghi "suy ra" nghĩa là nguồn được dựng lại từ dữ liệu hiện có vì tháng đó chốt trước khi hệ thống ghi nhận nguồn lúc tính công. Ngăn chỉ hiện khóa tham chiếu và ngày hiệu lực, không hiện số tiền của hồ sơ lương.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Phiếu lương**, **Đọc phiếu**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -68,3 +71,4 @@ Cho mỗi nhân viên xem phiếu lương của chính mình theo năm (người
 | 2026-10-25 | Ngăn **Vì sao?** thêm nhánh **Hồ sơ lương** và **Tham số pháp lý** (BHXH, thuế), đánh dấu ngày công "suy ra" | — |
 | 2026-10-26 | Ngăn **Vì sao?** báo thân thiện (không hiện mã kỹ thuật) khi chưa có dữ liệu truy vết, kèm nút **Thử lại**; ghi nhận đã kiểm trên trình duyệt (#90) | |
 | 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

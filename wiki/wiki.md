@@ -27,6 +27,9 @@ Cho mọi người dùng đọc ngay trong ứng dụng mô tả nghiệp vụ, 
 ### 3.2. Tìm trong hướng dẫn
 1. Nhập từ khóa vào **Tìm trong hướng dẫn...**; danh sách chỉ còn các trang có từ khóa.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tìm trong hướng dẫn**, **Đọc hướng dẫn**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -50,3 +53,4 @@ Cho mọi người dùng đọc ngay trong ứng dụng mô tả nghiệp vụ, 
 | 2026-10-17 | Tạo page đọc wiki ngay trong app | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
 | 2026-12-09 | Đổi tên hiển thị "Wiki" thành "Hướng dẫn" (menu, tiêu đề trang, ô tìm kiếm); đường dẫn `/wiki` giữ nguyên | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

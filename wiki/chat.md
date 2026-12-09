@@ -74,6 +74,9 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 4. Tin hiện ngay với "Đang gửi… 45%" và thanh tiến trình (ảnh xem trước luôn). Lỗi (ảnh giả, mất mạng) hiện thông báo và "Gửi thất bại · Gửi lại" (gửi lại cả chú thích).
 5. Bấm vào ảnh để phóng to; với tệp, bấm nút tải để mở/tải về ở tab mới.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tin nhắn**, **Gửi và quản lý tin**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -127,3 +130,4 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 | 2026-10-19 | **Tin nhắn mới** dùng danh bạ chat (`GET /api/chat/contacts`): mọi tài khoản đều bắt đầu được hội thoại, tìm theo tên không dấu, hiện chức danh và phòng ban | — |
 | 2026-10-19 | Gửi ảnh và tệp (≤ 10 MB): nút đính kèm, kéo-thả, dán ảnh vào khay chờ kèm chú thích, phần trăm tải lên; xem trước ảnh, tải tệp qua link có chữ ký; xem trước "📷 Ảnh" / "📎 tên tệp" trong danh sách và thông báo | — |
 | 2026-10-26 | Cập nhật vị trí nút bật thông báo đẩy (menu tài khoản) cho khớp giao diện | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

@@ -24,6 +24,9 @@ Tab **Danh sách job**: tên, lịch chạy, lần chạy tới, trạng thái v
 ### 3.2. Xem lịch sử
 Bấm **Lịch sử** ở một job, hoặc vào tab **Lịch sử chạy** rồi lọc theo job, trạng thái, khoảng ngày. Bấm mũi tên đầu dòng để đọc thông điệp lỗi.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Job định kỳ**, **Danh sách**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -46,3 +49,4 @@ Bấm **Lịch sử** ở một job, hoặc vào tab **Lịch sử chạy** rồ
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-26 | Tạo trang | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

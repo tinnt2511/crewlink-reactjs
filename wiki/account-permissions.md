@@ -21,6 +21,9 @@ Cho người dùng xem toàn bộ quyền đã được cấp cho tài khoản c
 1. Bấm tên/avatar người dùng ở góc trên, chọn **Quyền hạn**.
 2. Xem danh sách quyền theo nhóm; gõ vào ô **Tìm quyền theo tên** để lọc.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Quyền hạn của tôi**, **Tìm quyền**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -40,3 +43,4 @@ Cho người dùng xem toàn bộ quyền đã được cấp cho tài khoản c
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-25 | Tạo page xem quyền hạn của tài khoản (thay cho tooltip ở menu người dùng) | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

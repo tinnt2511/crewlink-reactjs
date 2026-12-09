@@ -45,6 +45,9 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 - Người có mặt nhưng chưa trả lời: chọn tên ở ô **Người có mặt nhưng chưa trả lời** dưới bảng rồi bấm **Điểm danh có mặt**.
 - **Xuất CSV** (góc phải bảng trả lời) tải danh sách gồm mã nhân viên, họ tên, trả lời và có mặt; mở bằng Excel.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tạo sự kiện**, **Xem lịch**, **Chi tiết sự kiện**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -80,3 +83,4 @@ Bấm tên sự kiện để mở khung chi tiết: xem danh sách trả lời; 
 | 2026-10-25 | Gợi ý sự kiện theo người quen và danh sách người hay cùng tham dự (Neo4j) | — |
 | 2026-10-25 | Lịch tuần, sự kiện nhiều ngày, điểm danh người chưa trả lời, xuất CSV, mở ngày qua `?date=` | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

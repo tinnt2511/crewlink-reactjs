@@ -32,6 +32,9 @@ Khối **Phủ chính sách** cho một loại và một ngày: số nhân viên
 1. Chọn nhân viên, loại chính sách và ngày.
 2. Bấm **Tra cứu**: chính sách thắng hiện **Đang áp dụng**, các chính sách còn lại bị thay bởi chính sách cụ thể hơn. Mỗi dòng ghi rõ nguồn gốc: cấp nào, đối tượng nào (tên đơn vị, vị trí, nhân viên) và khoảng hiệu lực.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tạo chính sách**, **Chính sách và lượt gán**, **Tra chính sách của một người**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -57,3 +60,4 @@ Khối **Phủ chính sách** cho một loại và một ngày: số nhân viên
 | 2026-10-23 | Tạo trang | |
 | 2026-10-25 | Lọc theo loại, xem nội dung, thông báo 409 dễ hiểu, nguồn gốc chi tiết khi tra cứu, dùng token màu (crewlink#89) | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

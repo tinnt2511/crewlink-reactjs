@@ -20,6 +20,9 @@ Kiểm tra đồ thị Neo4j có theo kịp dữ liệu gốc không và chạy 
 1. Chọn công ty.
 2. Bấm **Chạy đối soát công ty này** và xác nhận.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Sức khỏe đồ thị**, **Chạy đối soát**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -38,3 +41,4 @@ Kiểm tra đồ thị Neo4j có theo kịp dữ liệu gốc không và chạy 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

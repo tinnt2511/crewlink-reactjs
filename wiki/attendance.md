@@ -108,6 +108,9 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 2. Tab **Duyệt công**: tổ trưởng bấm **Xác nhận (tổ trưởng)**; chờ hết hạn khiếu nại; quản lý bấm **Xác nhận (quản lý)**.
 3. HR vào tab **Chốt công**, chọn tháng, bấm **Xem bảng công** để kiểm tra, rồi **Chốt tháng**.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Chấm công & lịch ca**, **Ba cụm tab**, **Quy trình cuối tháng**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -164,3 +167,4 @@ Kết quả phân tích đồ thị chạy mỗi đêm lúc 03:00 trên 7 ngày 
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
 | 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái); mô tả ba cụm tab; bổ sung API của hai tab bất thường/nghi vấn | |
 | 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

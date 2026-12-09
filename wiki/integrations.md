@@ -69,6 +69,9 @@
 1. Xuất: tab **Xuất XLSX** → chọn **Khoảng ngày** → **Tải XLSX**.
 2. Webhook: tab **Webhook** → nhập **URL nhận** (HTTPS, host đã được cấu hình cho phép) → **Đăng ký** → lưu bí mật hiện ra → dùng "Lịch sử gửi" để kiểm tra.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tích hợp dữ liệu**, **Các kênh tích hợp**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -112,3 +115,4 @@
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-17 | Địa điểm chọn theo tên thay vì nhập UUID; ô chọn công ty/công trình không còn ô nhập UUID dự phòng | — |
 | 2026-10-25 | Tạm ẩn tab Nhập sự kiện (cờ tính năng `VITE_FEATURE_INGEST_EVENT`) | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

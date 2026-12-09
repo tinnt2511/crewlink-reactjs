@@ -66,6 +66,9 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 1. Mở tab **Sắp hết hạn** (cần `CONTRACT_READ`). Bảng liệt kê **Hợp đồng** (mã hợp đồng) và **Ngày đến hạn**, sắp theo ngày đến hạn tăng dần.
 2. Tìm hợp đồng theo mã ở tab **Hợp đồng** (chọn đúng nhân viên) để xử lý gia hạn/phụ lục.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Hợp đồng & phụ lục**, **Hợp đồng và Mẫu**, **Theo dõi hợp đồng**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -113,3 +116,4 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 | 2026-10-24 | Thêm tải DOCX/PDF để trích xuất văn bản mẫu, giới hạn 10 MB | — |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

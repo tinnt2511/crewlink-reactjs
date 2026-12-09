@@ -27,6 +27,9 @@ Tra cứu lịch sử thay đổi của **một hồ sơ cụ thể** (một nh�
 3. Dán **Mã hồ sơ** (UUID). Nếu không có mã này, dùng page Tra cứu nhật ký.
 4. Bấm **Tra cứu**. Bảng hiện **Thời gian**, **Thao tác** (CREATED, UPDATED...), **Trường thay đổi**, **Người thực hiện** (mã người dùng).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Nhật ký thay đổi**, **Hai cách tra**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -55,3 +58,4 @@ Tra cứu lịch sử thay đổi của **một hồ sơ cụ thể** (một nh�
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

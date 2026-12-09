@@ -24,6 +24,9 @@ Tìm trong nhật ký thay đổi của một công ty theo loại đối tượ
 2. Ở thẻ **Bộ lọc**: chọn **Loại** (`EMPLOYEE`, `SALARY_RECORD`, `CONTRACT`, `LEAVE_REQUEST`), **Thao tác** (`CREATED`, `UPDATED`, `DELETED`), **Thời gian** (chọn từ ngày giờ đến ngày giờ). Mỗi bộ lọc là tùy chọn.
 3. Bấm **Tìm kiếm**. Bảng hiện **Thời gian**, **Loại**, **Thao tác**, **Người thực hiện** (mã người dùng).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tra cứu nhật ký**, **Hai cách tra**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -49,3 +52,4 @@ Tìm trong nhật ký thay đổi của một công ty theo loại đối tượ
 | 2026-10-17 | Hiển thị nhãn tiếng Việt thay cho mã trạng thái/loại thô (`src/constants/labels.ts`) | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

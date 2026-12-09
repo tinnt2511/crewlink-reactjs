@@ -39,6 +39,9 @@ Bấm nút **⋯** ở góc bài: **Sửa bài**, **Ghim lên đầu bảng tin 
 ### 3.4. Bình luận và cảm xúc
 Bấm **👍 Thích** để thích, rê chuột lên nút để chọn cảm xúc khác; bấm số cảm xúc để xem ai đã bày tỏ. Bấm **Bình luận (n)** để mở bình luận, gõ rồi Enter (Shift+Enter xuống dòng).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Bảng tin**, **Soạn bài**, **Lọc và tương tác**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -75,3 +78,4 @@ Bấm **👍 Thích** để thích, rê chuột lên nút để chọn cảm xú
 | 2026-10-25 | Đưa mục **Bảng tin** ra ngoài cùng menu (bỏ nhóm Truyền thông nội bộ) | |
 | 2026-10-27 | Ô **Tag**: gõ để tìm tag có sẵn (gọi API sau 300 ms), hiện trạng thái đang tìm/lỗi/không có kết quả | |
 | 2026-10-27 | Thêm ô **Lọc theo tag** trên thanh lọc bảng tin: gõ để gọi API gợi ý tag và chọn (thay cho nhãn tag chỉ hiện khi bấm tag trên bài) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
