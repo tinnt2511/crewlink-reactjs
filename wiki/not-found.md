@@ -16,6 +16,7 @@ Hiển thị thông báo khi người dùng gõ sai đường dẫn hoặc mở 
 - Page nằm ngoài vùng yêu cầu đăng nhập, nên người chưa đăng nhập gõ sai đường dẫn cũng thấy 404 thay vì bị đưa tới `/login`.
 - Phân biệt với trường hợp **không đủ quyền**: route có thật nhưng thiếu permission được xử lý bởi `RequirePermission`, không hiện trang 404 này.
 - Route công khai `/login`, `/login/sso`, `/kiosk` vẫn khớp trước nên không rơi vào 404.
+- Tải lại trang (F5) hoặc mở thẳng một URL sâu (vd `/employees`, `/chat/<id>`): máy chủ web trả về `index.html` cho mọi đường dẫn không phải tệp tĩnh và không phải `/api/*` (Vercel: rewrite trong `vercel.json`; Docker/nginx: `try_files` trong `nginx.conf.template`), sau đó ứng dụng tự định tuyến. Chỉ đường dẫn không khớp route nào mới về trang 404 này.
 
 ## 3. Hướng dẫn sử dụng
 
@@ -36,9 +37,10 @@ Hiển thị thông báo khi người dùng gõ sai đường dẫn hoặc mở 
 ## 6. Giới hạn đã biết
 - Trang không nhắc lại đường dẫn người dùng đã gõ và không có gợi ý tìm kiếm.
 - Nút **Về trang chủ** là liên kết bên trong nút; chưa kiểm tra hành vi khi nhấp ngoài vùng chữ liên kết.
-- Chưa xác minh cấu hình máy chủ web (SPA fallback) khi truy cập trực tiếp URL sâu ở môi trường triển khai.
+- SPA fallback trên Vercel mới được kiểm bằng cấu hình (`vercel.json`) và build cục bộ; cần thử lại sau khi deploy bằng cách tải lại một trang sâu.
 
 ## 7. Nhật ký thay đổi
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-12-09 | Sửa lỗi 404 của Vercel khi tải lại trang hoặc mở thẳng URL sâu: thêm rewrite SPA fallback về `/index.html` trong `vercel.json` | |
