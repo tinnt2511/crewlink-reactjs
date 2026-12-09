@@ -18,6 +18,16 @@ Xem lịch ô ca theo dây chuyền trong một tuần, tìm người thay khi c
 - Khi mọi người đồng ý, hệ thống đổi thành viên các ô ca trong một lần.
 - Đồ thị Neo4j lỗi thì chưa gửi được đề nghị (báo "chưa được xác minh").
 
+### Các tab của page
+Chọn công ty và **Tuần bắt đầu từ** trước; các tab theo thứ tự:
+| Tab | Khi nào hiện | Ghi chú |
+|---|---|---|
+| **Lịch ô ca** | Luôn hiện | Gợi ý người thay trong hộp thoại ô ca cần `GRAPH_ROSTER_QUERY` |
+| **Đổi ca vòng** | Luôn hiện; nhãn kèm số đề nghị đang **Chờ phản hồi** | Khối **Đề xuất sẵn từ đồ thị** cần `GRAPH_ROSTER_QUERY` (thiếu quyền: "Tài khoản chưa có quyền xem gợi ý đổi ca vòng."); gửi và phản hồi đề nghị cần `ROSTER_SWAP` |
+| **Dự báo thiếu người** | Chỉ hiện khi có `GRAPH_ROSTER_QUERY`; nhãn kèm số ô ca thiếu | |
+| **Rủi ro kỹ năng** | Luôn hiện | Nội dung cần `GRAPH_ROSTER_QUERY` (thiếu quyền: "Tài khoản chưa có quyền xem phân tích kỹ năng.") |
+| **Kỹ năng & dây chuyền** | Luôn hiện | Khối cấu hình kỹ năng cần `ROSTER_CONFIGURE` |
+
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Tìm người thay
 1. Tab **Lịch ô ca**, bấm vào ô ca cần xem.
@@ -29,11 +39,11 @@ Tab **Rủi ro kỹ năng**, khối **Gợi ý đào tạo chéo**: người đ�
 ### 3.3. Số người tối thiểu và dự báo thiếu người
 - Khi tạo ô ca (hoặc trong hộp thoại thành viên ô ca) đặt **Số người tối thiểu** (cần `ROSTER_CONFIGURE`).
 - Ô ca thiếu người hiện nhãn **Thiếu N** trên lịch; màu đỏ khi đã trừ người nghỉ phép hoặc ngừng làm, vàng khi chỉ do chưa xếp đủ.
-- Tab **Dự báo thiếu người** liệt kê các ô ca thiếu trong tuần kèm người vắng và lý do (cần `GRAPH_ROSTER_QUERY`).
+- Tab **Dự báo thiếu người** (chỉ hiện khi tài khoản có `GRAPH_ROSTER_QUERY`) liệt kê các ô ca thiếu trong tuần: **Ngày**, **Ca**, **Dây chuyền**, **Cần / Đủ** kèm thẻ **Thiếu N**, và **Vắng** (tên kèm lý do nghỉ phép hoặc không còn làm việc). Chỉ tính ô ca đã đặt số người tối thiểu.
 
 ### 3.4. Đổi ca vòng
-1. Tab **Đổi ca vòng**, xem các chuỗi gợi ý của tuần.
-2. Bấm **Gửi đề nghị cho cả N** (bạn phải nằm trong vòng).
+1. Tab **Đổi ca vòng**, khối **Đề xuất sẵn từ đồ thị** liệt kê các chuỗi gợi ý của tuần (cần `GRAPH_ROSTER_QUERY`; tài khoản không gắn hồ sơ nhân viên phải chọn người ở ô **Thao tác với tư cách**).
+2. Bấm **Gửi đề nghị cho cả N** (bạn phải nằm trong vòng; cần `ROSTER_SWAP`). Khối **Đề nghị đã gửi** bên dưới liệt kê các đề nghị, nút **Chỉ việc của tôi** lọc theo người tham gia.
 3. Mỗi người mở tab này và bấm **Đồng ý đổi ca** hoặc **Từ chối**. Người gửi có thể **Huỷ đề nghị**.
 
 ## 4. Trạng thái và thông báo thường gặp
@@ -65,3 +75,4 @@ Tab **Rủi ro kỹ năng**, khối **Gợi ý đào tạo chéo**: người đ�
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm bảng các tab và điều kiện hiện: **Đổi ca vòng** luôn hiện, **Dự báo thiếu người** chỉ hiện khi có `GRAPH_ROSTER_QUERY`; bổ sung tab **Kỹ năng & dây chuyền** | |
