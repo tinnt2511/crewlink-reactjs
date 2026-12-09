@@ -10,6 +10,7 @@ import {
 	CarryOutOutlined,
 	ClockCircleOutlined,
 	ClusterOutlined,
+	CompassOutlined,
 	DashboardOutlined,
 	DatabaseOutlined,
 	DollarOutlined,
@@ -61,6 +62,8 @@ import { COLORS } from '../theme/colors';
 import { WIKI_PAGE_OF_ROUTE } from '../constants/wikiPages';
 import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
+import { OnboardingTour } from './OnboardingTour';
+import { tourAnchor, useOnboardingTour } from './onboardingTourState';
 
 const { Header, Sider, Content } = Layout;
 
@@ -80,6 +83,7 @@ function AppLayoutInner() {
 	const push = usePushNotifications();
 	const options = useOperationOptions();
 	const [companyId, setCompanyId] = useCompanyState();
+	const tour = useOnboardingTour(user?.id, hasPermission);
 	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
 	const menuItems = useMemo<MenuProps['items']>(() => {
@@ -99,7 +103,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-org', icon: <ApartmentOutlined />, label: 'Tổ chức',
+				key: 'g-org', label: <span {...tourAnchor('g-org')}>Tổ chức</span>, icon: <ApartmentOutlined />,
 				children: [
 					leaf('/organizations/tenants', <BankOutlined />, 'Công ty & pháp nhân', [PERMISSIONS.ORG_UNIT_READ]),
 					leaf('/organizations/structure', <ClusterOutlined />, 'Cơ cấu tổ chức', [PERMISSIONS.ORG_UNIT_READ]),
@@ -107,7 +111,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-hr', icon: <IdcardOutlined />, label: 'Nhân sự',
+				key: 'g-hr', label: <span {...tourAnchor('g-hr')}>Nhân sự</span>, icon: <IdcardOutlined />,
 				children: [
 					leaf('/employees', <UserOutlined />, 'Hồ sơ nhân viên', [PERMISSIONS.EMPLOYEE_READ]),
 					leaf('/employees/positions', <IdcardOutlined />, 'Vị trí & cấp bậc', [PERMISSIONS.EMPLOYEE_READ]),
@@ -126,7 +130,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-time', icon: <ClockCircleOutlined />, label: 'Chấm công & phép',
+				key: 'g-time', label: <span {...tourAnchor('g-time')}>Chấm công & phép</span>, icon: <ClockCircleOutlined />,
 				children: [
 					leaf('/attendance', <ClockCircleOutlined />, 'Chấm công', [PERMISSIONS.ATTENDANCE_READ]),
 					leaf('/punch', <EnvironmentOutlined />, 'Chấm công của tôi', [PERMISSIONS.ATTENDANCE_PUNCH]),
@@ -136,7 +140,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-pay', icon: <WalletOutlined />, label: 'Lương & báo cáo',
+				key: 'g-pay', label: <span {...tourAnchor('g-pay')}>Lương & báo cáo</span>, icon: <WalletOutlined />,
 				children: [
 					leaf('/payroll', <WalletOutlined />, 'Bảng lương', [PERMISSIONS.PAYROLL_READ]),
 					leaf('/payslips', <FileTextOutlined />, 'Phiếu lương của tôi', [PERMISSIONS.PAYSLIP_VIEW]),
@@ -145,7 +149,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-sys', icon: <SettingOutlined />, label: 'Hệ thống',
+				key: 'g-sys', label: <span {...tourAnchor('g-sys')}>Hệ thống</span>, icon: <SettingOutlined />,
 				children: [
 					leaf('/iam/admin', <SafetyCertificateOutlined />, 'Tài khoản & phân quyền', [PERMISSIONS.IAM_ADMIN]),
 					leaf('/catalog', <DatabaseOutlined />, 'Danh mục & pháp lý', [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE]),
@@ -168,7 +172,7 @@ function AppLayoutInner() {
 			...contentLeaves,
 			...visibleGroups,
 			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
-			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Hướng dẫn (Wiki)</Link> },
+			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki" {...tourAnchor('wiki')}>Hướng dẫn (Wiki)</Link> },
 		];
 	}, [hasPermission]);
 
@@ -220,6 +224,12 @@ function AppLayoutInner() {
 			label: 'Bật thông báo đẩy',
 			onClick: () => void push.enable(),
 		}] : []),
+		{
+			key: 'onboarding-tour',
+			icon: <CompassOutlined />,
+			label: 'Hướng dẫn nhanh',
+			onClick: tour.start,
+		},
 		{
 			key: 'security',
 			icon: <SafetyCertificateOutlined />,
@@ -324,7 +334,7 @@ function AppLayoutInner() {
 
 				{/* Công ty đang thao tác: ngữ cảnh toàn cục, chỉ hiện khi có nhiều hơn một công ty */}
 				{!collapsed && options.tenantOptions.length > 1 && (
-					<div style={{ flexShrink: 0, padding: '12px 16px', borderBottom: `1px solid ${COLORS.border.default}` }}>
+					<div {...tourAnchor('company-select')} style={{ flexShrink: 0, padding: '12px 16px', borderBottom: `1px solid ${COLORS.border.default}` }}>
 						<div style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em', marginBottom: 6 }}>CÔNG TY ĐANG THAO TÁC</div>
 						<Select
 							showSearch
@@ -436,6 +446,7 @@ function AppLayoutInner() {
 							<button
 								type="button"
 								aria-label="Mở menu tài khoản"
+								{...tourAnchor('account-menu')}
 								style={{
 									appearance: 'none',
 									font: 'inherit',
@@ -499,6 +510,7 @@ function AppLayoutInner() {
 				>
 					<Outlet />
 				</Content>
+				{tour.open && <OnboardingTour onClose={tour.close} />}
 			</Layout>
 		</Layout>
 	);
