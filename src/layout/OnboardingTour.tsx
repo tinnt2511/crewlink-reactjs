@@ -69,7 +69,7 @@ const STEP_DEFS: StepDef[] = [
 	{
 		anchor: 'wiki',
 		title: 'Cần hướng dẫn chi tiết?',
-		body: 'Wiki mô tả nghiệp vụ và cách dùng từng trang. Ở mỗi trang, biểu tượng dấu hỏi cạnh tiêu đề mở thẳng hướng dẫn của trang đó.',
+		body: 'Mục Hướng dẫn mô tả nghiệp vụ và cách dùng từng trang. Ở mỗi trang, biểu tượng dấu hỏi cạnh tiêu đề mở thẳng hướng dẫn của trang đó.',
 	},
 	{
 		anchor: 'account-menu',

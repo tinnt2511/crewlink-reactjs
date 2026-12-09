@@ -171,8 +171,8 @@ function AppLayoutInner() {
 			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/">Tổng quan</Link> },
 			...contentLeaves,
 			...visibleGroups,
-			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
-			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki" {...tourAnchor('wiki')}>Hướng dẫn (Wiki)</Link> },
+			// Hướng dẫn (wiki) dành cho mọi tài khoản đã đăng nhập, không gắn permission.
+			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki" {...tourAnchor('wiki')}>Hướng dẫn</Link> },
 		];
 	}, [hasPermission]);
 
