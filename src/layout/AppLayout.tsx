@@ -434,7 +434,7 @@ function AppLayoutInner() {
 								}}
 							>
 								<GlobalOutlined style={{ fontSize: 16 }} />
-								Portfolio
+								Về tác giả
 							</a>
 						</Tooltip>
 						<Tooltip title="Tin nhắn">
