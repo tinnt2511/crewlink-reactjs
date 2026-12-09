@@ -171,7 +171,10 @@ Trên Vercel, `vercel.json` rewrite `/api/*` tới backend production
 `https://crewlink-eight.vercel.app`; SSO được chuyển thẳng sang backend và
 WebSocket chat dùng `VITE_BACKEND_ORIGIN` (mặc định cùng domain này). Nếu đổi
 domain backend, cập nhật `VITE_BACKEND_ORIGIN` lúc build FE và destination trong
-`vercel.json` rồi deploy lại.
+`vercel.json` rồi deploy lại. Mọi đường dẫn khác (không phải `/api/*` và không
+phải tệp tĩnh có thật) được rewrite về `/index.html` để React Router xử lý, nên
+tải lại trang hoặc mở thẳng URL sâu như `/employees` không bị 404 của Vercel
+(tương đương `try_files $uri /index.html` trong `nginx.conf.template`).
 
 Các màn hình công trình/cơ cấu tổ chức vô hiệu hóa nút ghi khi thiếu permission.
 Form công trình kiểm tra vĩ độ [-90,90], kinh độ [-180,180], bán kính nguyên >= 1;
