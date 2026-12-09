@@ -30,7 +30,7 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 
 ### Cảnh báo sắp hết hạn
 - Mỗi ngày lúc **06:00 giờ Việt Nam**, hệ thống quét các hợp đồng **đã ký (SIGNED)** có ngày hết hạn trong khoảng từ hôm nay đến `hôm nay + N ngày`, rồi tạo một cảnh báo cho mỗi cặp (hợp đồng, ngày hết hạn). N là cài đặt công ty `contract.expiry.warning_days` (mặc định **30**, cho phép 0–3650; giá trị ngoài khoảng thì công ty đó bị bỏ qua).
-- Hợp đồng chưa ký, hợp đồng không thời hạn thì không có cảnh báo. Cảnh báo chỉ hiện trong tab **Sắp hết hạn**; hệ thống **không gửi email** hay thông báo đẩy (chưa cấu hình).
+- Hợp đồng chưa ký, hợp đồng không thời hạn thì không có cảnh báo. Cảnh báo chỉ hiện trong tab **Sắp hết hạn** (tab đầu tiên của page, luôn hiện với người vào được page vì page đã yêu cầu `CONTRACT_READ`; nhãn kèm số cảnh báo, ví dụ "Sắp hết hạn (3)"); hệ thống **không gửi email** hay thông báo đẩy (chưa cấu hình).
 - Cảnh báo không tự biến mất khi hợp đồng được gia hạn; xử lý hợp đồng mới/phụ lục là việc của HR.
 
 ### Ký số
@@ -63,8 +63,9 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 2. Khi đã có yêu cầu ký, cột **Ký số** đổi thành nút **Đồng bộ**. Bấm để lấy kết quả mới nhất ("Đã đồng bộ trạng thái ký"); nếu ký xong sẽ có thêm nút **Bản ký**.
 
 ### 3.5. Theo dõi hợp đồng sắp hết hạn
-1. Mở tab **Sắp hết hạn** (cần `CONTRACT_READ`). Bảng liệt kê **Hợp đồng** (mã hợp đồng) và **Ngày đến hạn**, sắp theo ngày đến hạn tăng dần.
-2. Tìm hợp đồng theo mã ở tab **Hợp đồng** (chọn đúng nhân viên) để xử lý gia hạn/phụ lục.
+1. Sau khi chọn công ty, tab **Sắp hết hạn** là tab đầu tiên (nhãn kèm số cảnh báo nếu có). Tab không phụ thuộc ô **Nhân viên**: liệt kê cảnh báo của cả công ty.
+2. Bảng có các cột **Nhân viên** (mã · họ tên), **Loại** (Hợp đồng/Phụ lục), **Ngày đến hạn** và **Còn lại**, sắp theo ngày đến hạn tăng dần. Cột **Còn lại** hiện số ngày, màu cam khi còn 14 ngày trở xuống; đã quá hạn thì hiện thẻ đỏ "Quá hạn N ngày". Không có cảnh báo nào: "Không có hợp đồng nào sắp hết hạn".
+3. Chọn nhân viên đó ở ô **Nhân viên**, mở tab **Hợp đồng** để xử lý gia hạn/phụ lục.
 
 ### Tour giới thiệu trang
 Tour ngắn giới thiệu trang, các bước: **Hợp đồng & phụ lục**, **Hợp đồng và Mẫu**, **Theo dõi hợp đồng**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
@@ -98,7 +99,7 @@ Tour ngắn giới thiệu trang, các bước: **Hợp đồng & phụ lục**,
 ## 6. Giới hạn đã biết
 - Ký số chưa dùng được trên môi trường chưa cài adapter CA; không có thao tác ký thủ công hay hủy yêu cầu ký.
 - Page không có thao tác sửa, hủy (`CANCELLED`), xóa hợp đồng hay xem chi tiết một hợp đồng; hợp đồng sai chỉ có thể được thay bằng hợp đồng mới.
-- Tab **Sắp hết hạn** chỉ hiện mã hợp đồng (UUID) và ngày đến hạn, chưa có tên nhân viên hay liên kết nhảy tới hợp đồng; không có email nhắc tự động.
+- Tab **Sắp hết hạn** chưa có liên kết nhảy thẳng tới hợp đồng (phải chọn nhân viên rồi mở tab **Hợp đồng**); tên nhân viên được tải thêm cho từng dòng nên có thể hiện "…" trong giây lát; không có email nhắc tự động.
 - Ô **Hợp đồng gốc** hiện ngày hiệu lực và 8 ký tự đầu mã.
 - Thời hạn cảnh báo (`contract.expiry.warning_days`) là cài đặt công ty; chưa xác minh nó có chỉnh được từ page Cài đặt hay chỉ qua API cài đặt.
 - Không hỗ trợ mẫu có định dạng Word phức tạp: mẫu chỉ là văn bản nhiều dòng với các biến liệt kê.
@@ -117,3 +118,4 @@ Tour ngắn giới thiệu trang, các bước: **Hợp đồng & phụ lục**,
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
 | 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
+| 2026-12-09 | Tab **Sắp hết hạn** vẫn còn (tab đầu tiên, luôn hiện với `CONTRACT_READ`): cập nhật 3.5 và mục 6 theo các cột hiện tại (Nhân viên, Loại, Ngày đến hạn, Còn lại) | |

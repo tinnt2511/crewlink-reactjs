@@ -18,6 +18,7 @@ import {
 	FileTextOutlined,
 	FolderOpenOutlined,
 	FormOutlined,
+	GlobalOutlined,
 	HistoryOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
@@ -67,6 +68,8 @@ import { MAIN_TOUR, PAGE_TOURS } from './tour/tourSteps';
 import { isTourAdmin, tourAnchor, useGuidedTour } from './tour/tourState';
 
 const { Header, Sider, Content } = Layout;
+
+const PORTFOLIO_URL = 'https://portfolio-tinnt.vercel.app/';
 
 
 export function AppLayout() {

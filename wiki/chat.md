@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Đường dẫn** | `/chat` và `/chat/:conversationId` (mở thẳng một hội thoại; đường dẫn trong thông báo đẩy về tin nhắn trỏ vào đây) |
-| **Menu** | Tin nhắn (ngay dưới Tổng quan, kèm số tin chưa đọc) |
+| **Menu** | Không nằm trong menu bên trái: nút biểu tượng **Tin nhắn** trên thanh trên cùng (cạnh chuông thông báo), kèm số tin chưa đọc |
 | **Quyền cần có** | Không cần quyền riêng: mọi tài khoản đã đăng nhập đều dùng được. Nút **Tin nhắn mới** cũng dùng được cho mọi tài khoản (danh bạ chat riêng, không cần quyền xem nhân viên/IAM) |
 | **Mã nguồn** | `src/pages/ChatPage.tsx`, `src/components/chat/*` (kết nối realtime chung: `ChatRealtimeProvider.tsx`), `src/hooks/useChatSocket.ts`, `src/hooks/useChatRealtime.ts`, `src/hooks/useChatConversations.ts`, `src/api/chatApi.ts` |
 | **Backend** | Module `chat` — `src/main/java/vn/crewlink/chat/README.md` |
@@ -12,7 +12,7 @@
 Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là danh sách hội thoại kèm số tin chưa đọc, cột phải là khung chat realtime: tải thêm tin cũ khi cuộn lên, tìm tin trong hội thoại, thu hồi tin, hiện "đang nhập..." và "Đã xem". Trên màn hình hẹp chỉ hiện một cột, có nút quay lại danh sách.
 
 ## 2. Nghiệp vụ và quy tắc
-- Chat không phân quyền theo role: ai đăng nhập được là thấy menu **Tin nhắn** và nhắn được. Ranh giới truy cập nằm ở dữ liệu: chỉ hai người trong hội thoại đọc và gửi được, chỉ nhắn được người cùng công ty.
+- Chat không phân quyền theo role: ai đăng nhập được là thấy nút **Tin nhắn** và nhắn được. Ranh giới truy cập nằm ở dữ liệu: chỉ hai người trong hội thoại đọc và gửi được, chỉ nhắn được người cùng công ty.
 - Mỗi cặp người dùng có đúng một hội thoại. Chỉ nhắn được cho tài khoản **đang hoạt động, cùng công ty**; tài khoản công ty khác báo "không tìm thấy" (404), tài khoản bị khoá báo 403.
 - **Danh bạ (Tin nhắn mới)**: chỉ gồm đồng nghiệp **đang hoạt động, đã gắn hồ sơ nhân viên, cùng công ty** với bạn, không gồm chính bạn, sắp theo tên; mỗi người hiện tên kèm chức danh và phòng ban của điều động chính. Tìm theo tên không phân biệt hoa thường và dấu ("nguyen" ra "Nguyễn"), tối đa 100 ký tự; mỗi lần tải 20 người. Không hiện số điện thoại hay email.
 - Danh sách hội thoại chỉ gồm hội thoại **đã có ít nhất một tin**, mới nhất ở trên. Hội thoại vừa mở bằng **Tin nhắn mới** chỉ hiện tạm trên máy đang dùng cho tới khi gửi tin đầu tiên.
@@ -25,7 +25,7 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 - **Tìm kiếm**: ô "Tìm theo tên người" ở cột trái lọc hội thoại theo tên (trên máy). Nút kính lúp ở đầu khung chat tìm nội dung tin trong hội thoại đang mở (tối đa 100 ký tự, trả tối đa 50 tin gần nhất; `%` và `_` được tìm như ký tự thường). Tin đã thu hồi không xuất hiện trong kết quả.
 - **Ẩn hội thoại**: hội thoại biến khỏi danh sách cho tới khi có tin mới, tin mới làm hội thoại tự hiện lại. Lịch sử tin không bị xoá.
 - Realtime đi qua WebSocket (STOMP), mở một lần cho cả phiên đăng nhập (ở mọi trang, không chỉ trang Tin nhắn). Mất kết nối thì đầu khung chat báo "Mất kết nối realtime, đang thử lại…": gửi tin, đánh dấu đã đọc và thu hồi tự chuyển sang REST; "đang nhập..." tạm không gửi đi. Kết nối lại thì tự tải bù danh sách hội thoại và tin của hội thoại đang mở.
-- Badge **Tin nhắn** ở sidebar cập nhật realtime; ngoài ra hỏi lại mỗi 30 giây và khi quay lại tab để bù lúc mất kết nối.
+- Số chưa đọc trên nút **Tin nhắn** ở thanh trên cùng cập nhật realtime; ngoài ra hỏi lại mỗi 30 giây và khi quay lại tab để bù lúc mất kết nối.
 - **Thông báo tin mới** (không hiện cho tin của chính mình và cho hội thoại đang mở khi tab đang hiển thị):
   - Tab CrewLink đang hiển thị: hiện thông báo góc dưới phải gồm tên người gửi và 120 ký tự đầu của tin. Nhiều tin liên tiếp của cùng hội thoại gộp vào một thông báo. Bấm vào để mở hội thoại.
   - Tab CrewLink đang ẩn, thu nhỏ hoặc **đã đóng hết tab** (trình duyệt vẫn chạy): hệ điều hành hiện thông báo đẩy Firebase do backend gửi (template `CHAT_MESSAGE`: tiêu đề là tên người gửi, nội dung 120 ký tự đầu). Bấm vào để quay lại tab (hoặc mở tab mới) và vào hội thoại. Cần đã bấm **Bật thông báo** và trình duyệt cho phép.
@@ -37,7 +37,7 @@ Nhắn tin 1-1 giữa hai tài khoản trong cùng công ty. Cột trái là dan
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Đọc và trả lời tin nhắn
-1. Bấm **Tin nhắn** ở sidebar (hoặc bấm thông báo đẩy về tin nhắn).
+1. Bấm nút **Tin nhắn** (biểu tượng bong bóng chat) trên thanh trên cùng (hoặc bấm thông báo đẩy về tin nhắn).
 2. Chọn hội thoại ở cột trái; hội thoại có tin chưa đọc in đậm và có số đếm.
 3. Gõ vào ô "Nhập tin nhắn", bấm **Enter** hoặc nút **Gửi**. **Shift+Enter** để xuống dòng.
 4. Tin đang gửi hiện mờ với chữ "Đang gửi…". Nếu thất bại sẽ hiện "Gửi thất bại · **Gửi lại**".

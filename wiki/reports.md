@@ -40,7 +40,7 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 
 ## 3. Hướng dẫn sử dụng
 ### 3.1. Xem báo cáo nhân sự
-1. Vào **Hồ sơ & chấm công › Báo cáo**, chọn công ty.
+1. Vào **Lương & báo cáo › Báo cáo**, chọn công ty.
 2. Ở tab **Nhân sự**, chọn khoảng ngày bằng ô chọn ngày.
 3. Đọc các chỉ số quân số đầu kỳ, tuyển mới, nghỉ việc, quân số cuối kỳ, tỷ lệ nghỉ việc; xem bảng biến động theo tháng và ba bảng cơ cấu.
 4. Bấm **Xuất Excel** để tải file `bao-cao-nhan-su-<từ>-<đến>.xlsx` (nhiều sheet: tổng quan, theo tháng, theo đơn vị, theo cấp bậc, theo thâm niên).
@@ -52,7 +52,7 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 4. Bấm **Xuất Excel** để tải `chi-phi-luong-<MM-YYYY>.xlsx`.
 
 ### 3.3. Xem BHXH
-1. Chọn tab **BHXH**, chọn kỳ lương.
+1. Chọn tab **BHXH** (nhãn kèm thẻ vàng **Đối chiếu nội bộ**; chỉ hiện khi tài khoản có `PAYROLL_REPORT`, cùng điều kiện với tab Chi phí lương), chọn kỳ lương.
 2. Đọc bảng theo nhân viên; dòng cuối là **Tổng cộng**.
 3. Bấm **Xuất Excel** để tải `bhxh-<MM-YYYY>.xlsx`.
 
@@ -92,3 +92,4 @@ Tour ngắn giới thiệu trang, các bước: **Báo cáo**, **Hai báo cáo**
 | 2026-10-14 | Thêm page Báo cáo: tab Nhân sự, Chi phí lương, BHXH và xuất Excel | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
 | 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
+| 2026-12-09 | Sửa đường dẫn menu ở 3.1 thành **Lương & báo cáo › Báo cáo**; ghi rõ tab BHXH vẫn còn, chỉ hiện khi có `PAYROLL_REPORT` | |
