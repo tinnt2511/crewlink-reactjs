@@ -17,6 +17,7 @@ import {
 	FileTextOutlined,
 	FolderOpenOutlined,
 	FormOutlined,
+	GlobalOutlined,
 	HistoryOutlined,
 	IdcardOutlined,
 	LogoutOutlined,
@@ -63,6 +64,8 @@ import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
 
 const { Header, Sider, Content } = Layout;
+
+const PORTFOLIO_URL = 'https://portfolio-tinnt.vercel.app/';
 
 
 export function AppLayout() {
@@ -398,6 +401,42 @@ function AppLayoutInner() {
 					<Space size={16} align="center" style={{ flexShrink: 0 }}>
 						{/* Nút hành động do page đặt vào qua PageHeader */}
 						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
+						<Tooltip title="Xem portfolio của tác giả">
+							<a
+								href={PORTFOLIO_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label="Mở portfolio của tác giả (tab mới)"
+								style={{
+									display: 'inline-flex',
+									alignItems: 'center',
+									gap: 6,
+									height: 40,
+									padding: '0 14px',
+									borderRadius: 9999,
+									border: '1px solid var(--color-border)',
+									background: COLORS.bg.card,
+									color: COLORS.text.secondary,
+									fontSize: 13,
+									fontWeight: 600,
+									boxShadow: 'var(--shadow-xs)',
+									transition: 'all 0.2s ease',
+								}}
+								onMouseEnter={(e) => {
+									e.currentTarget.style.borderColor = COLORS.border.focus;
+									e.currentTarget.style.color = COLORS.primary.main;
+									e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+								}}
+								onMouseLeave={(e) => {
+									e.currentTarget.style.borderColor = 'var(--color-border)';
+									e.currentTarget.style.color = COLORS.text.secondary;
+									e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
+								}}
+							>
+								<GlobalOutlined style={{ fontSize: 16 }} />
+								Portfolio
+							</a>
+						</Tooltip>
 						<Tooltip title="Tin nhắn">
 							<button
 								type="button"
