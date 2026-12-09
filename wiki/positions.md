@@ -42,6 +42,9 @@ Quản lý danh mục **vị trí** (chức danh gắn với một đơn vị t�
 ### 3.4. Xóa
 1. Bấm **Xóa** ở dòng; xác nhận trong hộp "Xóa vị trí này?" hoặc "Xóa cấp bậc này?". Thành công: "Đã xóa". Nếu bị chặn, thông báo lỗi 409 hiện ở góc màn hình.
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: thứ tự tạo cấp bậc trước vị trí sau, ô lọc đơn vị, bảng vị trí với cột **Định biên** và **Đang giữ**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -76,3 +79,4 @@ Quản lý danh mục **vị trí** (chức danh gắn với một đơn vị t�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

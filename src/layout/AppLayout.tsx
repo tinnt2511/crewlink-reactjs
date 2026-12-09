@@ -62,8 +62,9 @@ import { COLORS } from '../theme/colors';
 import { WIKI_PAGE_OF_ROUTE } from '../constants/wikiPages';
 import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
-import { OnboardingTour } from './OnboardingTour';
-import { tourAnchor, useOnboardingTour } from './onboardingTourState';
+import { GuidedTour } from './tour/GuidedTour';
+import { MAIN_TOUR, PAGE_TOURS } from './tour/tourSteps';
+import { isTourAdmin, tourAnchor, useGuidedTour } from './tour/tourState';
 
 const { Header, Sider, Content } = Layout;
 
@@ -83,19 +84,23 @@ function AppLayoutInner() {
 	const push = usePushNotifications();
 	const options = useOperationOptions();
 	const [companyId, setCompanyId] = useCompanyState();
-	const tour = useOnboardingTour(user?.id, hasPermission);
+	const tourAdmin = isTourAdmin(hasPermission);
+	const tour = useGuidedTour('main', user?.id, tourAdmin);
+	const pageTourSteps = PAGE_TOURS[location.pathname];
+	// Tour của page chỉ tự mở sau khi đã xem tour giới thiệu chung, để hai tour không chồng lên nhau.
+	const pageTour = useGuidedTour(pageTourSteps ? `page:${location.pathname}` : null, user?.id, tourAdmin && tour.seen && !tour.open);
 	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
 	const menuItems = useMemo<MenuProps['items']>(() => {
 		const leaf = (to: string, icon: ReactNode, label: ReactNode, perms?: string[]) => ({ key: to, icon, label: <Link to={to}>{label}</Link>, perms });
 		const allowed = <T extends { perms?: string[] },>(items: T[]) => items.filter(({ perms }) => perms?.some(hasPermission)).map(({ perms: _perms, ...item }) => item);
 		const contentLeaves = allowed([
-			leaf('/posts', <NotificationOutlined />, 'Bảng tin', [PERMISSIONS.POST_READ]),
-			leaf('/blogs', <ReadOutlined />, 'Blog', [PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]),
+			leaf('/posts', <NotificationOutlined />, <span {...tourAnchor('m-posts')}>Bảng tin</span>, [PERMISSIONS.POST_READ]),
+			leaf('/blogs', <ReadOutlined />, <span {...tourAnchor('m-blogs')}>Blog</span>, [PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]),
 		]);
 		const groups = [
 			{
-				key: 'g-blog-admin', icon: <FormOutlined />, label: 'Quản trị blog',
+				key: 'g-blog-admin', icon: <FormOutlined />, label: <span {...tourAnchor('g-blog-admin')}>Quản trị blog</span>,
 				children: [
 					leaf('/blogs/review', <AuditOutlined />, 'Hàng chờ duyệt', [PERMISSIONS.BLOG_REVIEW]),
 					leaf('/blogs/mine', <FileTextOutlined />, 'Blog của tôi', [PERMISSIONS.BLOG_CREATE]),
@@ -122,7 +127,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-team', icon: <TeamOutlined />, label: 'Đội nhóm',
+				key: 'g-team', icon: <TeamOutlined />, label: <span {...tourAnchor('g-team')}>Đội nhóm</span>,
 				children: [
 					leaf('/team', <UserOutlined />, 'Đội của tôi', [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]),
 					leaf('/groups', <TeamOutlined />, 'Nhóm', [PERMISSIONS.GROUP_READ]),
@@ -168,7 +173,7 @@ function AppLayoutInner() {
 			}))
 			.filter((group) => group.children.length > 0);
 		return [
-			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/">Tổng quan</Link> },
+			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/" {...tourAnchor('m-dashboard')}>Tổng quan</Link> },
 			...contentLeaves,
 			...visibleGroups,
 			// Hướng dẫn (wiki) dành cho mọi tài khoản đã đăng nhập, không gắn permission.
@@ -401,17 +406,19 @@ function AppLayoutInner() {
 								{meta.description && <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12.5 }}>{meta.description}</Typography.Text>}
 							</> : <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>CrewLink</Typography.Text>}
 						</div>
-						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary, flexShrink: 0 }}><QuestionCircleOutlined /></Link></Tooltip>}
+						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" {...tourAnchor('page-help')} style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary, flexShrink: 0 }}><QuestionCircleOutlined /></Link></Tooltip>}
+						{pageTour.available && <Tooltip title="Tour giới thiệu trang này"><button type="button" aria-label="Tour giới thiệu trang này" onClick={pageTour.start} style={{ display: 'inline-flex', alignItems: 'center', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', color: COLORS.text.secondary, flexShrink: 0 }}><CompassOutlined /></button></Tooltip>}
 					</Flex>
 
 					{/* Right User Actions */}
 					<Space size={16} align="center" style={{ flexShrink: 0 }}>
 						{/* Nút hành động do page đặt vào qua PageHeader */}
-						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
+						<div ref={setSlot} {...tourAnchor('page-actions')} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 						<Tooltip title="Tin nhắn">
 							<button
 								type="button"
 								aria-label="Tin nhắn"
+								{...tourAnchor('chat')}
 								onClick={() => navigate('/chat')}
 								style={{
 									display: 'inline-flex',
@@ -441,7 +448,7 @@ function AppLayoutInner() {
 								</Badge>
 							</button>
 						</Tooltip>
-						<NotificationBell />
+						<span {...tourAnchor('notifications')} style={{ display: 'inline-flex' }}><NotificationBell /></span>
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button
 								type="button"
@@ -498,6 +505,7 @@ function AppLayoutInner() {
 
 				{/* Page Content Viewport */}
 				<Content
+					{...tourAnchor('page-content')}
 					className="animate-fade-in"
 					style={{
 						overflowY: 'auto',
@@ -510,7 +518,8 @@ function AppLayoutInner() {
 				>
 					<Outlet />
 				</Content>
-				{tour.open && <OnboardingTour onClose={tour.close} />}
+				{tour.open && <GuidedTour steps={MAIN_TOUR} onClose={tour.close} />}
+				{pageTour.open && pageTourSteps && <GuidedTour key={location.pathname} steps={pageTourSteps} onClose={pageTour.close} />}
 			</Layout>
 		</Layout>
 	);

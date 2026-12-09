@@ -55,6 +55,9 @@ Khối **Mô phỏng tái cơ cấu**: chọn đơn vị và đơn vị cha mớ
 ### 3.z. Gợi ý điều động theo kỹ năng (cần `GRAPH_SCOPE_QUERY` và `ROSTER_READ`)
 Khối **Gợi ý điều động theo kỹ năng**: chọn vị trí, khai báo cấp kỹ năng tối thiểu (cần `ROSTER_CONFIGURE`), rồi xem nhân viên đang làm việc, chưa giữ vị trí, đạt mọi kỹ năng và không nghỉ phép vắng mặt trong 14 ngày tới, xếp theo mức vượt yêu cầu. Vị trí chưa khai báo kỹ năng thì chưa có gợi ý. Chỉ là gợi ý: chưa tính trần làm thêm, khoảng cách đơn vị hay nguyện vọng của nhân viên.
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: ô chọn ngày xem và nút **Thêm Đơn vị**, **Sơ đồ Cây Phân cấp**, khung chi tiết đơn vị với **Lịch sử** và **Tái cơ cấu**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -93,3 +96,4 @@ Khối **Gợi ý điều động theo kỹ năng**: chọn vị trí, khai báo
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

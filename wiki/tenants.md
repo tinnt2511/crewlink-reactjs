@@ -38,6 +38,9 @@ Quản lý danh sách công ty / pháp nhân (tenant): mã, tên, mã số thu�
 2. Trong ngăn kéo, mỗi cài đặt là một thẻ; sửa giá trị rồi bấm **Lưu** ở chính thẻ đó. Thông báo "Đã lưu cấu hình".
 3. Dòng chú thích dưới ô nhập cho biết "Cấu hình riêng công ty" hay "Giá trị mặc định". Chi tiết từng key xem [settings](./settings.md).
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: nút **Thêm công ty**, thông tin pháp lý (khi chỉ có một công ty) hoặc danh sách công ty. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -67,3 +70,4 @@ Quản lý danh sách công ty / pháp nhân (tenant): mã, tên, mã số thu�
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
