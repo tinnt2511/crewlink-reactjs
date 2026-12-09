@@ -40,6 +40,9 @@ Quản lý danh mục địa điểm làm việc / công trình của từng cô
 2. Đổi các trường cần thiết; ô **Trạng thái hoạt động** chọn "Đang hoạt động (ACTIVE)" hoặc "Tạm dừng (INACTIVE)".
 3. Bấm OK. Thành công: "Đã cập nhật <tên> thành công!".
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: nút **Thêm Địa điểm Mới** (vùng định vị dùng cho chấm công GPS) và danh sách địa điểm. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -70,3 +73,4 @@ Quản lý danh mục địa điểm làm việc / công trình của từng cô
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

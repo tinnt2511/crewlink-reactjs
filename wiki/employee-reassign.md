@@ -44,6 +44,9 @@ Page dùng để bổ nhiệm, điều chuyển, sửa thông tin quyết địn
 2. Bấm **Sửa** để cập nhật thông tin quyết định; ngày hiệu lực hiển thị nhưng không chỉnh sửa được.
 3. Bấm **Hủy**, nhập lý do hủy và xác nhận. Lệnh được đánh dấu **Đã hủy**, không bị xóa; lịch sử tự tải lại.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Điều động công tác**, **Phiếu thông tin điều động**, **Lịch sử điều động**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -80,3 +83,4 @@ Page dùng để bổ nhiệm, điều chuyển, sửa thông tin quyết địn
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-24 | Thêm history tại panel, lọc ngày, hiệu chỉnh có audit và hủy mềm có lý do | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

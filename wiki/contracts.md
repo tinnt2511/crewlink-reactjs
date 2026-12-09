@@ -67,6 +67,9 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 2. Bảng có các cột **Nhân viên** (mã · họ tên), **Loại** (Hợp đồng/Phụ lục), **Ngày đến hạn** và **Còn lại**, sắp theo ngày đến hạn tăng dần. Cột **Còn lại** hiện số ngày, màu cam khi còn 14 ngày trở xuống; đã quá hạn thì hiện thẻ đỏ "Quá hạn N ngày". Không có cảnh báo nào: "Không có hợp đồng nào sắp hết hạn".
 3. Chọn nhân viên đó ở ô **Nhân viên**, mở tab **Hợp đồng** để xử lý gia hạn/phụ lục.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Hợp đồng & phụ lục**, **Hợp đồng và Mẫu**, **Theo dõi hợp đồng**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -114,4 +117,5 @@ HR tạo **mẫu hợp đồng**, sinh **hợp đồng/phụ lục** dạng tệ
 | 2026-10-24 | Thêm tải DOCX/PDF để trích xuất văn bản mẫu, giới hạn 10 MB | — |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
 | 2026-12-09 | Tab **Sắp hết hạn** vẫn còn (tab đầu tiên, luôn hiện với `CONTRACT_READ`): cập nhật 3.5 và mục 6 theo các cột hiện tại (Nhân viên, Loại, Ngày đến hạn, Còn lại) | |

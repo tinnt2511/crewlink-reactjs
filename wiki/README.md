@@ -21,7 +21,10 @@ Các thành phần này nằm trong `src/layout/AppLayout.tsx` và dùng ở m�
 - **Nút Tin nhắn** (biểu tượng bong bóng chat trên thanh trên cùng, giữa nút Về tác giả và chuông thông báo, kèm số tin chưa đọc): mở trang Tin nhắn. Tin nhắn không còn nằm trong menu bên trái.
 - **Nút Về tác giả** (thanh trên cùng, cạnh nút Tin nhắn): mở trang portfolio của tác giả (https://portfolio-tinnt.vercel.app/) trong tab mới.
 - **Chuông thông báo** (thanh trên cùng, chỉ hiện khi đã có công ty): bấm để mở hộp thư thông báo của công ty đang thao tác, có số chưa đọc (tự làm mới mỗi 30 giây). Lọc **Tất cả / Chưa xem / Đã xem**; bấm một thông báo để đánh dấu đã xem và mở trang liên quan nếu thông báo có đường dẫn; **Đọc tất cả** đánh dấu đã xem hết; công tắc **Nhận email thông báo** bật/tắt kênh email của chính bạn. Danh sách tải thêm theo trang. API: `GET /api/notifications/me`, `GET /api/notifications/me/unread-count`, `POST /api/notifications/me/{id}/read`, `POST /api/notifications/me/read-all`, `GET`/`PUT /api/notifications/me/preferences`.
-- **Menu tài khoản** (bấm vào tên ở góc phải): Quyền hạn (kèm số quyền được cấp), Bật thông báo đẩy (chỉ hiện khi trình duyệt hỗ trợ và bạn chưa chọn cho phép/chặn), Bảo mật tài khoản, Đăng xuất.
+- **Menu tài khoản** (bấm vào tên ở góc phải): Quyền hạn (kèm số quyền được cấp), Bật thông báo đẩy (chỉ hiện khi trình duyệt hỗ trợ và bạn chưa chọn cho phép/chặn), Hướng dẫn nhanh, Bảo mật tài khoản, Đăng xuất.
+- **Hướng dẫn nhanh** (tour giới thiệu chung, `src/layout/tour/`): lần đầu một quản trị viên (tài khoản có quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) đăng nhập trên trình duyệt, tour tự mở và đi qua toàn bộ khung giao diện: Công ty đang thao tác (khi có hơn một công ty), Tổng quan, các nhóm menu theo thứ tự thiết lập (Tổ chức → Nhân sự → Hệ thống → Chấm công & phép → Lương & báo cáo), Đội nhóm, Bảng tin & Blog, Quản trị blog, Hướng dẫn, dấu hỏi và nút la bàn cạnh tiêu đề trang, Tin nhắn, Thông báo và menu tài khoản. Bước trỏ vào mục tài khoản không thấy thì tự bỏ qua; một số bước có liên kết mở thẳng trang liên quan. Chạy lại bằng **Hướng dẫn nhanh** trong menu tài khoản.
+- **Tour giới thiệu trang** (biểu tượng la bàn cạnh tiêu đề): mọi trang trong khung đăng nhập đều có tour riêng giới thiệu nút chính, tab, bộ lọc và bảng của trang. Với quản trị viên, tour của trang tự mở một lần ở lần đầu vào trang, sau khi đã xem tour giới thiệu chung; nội dung mô tả ở wiki của từng trang. Thêm tour cho trang khác: khai báo bước trong `src/layout/tour/tourSteps.ts` (`PAGE_TOURS`, khóa theo đường dẫn).
+- Giới hạn của các tour: trạng thái đã xem lưu trong `localStorage` theo tài khoản, chưa lưu lên server, nên đổi trình duyệt hoặc xóa dữ liệu trình duyệt thì tour tự mở lại.
 
 ## Mục lục page
 
@@ -55,7 +58,7 @@ Các thành phần này nằm trong `src/layout/AppLayout.tsx` và dùng ở m�
 | Mức lương | `/salary` | [salary.md](./salary.md) |
 | Danh mục & pháp lý | `/catalog` | [catalog.md](./catalog.md) |
 | Tài khoản & phân quyền | `/iam/admin` | [iam-admin.md](./iam-admin.md) |
-| Wiki | `/wiki` | [wiki.md](./wiki.md) |
+| Hướng dẫn (wiki) | `/wiki` | [wiki.md](./wiki.md) |
 | Nhật ký thay đổi | `/audit` | [audit.md](./audit.md) |
 | Tra cứu nhật ký | `/audit/search` | [audit-search.md](./audit-search.md) |
 | Đội của tôi | `/team` | [team.md](./team.md) |

@@ -68,11 +68,11 @@ export function WikiPage() {
 		return (docs.data ?? []).filter(d => !kw || d.title.toLowerCase().includes(kw) || d.text.toLowerCase().includes(kw));
 	}, [docs.data, keyword]);
 	const open = (next: string) => navigate(next === INDEX_SLUG ? '/wiki' : `/wiki?page=${encodeURIComponent(next)}`);
-	return <><PageHeader title="Wiki" description="Mô tả nghiệp vụ, quy tắc và hướng dẫn sử dụng từng trang." /><Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: COLORS.radius.md, boxShadow: 'var(--shadow-xs)' }} styles={{ body: { padding: 0 } }}>
+	return <><PageHeader title="Hướng dẫn" description="Mô tả nghiệp vụ, quy tắc và hướng dẫn sử dụng từng trang." /><Card style={{ background: COLORS.bg.card, borderColor: COLORS.border.default, borderRadius: COLORS.radius.md, boxShadow: 'var(--shadow-xs)' }} styles={{ body: { padding: 0 } }}>
 		<style>{css}</style>
 		<Flex wrap>
 			<div style={{ width: 280, flex: '0 0 280px', borderRight: `1px solid ${COLORS.border.default}`, background: COLORS.bg.sidebar, padding: 12 }}>
-				<Input.Search allowClear placeholder="Tìm trong wiki…" onChange={e => setKeyword(e.target.value)} style={{ marginBottom: 8 }} />
+				<Input.Search allowClear placeholder="Tìm trong hướng dẫn…" onChange={e => setKeyword(e.target.value)} style={{ marginBottom: 8 }} />
 				<Menu mode="inline" selectedKeys={[slug]} onClick={e => open(e.key)} style={{ background: 'transparent', borderInlineEnd: 'none' }}
 					items={filtered.map(d => ({ key: d.slug, label: <span>{d.slug === INDEX_SLUG ? 'Mục lục' : d.title}{snippetOf(d, keyword) && <small style={{ display: 'block', color: '#6b7280', whiteSpace: 'normal', lineHeight: 1.3 }}>{snippetOf(d, keyword)}</small>}</span> }))} />
 			</div>
@@ -86,7 +86,7 @@ export function WikiPage() {
 							return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 						},
 					}}>{current.text}</ReactMarkdown></div>
-					: <Empty description="Không tìm thấy trang wiki" />}
+					: <Empty description="Không tìm thấy trang hướng dẫn" />}
 			</div>
 		</Flex>
 	</Card></>;

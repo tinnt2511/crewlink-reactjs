@@ -35,6 +35,9 @@ Xem **toàn bộ nhân viên của công ty cùng mức lương đang hiệu l�
 1. Trong hộp thoại **Lịch sử** (chỉ người có `SALARY_WRITE` thấy biểu mẫu), nhập **Lương cơ bản**, **Phụ cấp** (bắt buộc, từ 0), **Tiền tệ** (VND mặc định, hoặc USD), **Ngày hiệu lực** (mặc định hôm nay), **Lý do** (tùy chọn).
 2. Bấm **Lưu mức lương**. Thành công: "Đã cập nhật lịch sử lương"; lịch sử và bảng danh sách cùng làm mới.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Mức lương**, **Tìm và lọc**, **Nhân viên và mức lương hiện tại**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -67,3 +70,4 @@ Xem **toàn bộ nhân viên của công ty cùng mức lương đang hiệu l�
 | 2026-10-17 | Page mặc định tải toàn bộ nhân viên kèm mức lương hiện tại; lịch sử và thêm mức lương chuyển vào hộp thoại; thêm endpoint `/current` | — |
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

@@ -38,6 +38,9 @@ Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, g�
 3. Bấm **Gửi duyệt**; thông báo "Đã gửi đơn chờ duyệt" nghĩa là đơn vào luồng duyệt.
 4. Theo dõi ở bảng "Lịch sử đơn" (Loại, Bắt đầu, Kết thúc, Lý do, Trạng thái) và quỹ phép (số "Đang chờ" tăng).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Phép năm & đơn từ**, **Gửi đơn**, **Lịch sử đơn**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -71,3 +74,4 @@ Cho nhân viên xem quỹ phép năm của mình theo chính sách công ty, g�
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
 | 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |
 | 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

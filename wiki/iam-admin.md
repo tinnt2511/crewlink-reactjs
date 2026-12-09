@@ -77,6 +77,9 @@ Cho quản trị viên quản lý tài khoản đăng nhập, liên kết hồ s
 1. Ở tài khoản đã liên kết, mở menu **Thêm thao tác**, bấm **Gỡ liên kết nhân viên** và xác nhận.
 2. Thành công: "Đã gỡ liên kết nhân viên"; tài khoản hiện **Chưa liên kết**. Hồ sơ nhân viên và tài khoản vẫn được giữ nguyên.
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: nút **Tạo tài khoản** và **Tạo vai trò**, hai tab **Tài khoản & vai trò** / **Quyền theo vai trò**, danh sách tài khoản. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -132,3 +135,4 @@ Cho quản trị viên quản lý tài khoản đăng nhập, liên kết hồ s
 | 2026-10-24 | Thêm liên kết/đổi/gỡ hồ sơ nhân viên từ tài khoản bằng lựa chọn mã · họ tên | — |
 | 2026-10-24 | Thêm hành động tạo tài khoản với hồ sơ nhân viên đứng trước và tự điền số điện thoại khi có | — |
 | 2026-10-24 | Thêm cột tên vai trò, gom thao tác tài khoản vào menu more option và cho phép cập nhật mật khẩu | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

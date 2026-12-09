@@ -46,6 +46,9 @@ Tab **Rủi ro kỹ năng**, khối **Gợi ý đào tạo chéo**: người đ�
 2. Bấm **Gửi đề nghị cho cả N** (bạn phải nằm trong vòng; cần `ROSTER_SWAP`). Khối **Đề nghị đã gửi** bên dưới liệt kê các đề nghị, nút **Chỉ việc của tôi** lọc theo người tham gia.
 3. Mỗi người mở tab này và bấm **Đồng ý đổi ca** hoặc **Từ chối**. Người gửi có thể **Huỷ đề nghị**.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tạo ô ca**, **Các tab**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -75,4 +78,5 @@ Tab **Rủi ro kỹ năng**, khối **Gợi ý đào tạo chéo**: người đ�
 |---|---|---|
 | 2026-10-23 | Tạo trang | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
 | 2026-12-09 | Thêm bảng các tab và điều kiện hiện: **Đổi ca vòng** luôn hiện, **Dự báo thiếu người** chỉ hiện khi có `GRAPH_ROSTER_QUERY`; bổ sung tab **Kỹ năng & dây chuyền** | |

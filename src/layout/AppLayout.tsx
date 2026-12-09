@@ -10,6 +10,7 @@ import {
 	CarryOutOutlined,
 	ClockCircleOutlined,
 	ClusterOutlined,
+	CompassOutlined,
 	DashboardOutlined,
 	DatabaseOutlined,
 	DollarOutlined,
@@ -62,6 +63,9 @@ import { COLORS } from '../theme/colors';
 import { WIKI_PAGE_OF_ROUTE } from '../constants/wikiPages';
 import { PERMISSIONS } from '../constants/permissions';
 import { PageHeaderProvider, usePageHeaderState } from './PageHeader';
+import { GuidedTour } from './tour/GuidedTour';
+import { MAIN_TOUR, PAGE_TOURS } from './tour/tourSteps';
+import { isTourAdmin, tourAnchor, useGuidedTour } from './tour/tourState';
 
 const { Header, Sider, Content } = Layout;
 
@@ -83,18 +87,23 @@ function AppLayoutInner() {
 	const push = usePushNotifications();
 	const options = useOperationOptions();
 	const [companyId, setCompanyId] = useCompanyState();
+	const tourAdmin = isTourAdmin(hasPermission);
+	const tour = useGuidedTour('main', user?.id, tourAdmin);
+	const pageTourSteps = PAGE_TOURS[location.pathname];
+	// Tour của page chỉ tự mở sau khi đã xem tour giới thiệu chung, để hai tour không chồng lên nhau.
+	const pageTour = useGuidedTour(pageTourSteps ? `page:${location.pathname}` : null, user?.id, tourAdmin && tour.seen && !tour.open);
 	const chatUnread = (chatConversations.data ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
 
 	const menuItems = useMemo<MenuProps['items']>(() => {
 		const leaf = (to: string, icon: ReactNode, label: ReactNode, perms?: string[]) => ({ key: to, icon, label: <Link to={to}>{label}</Link>, perms });
 		const allowed = <T extends { perms?: string[] },>(items: T[]) => items.filter(({ perms }) => perms?.some(hasPermission)).map(({ perms: _perms, ...item }) => item);
 		const contentLeaves = allowed([
-			leaf('/posts', <NotificationOutlined />, 'Bảng tin', [PERMISSIONS.POST_READ]),
-			leaf('/blogs', <ReadOutlined />, 'Blog', [PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]),
+			leaf('/posts', <NotificationOutlined />, <span {...tourAnchor('m-posts')}>Bảng tin</span>, [PERMISSIONS.POST_READ]),
+			leaf('/blogs', <ReadOutlined />, <span {...tourAnchor('m-blogs')}>Blog</span>, [PERMISSIONS.BLOG_READ, PERMISSIONS.BLOG_CREATE]),
 		]);
 		const groups = [
 			{
-				key: 'g-blog-admin', icon: <FormOutlined />, label: 'Quản trị blog',
+				key: 'g-blog-admin', icon: <FormOutlined />, label: <span {...tourAnchor('g-blog-admin')}>Quản trị blog</span>,
 				children: [
 					leaf('/blogs/review', <AuditOutlined />, 'Hàng chờ duyệt', [PERMISSIONS.BLOG_REVIEW]),
 					leaf('/blogs/mine', <FileTextOutlined />, 'Blog của tôi', [PERMISSIONS.BLOG_CREATE]),
@@ -102,7 +111,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-org', icon: <ApartmentOutlined />, label: 'Tổ chức',
+				key: 'g-org', label: <span {...tourAnchor('g-org')}>Tổ chức</span>, icon: <ApartmentOutlined />,
 				children: [
 					leaf('/organizations/tenants', <BankOutlined />, 'Công ty & pháp nhân', [PERMISSIONS.ORG_UNIT_READ]),
 					leaf('/organizations/structure', <ClusterOutlined />, 'Cơ cấu tổ chức', [PERMISSIONS.ORG_UNIT_READ]),
@@ -110,7 +119,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-hr', icon: <IdcardOutlined />, label: 'Nhân sự',
+				key: 'g-hr', label: <span {...tourAnchor('g-hr')}>Nhân sự</span>, icon: <IdcardOutlined />,
 				children: [
 					leaf('/employees', <UserOutlined />, 'Hồ sơ nhân viên', [PERMISSIONS.EMPLOYEE_READ]),
 					leaf('/employees/positions', <IdcardOutlined />, 'Vị trí & cấp bậc', [PERMISSIONS.EMPLOYEE_READ]),
@@ -121,7 +130,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-team', icon: <TeamOutlined />, label: 'Đội nhóm',
+				key: 'g-team', icon: <TeamOutlined />, label: <span {...tourAnchor('g-team')}>Đội nhóm</span>,
 				children: [
 					leaf('/team', <UserOutlined />, 'Đội của tôi', [PERMISSIONS.GRAPH_SCOPE_SELF, PERMISSIONS.GRAPH_SCOPE_QUERY]),
 					leaf('/groups', <TeamOutlined />, 'Nhóm', [PERMISSIONS.GROUP_READ]),
@@ -129,7 +138,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-time', icon: <ClockCircleOutlined />, label: 'Chấm công & phép',
+				key: 'g-time', label: <span {...tourAnchor('g-time')}>Chấm công & phép</span>, icon: <ClockCircleOutlined />,
 				children: [
 					leaf('/attendance', <ClockCircleOutlined />, 'Chấm công', [PERMISSIONS.ATTENDANCE_READ]),
 					leaf('/punch', <EnvironmentOutlined />, 'Chấm công của tôi', [PERMISSIONS.ATTENDANCE_PUNCH]),
@@ -139,7 +148,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-pay', icon: <WalletOutlined />, label: 'Lương & báo cáo',
+				key: 'g-pay', label: <span {...tourAnchor('g-pay')}>Lương & báo cáo</span>, icon: <WalletOutlined />,
 				children: [
 					leaf('/payroll', <WalletOutlined />, 'Bảng lương', [PERMISSIONS.PAYROLL_READ]),
 					leaf('/payslips', <FileTextOutlined />, 'Phiếu lương của tôi', [PERMISSIONS.PAYSLIP_VIEW]),
@@ -148,7 +157,7 @@ function AppLayoutInner() {
 				],
 			},
 			{
-				key: 'g-sys', icon: <SettingOutlined />, label: 'Hệ thống',
+				key: 'g-sys', label: <span {...tourAnchor('g-sys')}>Hệ thống</span>, icon: <SettingOutlined />,
 				children: [
 					leaf('/iam/admin', <SafetyCertificateOutlined />, 'Tài khoản & phân quyền', [PERMISSIONS.IAM_ADMIN]),
 					leaf('/catalog', <DatabaseOutlined />, 'Danh mục & pháp lý', [PERMISSIONS.CATALOG_READ, PERMISSIONS.CATALOG_WRITE, PERMISSIONS.LEGAL_PARAMETER_READ, PERMISSIONS.LEGAL_PARAMETER_WRITE]),
@@ -167,11 +176,11 @@ function AppLayoutInner() {
 			}))
 			.filter((group) => group.children.length > 0);
 		return [
-			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/">Tổng quan</Link> },
+			{ key: '/', icon: <DashboardOutlined />, label: <Link to="/" {...tourAnchor('m-dashboard')}>Tổng quan</Link> },
 			...contentLeaves,
 			...visibleGroups,
-			// Wiki dành cho mọi tài khoản đã đăng nhập, không gắn permission.
-			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki">Hướng dẫn (Wiki)</Link> },
+			// Hướng dẫn (wiki) dành cho mọi tài khoản đã đăng nhập, không gắn permission.
+			{ key: '/wiki', icon: <BookOutlined />, label: <Link to="/wiki" {...tourAnchor('wiki')}>Hướng dẫn</Link> },
 		];
 	}, [hasPermission]);
 
@@ -223,6 +232,12 @@ function AppLayoutInner() {
 			label: 'Bật thông báo đẩy',
 			onClick: () => void push.enable(),
 		}] : []),
+		{
+			key: 'onboarding-tour',
+			icon: <CompassOutlined />,
+			label: 'Hướng dẫn nhanh',
+			onClick: tour.start,
+		},
 		{
 			key: 'security',
 			icon: <SafetyCertificateOutlined />,
@@ -327,7 +342,7 @@ function AppLayoutInner() {
 
 				{/* Công ty đang thao tác: ngữ cảnh toàn cục, chỉ hiện khi có nhiều hơn một công ty */}
 				{!collapsed && options.tenantOptions.length > 1 && (
-					<div style={{ flexShrink: 0, padding: '12px 16px', borderBottom: `1px solid ${COLORS.border.default}` }}>
+					<div {...tourAnchor('company-select')} style={{ flexShrink: 0, padding: '12px 16px', borderBottom: `1px solid ${COLORS.border.default}` }}>
 						<div style={{ fontSize: 11, fontWeight: 700, color: COLORS.text.secondary, letterSpacing: '0.05em', marginBottom: 6 }}>CÔNG TY ĐANG THAO TÁC</div>
 						<Select
 							showSearch
@@ -394,53 +409,19 @@ function AppLayoutInner() {
 								{meta.description && <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: 12.5 }}>{meta.description}</Typography.Text>}
 							</> : <Typography.Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>CrewLink</Typography.Text>}
 						</div>
-						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary, flexShrink: 0 }}><QuestionCircleOutlined /></Link></Tooltip>}
+						{helpPage && <Tooltip title="Hướng dẫn trang này"><Link to={`/wiki?page=${helpPage}`} aria-label="Hướng dẫn trang này" {...tourAnchor('page-help')} style={{ display: 'inline-flex', alignItems: 'center', color: COLORS.text.secondary, flexShrink: 0 }}><QuestionCircleOutlined /></Link></Tooltip>}
+						{pageTour.available && <Tooltip title="Tour giới thiệu trang này"><button type="button" aria-label="Tour giới thiệu trang này" onClick={pageTour.start} style={{ display: 'inline-flex', alignItems: 'center', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', color: COLORS.text.secondary, flexShrink: 0 }}><CompassOutlined /></button></Tooltip>}
 					</Flex>
 
 					{/* Right User Actions */}
 					<Space size={16} align="center" style={{ flexShrink: 0 }}>
 						{/* Nút hành động do page đặt vào qua PageHeader */}
-						<div ref={setSlot} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
-						<Tooltip title="Xem portfolio của tác giả">
-							<a
-								href={PORTFOLIO_URL}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label="Mở portfolio của tác giả (tab mới)"
-								style={{
-									display: 'inline-flex',
-									alignItems: 'center',
-									gap: 6,
-									height: 40,
-									padding: '0 14px',
-									borderRadius: 9999,
-									border: '1px solid var(--color-border)',
-									background: COLORS.bg.card,
-									color: COLORS.text.secondary,
-									fontSize: 13,
-									fontWeight: 600,
-									boxShadow: 'var(--shadow-xs)',
-									transition: 'all 0.2s ease',
-								}}
-								onMouseEnter={(e) => {
-									e.currentTarget.style.borderColor = COLORS.border.focus;
-									e.currentTarget.style.color = COLORS.primary.main;
-									e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
-								}}
-								onMouseLeave={(e) => {
-									e.currentTarget.style.borderColor = 'var(--color-border)';
-									e.currentTarget.style.color = COLORS.text.secondary;
-									e.currentTarget.style.boxShadow = 'var(--shadow-xs)';
-								}}
-							>
-								<GlobalOutlined style={{ fontSize: 16 }} />
-								Về tác giả
-							</a>
-						</Tooltip>
+						<div ref={setSlot} {...tourAnchor('page-actions')} style={{ display: 'flex', alignItems: 'center', gap: 8 }} />
 						<Tooltip title="Tin nhắn">
 							<button
 								type="button"
 								aria-label="Tin nhắn"
+								{...tourAnchor('chat')}
 								onClick={() => navigate('/chat')}
 								style={{
 									display: 'inline-flex',
@@ -470,11 +451,12 @@ function AppLayoutInner() {
 								</Badge>
 							</button>
 						</Tooltip>
-						<NotificationBell />
+						<span {...tourAnchor('notifications')} style={{ display: 'inline-flex' }}><NotificationBell /></span>
 						<Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
 							<button
 								type="button"
 								aria-label="Mở menu tài khoản"
+								{...tourAnchor('account-menu')}
 								style={{
 									appearance: 'none',
 									font: 'inherit',
@@ -526,6 +508,7 @@ function AppLayoutInner() {
 
 				{/* Page Content Viewport */}
 				<Content
+					{...tourAnchor('page-content')}
 					className="animate-fade-in"
 					style={{
 						overflowY: 'auto',
@@ -538,6 +521,8 @@ function AppLayoutInner() {
 				>
 					<Outlet />
 				</Content>
+				{tour.open && <GuidedTour steps={MAIN_TOUR} onClose={tour.close} />}
+				{pageTour.open && pageTourSteps && <GuidedTour key={location.pathname} steps={pageTourSteps} onClose={pageTour.close} />}
 			</Layout>
 		</Layout>
 	);

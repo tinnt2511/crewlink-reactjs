@@ -21,6 +21,7 @@ import { COLORS } from '../theme/colors';
 import { PageHeader } from '../layout/PageHeader';
 import { MetricCard } from '../components/MetricCard';
 import { TodayTasks } from '../components/TodayTasks';
+import { tourAnchor } from '../layout/tour/tourState';
 
 export function DashboardPage() {
 	const { user } = useAuth();
@@ -99,7 +100,7 @@ export function DashboardPage() {
 							</Typography.Paragraph>
 						</Space>
 					</Col>
-					<Col xs={24} md={8} style={{ textAlign: 'right' }}>
+					<Col xs={24} md={8} style={{ textAlign: 'right' }} {...tourAnchor('dash-shortcuts')}>
 						<Space size={12} wrap>
 							<Button
 								size="large"
@@ -138,7 +139,7 @@ export function DashboardPage() {
 			</div>
 
 			{/* Executive Metric Cards */}
-			<Row gutter={[20, 20]}>
+			<Row gutter={[20, 20]} {...tourAnchor('dash-metrics')}>
 				<Col xs={24} sm={12} lg={6}>
 					<MetricCard label="Đơn vị tổ chức" value={orgUnits.length} icon={<ApartmentOutlined />} loading={loadingOrg} error={orgError} onRetry={() => void refetchOrg()} onActivate={() => navigate('/organizations/structure')} description={<><CheckCircleOutlined /> Đang vận hành</>} />
 				</Col>
@@ -155,11 +156,11 @@ export function DashboardPage() {
 
 			{/* Main Grid: Fast Access & System Details */}
 			<Row gutter={[20, 20]}>
-				<Col xs={24} lg={16}>
+				<Col xs={24} lg={16} {...tourAnchor('dash-tasks')}>
 					<TodayTasks />
 				</Col>
 
-				<Col xs={24} lg={8}>
+				<Col xs={24} lg={8} {...tourAnchor('dash-session')}>
 					<Card
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Phiên Làm việc & Bảo mật</span>}
 						style={{ borderRadius: COLORS.radius.lg }}

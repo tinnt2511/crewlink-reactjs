@@ -53,6 +53,7 @@ import type {
 	UpdateOrgUnitVersionRequest,
 } from '../types/api';
 import { PageHeader } from '../layout/PageHeader';
+import { tourAnchor } from '../layout/tour/tourState';
 
 export function OrgStructurePage() {
 	const queryClient = useQueryClient();
@@ -257,6 +258,7 @@ export function OrgStructurePage() {
 				{/* Org Tree Column */}
 				<Col xs={24} md={12} lg={10}>
 					<Card
+						{...tourAnchor('org-tree')}
 						title={<span style={{ fontWeight: 700, fontSize: 16 }}>Sơ đồ Cây Phân cấp</span>}
 						extra={<Tag color="success" style={{ color: COLORS.emerald.dark, background: COLORS.emerald.light, borderColor: COLORS.emerald.border }}>{treeNodes.length} đơn vị gốc</Tag>}
 						style={{ borderRadius: COLORS.radius.lg }}
@@ -294,6 +296,7 @@ export function OrgStructurePage() {
 				{/* Org Details Column */}
 				<Col xs={24} md={12} lg={14}>
 					<Card
+						{...tourAnchor('org-detail')}
 						title={
 							<span style={{ fontWeight: 700, fontSize: 16 }}>
 								{selectedUnit ? `Chi tiết: ${selectedUnit.name}` : 'Thông tin Đơn vị Tổ chức'}

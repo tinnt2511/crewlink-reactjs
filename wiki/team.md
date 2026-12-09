@@ -34,6 +34,9 @@ Muốn đội thay đổi: đổi trưởng đơn vị (bước 2) hoặc điề
 2. Danh sách hiện nhân viên trong phạm vi; bấm **Nhắn tin** để mở hội thoại với người đó.
 3. HR có thêm ô **Xem đội của quản lý** để xem phạm vi của người khác.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Đội của tôi**, **Danh sách đội**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -57,3 +60,4 @@ Muốn đội thay đổi: đổi trưởng đơn vị (bước 2) hoặc điề
 | 2026-10-24 | Tạo trang | |
 | 2026-10-25 | Thêm cách thiết lập đội (3.0) và phân biệt Đội với Nhóm | |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

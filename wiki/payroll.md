@@ -97,6 +97,9 @@ Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái,
 2. Bấm **Vì sao?** ở dòng cần hỏi. Ngăn bên phải hiển thị cây nguồn gốc: công thức (phiên bản), bảng công tháng, các ngày công, log chấm công (Vào/Ra, giờ, nguồn), đơn đã duyệt và lịch phân ca.
 3. Dòng chỉ dùng lương cơ bản, phụ cấp hoặc tham số pháp lý chỉ có nhánh công thức (không có bảng công).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Bảng lương**, **Thứ tự làm**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -162,3 +165,4 @@ Chọn **Công ty đang thao tác** (ô chọn ở đầu thanh menu bên trái,
 | 2026-10-26 | Tab Phân tích tác động: ba bảng cuộn ngang trên màn hình hẹp; ngăn Vì sao? báo thân thiện khi chưa có dữ liệu truy vết; ghi nhận đã kiểm trên trình duyệt (#90) | |
 | 2026-10-26 | Bổ sung mô tả biến lấy từ chính sách theo cấp (hệ số lương, hệ số OT, phụ cấp chính sách) và cách phiếu báo lỗi khi thiếu chính sách | |
 | 2026-10-26 | Thêm quy tắc phạm vi dữ liệu theo cây tổ chức và thông báo 503 | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

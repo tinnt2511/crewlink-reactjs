@@ -33,6 +33,9 @@ Các trang làm việc với blog ngoài việc đọc bài: tác giả theo dõ
 2. Bấm **Thêm chuyên mục** hoặc **Sửa** ở một dòng; nhập **Tên chuyên mục**, **Thứ tự hiển thị** (số nhỏ hiện trước).
 3. Bỏ chọn **Đang dùng** để tắt chuyên mục; bấm **Lưu**.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, `/blogs/review`: **Hàng chờ duyệt**, **Danh sách bài chờ**; `/blogs/mine`: **Blog của tôi**, **Bài của bạn**; `/blogs/categories`: **Thêm chuyên mục**, **Danh sách chuyên mục**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -58,3 +61,4 @@ Các trang làm việc với blog ngoài việc đọc bài: tác giả theo dõ
 |---|---|---|
 | 2026-10-25 | Tạo trang: tách Hàng chờ duyệt, Blog của tôi, Chuyên mục khỏi trang Blog thành nhóm menu **Quản trị blog** | |
 | 2026-10-26 | Cột **Phạm vi** của hàng chờ duyệt hiện Nội bộ công ty / Công khai | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

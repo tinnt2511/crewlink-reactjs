@@ -39,6 +39,9 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 1. Tab **Ủy quyền**: chọn **Người được ủy quyền** (nhân viên theo mã hoặc tên), **Từ ngày** (không được ở quá khứ), **Đến ngày** (tùy chọn), **Lý do** → **Ủy quyền**.
 2. Muốn dừng sớm: bấm **Thu hồi** ở dòng tương ứng.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Phê duyệt & luồng xử lý**, **Các tab**, **Danh sách**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -79,3 +82,4 @@ Nơi cấu hình và vận hành các luồng duyệt nhiều cấp dùng chung 
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
 | 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |
 | 2026-10-26 | Cập nhật theo backend: luồng duyệt theo cây tổ chức và leo thang, thông báo việc cần duyệt cho người duyệt; bỏ ghi chú lỗi thời về lọc "chờ tôi duyệt" | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

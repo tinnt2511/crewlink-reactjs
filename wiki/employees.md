@@ -93,6 +93,9 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 1. Ở panel **Hiển thị trên Social** tick các trường muốn công khai.
 2. Bấm **Lưu hiển thị**.
 
+### Tour giới thiệu trang
+Tour ngắn chỉ vào từng khu vực của trang: nút **Thêm nhân viên**, ô tìm kiếm và lọc trạng thái, các nút **Chi tiết** / **Sửa** / **Điều động** trong bảng. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -136,3 +139,4 @@ Page là nơi HR tra cứu, tạo và sửa hồ sơ nhân viên, đồng thời
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
 | 2026-10-25 | Bỏ ô lọc **Công ty** trong page vì trùng với ô **Công ty đang thao tác** trên sidebar | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

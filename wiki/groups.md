@@ -62,6 +62,9 @@ Mở nhóm, ở khung **Yêu cầu tham gia** bấm **Duyệt** hoặc **Từ ch
 ### 3.6. Rời nhóm, sửa và xóa nhóm
 Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nhóm (nút hiện theo vai trò của bạn).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Tạo nhóm**, **Danh sách nhóm**, **Quản lý nhóm**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -107,3 +110,4 @@ Dùng các nút **Rời nhóm**, **Sửa nhóm**, **Xóa nhóm** dưới tên nh
 | 2026-10-25 | Thông báo yêu cầu/duyệt/thêm vào nhóm; lịch của nhóm trên trang Nhóm; mở nhóm qua `?group=` | — |
 | 2026-10-25 | Cây nhóm cha–con, chuyển nhóm; gợi ý nhóm theo người quen (Neo4j) | — |
 | 2026-10-26 | Cập nhật tên nhóm/mục menu theo thanh menu hiện tại (nhóm Tổ chức, Nhân sự, Đội nhóm, Chấm công & phép, Lương & báo cáo, Hệ thống) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

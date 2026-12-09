@@ -56,6 +56,9 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 2. Đọc bảng theo nhân viên; dòng cuối là **Tổng cộng**.
 3. Bấm **Xuất Excel** để tải `bhxh-<MM-YYYY>.xlsx`.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Báo cáo**, **Hai báo cáo**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -88,4 +91,5 @@ Mỗi tab có nút **Xuất Excel**, bật sau khi báo cáo đã tải xong. Fi
 |---|---|---|
 | 2026-10-14 | Thêm page Báo cáo: tab Nhân sự, Chi phí lương, BHXH và xuất Excel | [#8](https://github.com/SiteForceOS/crewlink-reactjs/pull/8) |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
 | 2026-12-09 | Sửa đường dẫn menu ở 3.1 thành **Lương & báo cáo › Báo cáo**; ghi rõ tab BHXH vẫn còn, chỉ hiện khi có `PAYROLL_REPORT` | |

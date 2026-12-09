@@ -36,6 +36,9 @@ Trang chào sau khi đăng nhập: cho cái nhìn nhanh về quy mô dữ liệu
 1. Xem khối **Phiên Làm việc & Bảo mật**: avatar (2 số cuối điện thoại), số điện thoại và 16 ký tự đầu của ID tài khoản.
 2. Đọc các thẻ quyền bên dưới để biết mình làm được gì. Muốn bật xác thực hai lớp, dùng menu người dùng › Bảo mật tài khoản (xem wiki `account-security`).
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Đi nhanh**, **Số liệu tổng quan**, **Cần xử lý hôm nay**, **Phiên làm việc**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -63,3 +66,4 @@ Trang chào sau khi đăng nhập: cho cái nhìn nhanh về quy mô dữ liệu
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

@@ -42,6 +42,9 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 2. Bấm **Thêm**. Thành công: "Đã thêm tham số".
 3. Không cần nhập ngày kết thúc: phiên bản mới tự đóng phiên bản đang mở.
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Danh mục & pháp lý**, **Hai tab**, **Danh sách**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -76,3 +79,4 @@ Hai việc cho từng công ty: (1) quản lý **danh mục dùng chung** (loạ
 | 2026-10-23 | Ô chọn công ty chuyển lên thanh trên cùng dùng chung cho mọi trang | |
 | 2026-10-26 | Cập nhật cho khớp giao diện: ô **Công ty đang thao tác** nằm ở đầu thanh menu bên trái | |
 | 2026-10-26 | Bỏ mô tả bộ lọc **Công ty** trong page (công ty chọn ở thanh menu bên trái) | |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |

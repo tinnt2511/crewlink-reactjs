@@ -34,6 +34,9 @@ Cho người dùng tự bật hoặc tắt **xác thực hai lớp (2FA) bằng 
 2. Nhập **Mật khẩu** và **Mã 6 chữ số trong ứng dụng**.
 3. Bấm **Tắt xác thực hai lớp**. Thông báo "Đã tắt xác thực hai lớp".
 
+### Tour giới thiệu trang
+Tour ngắn giới thiệu trang, các bước: **Xác thực hai lớp**, **Trạng thái và thao tác**. Tour tự mở một lần khi quản trị viên (quyền `IAM_ADMIN` hoặc `ORG_UNIT_WRITE`) mở trang lần đầu trên trình duyệt, sau khi đã xem tour giới thiệu chung; bấm biểu tượng la bàn cạnh tiêu đề trang để chạy lại. Bước trỏ vào khu vực không hiển thị (thiếu quyền, chưa chọn công ty, chưa có dữ liệu) thì tự bỏ qua.
+
 ## 4. Trạng thái và thông báo thường gặp
 | Tình huống | Ý nghĩa | Cách xử lý |
 |---|---|---|
@@ -61,3 +64,4 @@ Cho người dùng tự bật hoặc tắt **xác thực hai lớp (2FA) bằng 
 | Ngày | Thay đổi | PR |
 |---|---|---|
 | 2026-10-14 | Tạo wiki lần đầu, mô tả hiện trạng page | — |
+| 2026-12-09 | Thêm tour giới thiệu trang (nút la bàn cạnh tiêu đề) | — |
